@@ -1,0 +1,292 @@
+# Roadmap
+
+Checklist de progresso do Oleh Wallpapers. **Só o orquestrador edita este arquivo**, normalmente no fim de cada sessão ou ao fechar um PR.
+
+Como usar:
+
+- `[ ]` pendente · `[x]` feito · `[~]` em andamento (branch aberta) · `[-]` descartado (com motivo na linha)
+- Cada item que vira código tem a branch entre parênteses quando começa: `(m1/manifest-parser)`.
+- Um marco só fecha quando todos os itens de **Verificação** dele estão marcados.
+
+## Estado atual
+
+| | |
+| --- | --- |
+| **Marco** | M0 · Fundação |
+| **Último PR mergeado** | nenhum |
+| **Em andamento** | nada |
+| **Modo de orquestração** | Manual no T3 Code (ver `docs/T3-GUIDE.md`) |
+| **Próximo passo** | Planejador roda o Multi-phase plan do M0, salva `docs/plans/M0.md` e os briefs em `docs/briefs/`; operador abre a primeira thread de implementação |
+| **Bloqueios** | nenhum |
+| **Atualizado em** | 2026-12-10 |
+
+## Visão dos marcos
+
+| Marco | Entrega | Pode postar? |
+| --- | --- | --- |
+| M0 · Fundação | Monorepo, tooling, CI, hooks | não |
+| M1 · Engine | Formato, runtime em Worker, renderer WebGL2 | não |
+| M2 · Playground | Editor web com preview, parâmetros, import/export, online | **sim**, primeiro post |
+| M3 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
+| M4 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
+| M5 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
+| M6 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
+| Futuro | Mouse, áudio, TS, galeria, conversor de vídeo | conforme sair |
+
+---
+
+## M0 · Fundação
+
+**Objetivo:** repositório pronto para qualquer thread trabalhar sem perguntar nada.
+
+### Repositório e tooling
+
+- [ ] `pnpm-workspace.yaml`, `package.json` raiz com scripts `dev:web`, `dev:desktop`, `test`, `check`, `build`
+- [ ] `tsconfig.base.json` com as flags de `docs/CONVENTIONS.md`
+- [ ] Biome configurado (lint + format) na raiz
+- [ ] `.gitattributes` com `* text=auto eol=lf` e `.editorconfig`
+- [ ] `.gitignore` para Node, Vite, Rust e Tauri
+- [ ] `LICENSE` MIT com o nome do operador
+- [ ] lefthook: `pre-commit` (biome check nos arquivos staged) e `commit-msg` (commitlint)
+- [ ] commitlint com tipos e escopos de `docs/CONVENTIONS.md`
+
+### Esqueletos
+
+- [ ] `packages/engine` com Vitest e um teste trivial passando
+- [ ] `packages/ui` com React, Vitest e Testing Library
+- [ ] `packages/wallpapers` vazio, com a estrutura de pastas por wallpaper
+- [ ] `apps/web` Vite + React importando `packages/ui`, abre página em branco
+- [ ] `apps/desktop` Tauri 2 criado com `create-tauri-app`, frontend Vite + React, abre janela
+
+### CI
+
+- [ ] GitHub Actions: job `check` (biome, tsc, vitest) em `ubuntu-latest`
+- [ ] Job `desktop` (cargo fmt, clippy, `tauri build`) em `windows-latest`
+- [ ] Badge de CI no README
+
+### Verificação
+
+- [ ] `pnpm install && pnpm check && pnpm test` passa no Windows do operador
+- [ ] `pnpm dev:web` abre no navegador e `pnpm dev:desktop` abre uma janela, no Windows do operador
+- [ ] Commit com mensagem fora do padrão é recusado pelo hook
+- [ ] CI verde em `main`
+
+---
+
+## M1 · Engine
+
+**Objetivo:** `packages/engine` implementa a API v1 inteira e desenha os dois exemplos da spec.
+
+### manifest/
+
+- [ ] Schema zod do manifest com todas as regras de `docs/wallpaper-api.md`
+- [ ] `parseManifest` com erros que dizem caminho do campo e regra
+- [ ] `resolveParams` (defaults, overrides, cor para `0xRRGGBB`)
+- [ ] Testes: um caso válido e um inválido por regra da tabela de campos e de tipos de parâmetro
+
+### package/
+
+- [ ] `readPackage` com fflate: arquivos permitidos, caminhos seguros, limites de tamanho
+- [ ] `writePackage`
+- [ ] Testes: round-trip, zip com `..`, zip com pasta intermediária, arquivo extra, acima do limite
+
+### runtime/
+
+- [ ] Protocolo Host ⇄ Worker como união discriminada com schema
+- [ ] Worker: carrega módulo de blob, valida exports (`main` xor `frame`)
+- [ ] Worker: ciclo de vida (`setup`, `resize`, parâmetros com e sem `restart`)
+- [ ] Worker: `ctx` completo (`time`, `dt` limitado, `frame`, `cols`, `rows`, `aspect`, `params`, `random`, `rgb`, `hsl`, `input`)
+- [ ] Worker: modo célula com objeto `cell` reutilizado e `CellValue` nas três formas
+- [ ] Worker: objeto `grid` (`set`, `get`, `text`, `fill`, `keep`, arrays)
+- [ ] Host: scheduler limitado a `fps`, ping-pong de buffers por transferência
+- [ ] Host: `pause`, `resume`, `resize`, `setParams`, `dispose`
+- [ ] Erros: exceção com linha, regra dos 30 frames, watchdog de 2 s
+- [ ] Testes de runtime para cada item acima
+
+### renderer/
+
+- [ ] Cálculo de `cols`, `rows`, `aspect` a partir de canvas, DPR, `fontSize` ou `cols` fixo (com testes)
+- [ ] Atlas de glyphs sob demanda com Cascadia Mono e fallback para `monospace`
+- [ ] Texturas de dados e shader de tela cheia
+- [ ] Caracteres largos viram `?`
+
+### Verificação
+
+- [ ] `pnpm test` cobre manifest, package e runtime, verde no CI
+- [ ] Página de demo mínima em `apps/web` desenha o plasma e a chuva da spec, conferida pelo operador
+- [ ] Wallpaper com `while (true) {}` em `frame` é encerrado pelo watchdog sem travar a página
+- [ ] Mudar o tamanho da janela recalcula a grade e chama `setup` / `resize`
+
+---
+
+## M2 · Playground
+
+**Objetivo:** um site onde qualquer pessoa escreve um wallpaper, vê ao vivo e exporta.
+
+### packages/ui
+
+- [ ] `Preview` com overlay de erro (mensagem e linha)
+- [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
+- [ ] Geração do `.d.ts` da API a partir de `packages/engine`
+- [ ] `ParamsPanel` gerado do manifest, um controle por tipo
+- [ ] Editor de manifest (aba JSON com validação ao vivo)
+- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover
+- [ ] Interface `LibraryStore`
+
+### apps/web
+
+- [ ] Layout: biblioteca, editor + preview lado a lado, painel de parâmetros
+- [ ] `LibraryStore` em IndexedDB
+- [ ] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
+- [ ] Botão "novo wallpaper" com template em modo célula e em modo grade
+- [ ] Preview em tela cheia
+- [ ] Deploy no GitHub Pages pelo CI a cada merge em `main`
+
+### Verificação
+
+- [ ] Operador cria um wallpaper do zero no site publicado, exporta, apaga e importa de volta
+- [ ] Erro de sintaxe e exceção em runtime mostram mensagem e linha sem quebrar o editor
+- [ ] Lighthouse de performance ≥ 90 na página inicial
+- [ ] GIF de 10 s do playground gravado para o post
+
+---
+
+## M3 · Vitrine
+
+**Objetivo:** wallpapers que dão vontade de usar e provam que a API aguenta cenas complexas.
+
+### Wallpapers
+
+- [ ] Plasma (modo célula)
+- [ ] Rain (modo grade)
+- [ ] Starfield com profundidade (modo grade)
+- [ ] Ondas / campo de fluxo com braille (modo célula)
+- [ ] Relógio grande em ASCII (modo grade, usa `Date`)
+- [ ] Port de uma cena do ASCII Lab (sugestão: Lotus ou Jellyfish), com crédito e licença MIT no `README.md` do wallpaper
+
+### Performance
+
+- [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
+- [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador
+- [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
+
+### Verificação
+
+- [ ] Todos os wallpapers rodam no playground sem aviso no console
+- [ ] O port do ASCII Lab é reconhecível lado a lado com o vídeo original
+- [ ] Orçamento de performance cumprido
+
+---
+
+## M4 · Desktop MVP
+
+**Objetivo:** o operador usa o Oleh Wallpapers como wallpaper de verdade no próprio PC.
+
+### Spike
+
+- [ ] Spike do underlay com `tauri-plugin-desktop-underlay` no Windows do operador: janela atrás dos ícones, ícones clicáveis, sobrevive a Win+D
+- [ ] Decisão registrada: plugin ou implementação própria (atualizar ADR 0005)
+
+### App
+
+- [ ] Rotas `/` (gerenciamento) e `/wallpaper` no mesmo frontend
+- [ ] Módulo `underlay` (plugin ou próprio, conforme o spike)
+- [ ] Módulo `library`: pasta em `%APPDATA%`, importar, exportar, listar, remover, checagens do zip
+- [ ] Módulo `settings` com `tauri-plugin-store`
+- [ ] Comandos `set_active_wallpaper`, `get_active_wallpaper` e evento `wallpaper:changed`
+- [ ] CSP e capabilities da janela de wallpaper conforme `docs/ARCHITECTURE.md`
+- [ ] Janela de gerenciamento reaproveitando `packages/ui` com `LibraryStore` via Tauri
+- [ ] Wallpapers da vitrine instalados na primeira execução
+
+### Verificação
+
+- [ ] Operador aplica um wallpaper, troca de wallpaper e ajusta parâmetros, tudo refletindo ao vivo no desktop
+- [ ] Ícones do desktop continuam clicáveis e arrastáveis
+- [ ] Reiniciar o Explorer (`taskkill /f /im explorer.exe` e reabrir) reanexa o wallpaper
+- [ ] Wallpaper com `fetch` não consegue acessar a rede (conferido no devtools da janela)
+- [ ] Uso de CPU com Plasma em 1080p 30 fps anotado em `docs/benchmarks.md`
+
+---
+
+## M5 · Desktop completo
+
+**Objetivo:** o app se comporta como um app de wallpaper maduro.
+
+- [ ] Módulo `monitors`: uma janela por monitor, wallpaper por monitor, reação a conectar e desconectar tela
+- [ ] Módulo `power`: pausa com app em tela cheia e, opcionalmente, na bateria
+- [ ] Tray: pausar, trocar wallpaper, abrir, sair
+- [ ] Iniciar com o Windows (`tauri-plugin-autostart`), desligado por padrão
+- [ ] Associação do `.oleh`: duplo clique abre o app e importa
+- [ ] Configurações: fps máximo global, fonte, pausar na bateria
+- [ ] Instalador NSIS gerado pelo CI e anexado à release
+
+### Verificação
+
+- [ ] Com um jogo ou vídeo em tela cheia, CPU do Worker vai a zero e volta ao sair
+- [ ] Dois monitores com wallpapers diferentes, conferido pelo operador (se tiver dois monitores; senão, `[-]` com motivo)
+- [ ] Instalar pelo instalador numa conta limpa do Windows funciona do zero
+
+---
+
+## M6 · Release 1.0
+
+- [ ] `docs/authoring.md`: guia de criação de wallpapers com tutorial passo a passo
+- [ ] README em inglês com GIFs, link do playground e download do instalador
+- [ ] Página "sobre" no playground com link para o repositório
+- [ ] `CHANGELOG.md` e tag `v1.0.0`
+- [ ] Release no GitHub com instalador
+- [ ] Post com vídeo do desktop rodando
+
+### Verificação
+
+- [ ] Uma pessoa que não é o operador instala, cria um wallpaper e importa um `.oleh` seguindo só a documentação
+
+---
+
+## Futuro
+
+Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quando começar, com ADR quando mexer na spec.
+
+### Interação (API 1.1)
+
+- [ ] **Mouse:** `ctx.input.mouse` conforme a seção Planejado da spec. Web: eventos do canvas. Desktop: polling de `GetCursorPos` no Rust no ritmo do fps, enviado à janela de wallpaper só quando o manifest declara `"inputs": ["mouse"]`
+- [ ] **Clique:** `mouse.down` no desktop via polling do estado do botão, sem hook global
+- [ ] Wallpaper de exemplo que reage ao mouse (ex.: partículas que fogem do cursor)
+
+### Áudio (API 1.1)
+
+- [ ] **Captura:** loopback WASAPI do áudio do sistema no Rust (`cpal`), só quando o manifest declara `"inputs": ["audio"]`
+- [ ] **Análise:** FFT (`realfft`), 32 bandas logarítmicas, nível e detecção de batida, enviados por evento a 30–60 Hz
+- [ ] **Web:** mesma API via Web Audio com microfone ou aba compartilhada
+- [ ] Wallpaper de exemplo: visualizador de espectro em ASCII
+
+### Autoria
+
+- [ ] `ctx.noise` (Perlin 2D/3D) e outros utilitários de stdlib
+- [ ] Autoria em TypeScript no editor (transpilação com esbuild-wasm ou sucrase)
+- [ ] Modo "pasta local": o app observa uma pasta e recarrega ao salvar, para escrever no VS Code
+- [ ] Exportar frame em PNG e loop em MP4/WebM
+
+### Comunidade
+
+- [ ] Compartilhar wallpaper por link (código comprimido na URL do playground)
+- [ ] Galeria comunitária (GitHub como backend: PRs em uma pasta `community/`)
+- [ ] Conversor de vídeo/GIF para wallpaper ASCII
+
+### Plataforma
+
+- [ ] Dados do sistema em `ctx.input` (hora local, CPU, RAM)
+- [ ] Modo protetor de tela
+- [ ] Export para pacote do Lively Wallpaper
+- [ ] Suporte a macOS e Linux
+
+---
+
+## Diário de sessões
+
+Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fechou, o que ficou aberto.
+
+| Data | Sessão |
+| --- | --- |
+| 2026-12-11 | Projeto renomeado para Oleh Wallpapers (formato `.oleh`). Adicionado o modo manual com T3 Code: guia, briefs e prompts. |
+| 2026-12-10 | Documentação inicial criada fora do repositório (spec, arquitetura, convenções, ADRs 0001–0006, roadmap). Nenhum código ainda. |

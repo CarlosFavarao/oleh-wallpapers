@@ -1,0 +1,136 @@
+# Arquitetura
+
+Como as peças do Oleh Wallpapers se encaixam. O contrato com os wallpapers está em [`wallpaper-api.md`](wallpaper-api.md). O porquê de cada escolha está em [`decisions/`](decisions/).
+
+## Visão de cima
+
+```
+┌──────────────────────── apps/web (playground) ───────────────────────┐
+│  packages/ui: Editor (Monaco) · ParamsPanel · Library · Preview      │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │ usa
+┌───────────────────────────────▼──────── packages/engine ─────────────┐
+│  manifest/   parse + validação (zod)                                  │
+│  package/    leitura e escrita de .oleh (zip)                     │
+│  runtime/    Host (thread principal)  ⇄  Worker (código do usuário)   │
+│  renderer/   WebGL2: atlas de glyphs + texturas de dados              │
+└───────────────────────────────▲──────────────────────────────────────┘
+                                │ usa
+┌───────────────────────────────┴──────── apps/desktop ────────────────┐
+│  Frontend (React): janela de gerenciamento + janela de wallpaper      │
+│  src-tauri (Rust): underlay, monitores, biblioteca, energia, tray     │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+O engine não conhece React nem Tauri. A UI não conhece Tauri. Só `apps/desktop` fala com o Rust.
+
+## packages/engine
+
+Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, testáveis em Node com Vitest.
+
+### manifest/
+
+- `parseManifest(json: unknown): Result<Manifest, ManifestError[]>` é a única porta de entrada de um manifest. Usa zod. Erros dizem o caminho do campo e a regra.
+- `resolveParams(manifest, overrides)` devolve os valores tipados que vão para `ctx.params` (cores viram `0xRRGGBB`).
+- Os tipos `Manifest`, `ParamSpec` e `ParamValues` saem do schema zod com `z.infer`. Não há tipo escrito à mão duplicando o schema.
+
+### package/
+
+- `readPackage(bytes: Uint8Array): Result<WallpaperPackage, PackageError[]>` abre o zip (fflate), aplica as regras de [Pacote .oleh](wallpaper-api.md#pacote-oleh-wallpapers) e chama `parseManifest`.
+- `writePackage(pkg): Uint8Array` faz o caminho inverso.
+- A mesma função serve o playground (upload no navegador) e o desktop (o Rust entrega os bytes).
+
+### runtime/
+
+Dois lados que conversam por `postMessage`. O protocolo é uma união discriminada de mensagens, validada com zod no lado que recebe.
+
+**Host** (thread principal), classe `WallpaperHost`:
+
+- Cria o Worker a partir de um blob com o bootstrap do runtime.
+- Envia o `main.js` do usuário como texto. O Worker importa via `URL.createObjectURL` + `import()` dinâmico.
+- Agenda frames com `requestAnimationFrame` limitado ao `fps` do manifest. Não pede frame novo enquanto o anterior não voltou.
+- Mantém dois conjuntos de buffers (`chars`, `fg`, `bg`) e os alterna com o Worker por transferência (`postMessage` com transfer list). Sem cópia e sem `SharedArrayBuffer`.
+- Watchdog: se um frame não volta em 2 s, encerra o Worker e emite `crashed`.
+- Expõe `load`, `start`, `pause`, `resume`, `resize`, `setParams`, `dispose` e eventos `frame`, `error`, `crashed`.
+
+**Worker** (`runtime/worker.ts`):
+
+- Recebe o módulo, valida os exports, chama `setup`.
+- A cada pedido de frame, monta `ctx`, roda `main` por célula ou `frame` uma vez, escreve nos buffers recebidos e os devolve.
+- Captura exceções e devolve `{ type: "error", message, line }`. Conta erros seguidos para a regra dos 30 frames.
+- Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl` e o objeto `grid`.
+
+### renderer/
+
+`GlyphRenderer` recebe um `<canvas>` e desenha a grade em WebGL2 numa draw call por frame.
+
+- **Atlas de glyphs:** um canvas 2D offscreen onde cada caractere é rasterizado uma vez com a fonte mono, enviado como textura `R8`. Um `Map<codepoint, slot>` guarda as posições. Caractere novo entra no próximo slot livre; o atlas dobra de tamanho até 4096 glyphs.
+- **Texturas de dados:** a cada frame, os `chars` viram índices de slot (Uint16) e sobem junto com `fg` e `bg` como texturas do tamanho da grade (`R16UI`, `RGBA8`, `RGBA8`).
+- **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
+- Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo).
+
+## packages/ui
+
+Componentes React compartilhados pelo playground e pelo app desktop.
+
+- `Preview`: canvas + `WallpaperHost` + `GlyphRenderer`, com overlay de erro.
+- `CodeEditor`: Monaco com os tipos da API (`.d.ts` gerado a partir de `packages/engine`) para autocomplete.
+- `ParamsPanel`: gerado do `params` do manifest. Um controle por tipo.
+- `Library`: grade de cards com preview, importar, exportar, duplicar, remover.
+- Persistência fica fora: os componentes recebem um adaptador (`LibraryStore`) que o web implementa com IndexedDB e o desktop com comandos Tauri.
+
+## apps/web
+
+Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI.
+
+## apps/desktop
+
+Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
+
+| Janela | Rota | Papel |
+| --- | --- | --- |
+| Gerenciamento | `/` | Biblioteca, editor, configurações. Janela normal. |
+| Wallpaper | `/wallpaper?monitor=<id>` | Só o `Preview` em tela cheia, sem UI. Uma por monitor, presa atrás dos ícones. |
+
+### src-tauri (Rust)
+
+| Módulo | Responsabilidade |
+| --- | --- |
+| `underlay` | Prende uma janela atrás dos ícones. Começa com `tauri-plugin-desktop-underlay`; se o spike do M4 falhar no Windows do operador, implementação própria com o crate `windows` (mensagem `0x052C` para `Progman`, localizar a `WorkerW`, `SetParent`). |
+| `monitors` | Lista monitores, cria e posiciona uma janela de wallpaper por monitor, reage a mudanças de tela. |
+| `library` | Pasta `%APPDATA%\oleh-wallpapers\wallpapers\<id>\`. Importa (`.oleh` → bytes para o frontend validar → grava), exporta, lista, remove. Faz as checagens de segurança do zip (caminhos, tamanhos) antes de entregar bytes. |
+| `power` | Detecta app em tela cheia (`SHQueryUserNotificationState`) e bateria (`GetSystemPowerStatus`); emite eventos de pausa e retomada. |
+| `settings` | Wallpaper ativo por monitor, overrides de parâmetros, fps e fonte. `tauri-plugin-store`. |
+| `tray` | Ícone na bandeja: pausar, trocar wallpaper, abrir, sair. |
+
+### Segurança da janela de wallpaper
+
+- CSP: `default-src 'self'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; img-src 'self' data: blob:`. Workers criados de blob herdam a CSP, então o código do usuário fica sem rede.
+- Capabilities do Tauri: a janela de wallpaper só tem permissão para os comandos `get_active_wallpaper` e para ouvir eventos de controle. Nada de filesystem, shell ou dialog.
+- O código do usuário nunca roda na janela de gerenciamento fora do `Preview`, que também usa Worker.
+
+### Fluxo: aplicar um wallpaper
+
+1. Na janela de gerenciamento, o usuário escolhe um wallpaper e um monitor.
+2. O frontend chama o comando `set_active_wallpaper(monitor, id, params)`.
+3. O Rust grava em `settings` e emite `wallpaper:changed` para a janela daquele monitor.
+4. A janela de wallpaper chama `get_active_wallpaper`, recebe manifest e código como texto e faz `host.load(...)`.
+
+### Fluxo: pausar em tela cheia
+
+1. `power` faz polling a cada 2 s (barato) e emite `power:pause` ou `power:resume` quando o estado muda.
+2. As janelas de wallpaper chamam `host.pause()` / `host.resume()`. Pausado, não há frame agendado: zero CPU no Worker.
+
+## Testes
+
+| Camada | Como |
+| --- | --- |
+| `manifest`, `package` | Vitest, casos válidos e inválidos por regra da spec |
+| `runtime` | Vitest com Worker em Node (`@vitest/web-worker`): exports, ciclo de vida, erros, watchdog |
+| `renderer` | Teste de cálculo de grade e atlas em unidade; visual verificado no playground |
+| `ui` | Testes de comportamento do `ParamsPanel` e da `Library` com Testing Library |
+| `desktop` | `cargo test` para `library` (zip) e `settings`; verificação manual no Windows guiada pelo checklist do marco |
+
+## Ferramentas
+
+pnpm workspaces · TypeScript strict · Vite · Vitest · Biome (lint + format) · Rust stable MSVC · clippy com `-D warnings` · lefthook + commitlint · GitHub Actions (`ubuntu-latest` para TS, `windows-latest` para build do Tauri).
