@@ -72,11 +72,13 @@ Cada thread do catálogo tem um escopo fixo. O brief de cada tarefa diz qual thr
 | **engine-core** | `packages/engine/src/{manifest,package,result,grid}` | `engine` | wallpaper-api (manifest, pacote), ARCHITECTURE (engine) | M1 |
 | **runtime** | `packages/engine/src/runtime` | `runtime` | wallpaper-api (main.js inteiro, erros), ADR 0003 | M1, Futuro |
 | **renderer** | `packages/engine/src/renderer` | `renderer` | ARCHITECTURE (renderer), ADR 0004 | M1 |
-| **ui** | `packages/ui` | `ui` | ARCHITECTURE (ui), wallpaper-api (params) | M2, M4 |
-| **web** | `apps/web` | `web` | ARCHITECTURE (web) | M1 (demo), M2 |
+| **ui** | `packages/ui` | `ui` | ARCHITECTURE (ui), wallpaper-api (params), `docs/design.md` | M2, M4 |
+| **web** | `apps/web` | `web` | ARCHITECTURE (web), `docs/design.md` | M1 (demo), M2 |
 | **wallpapers** | `packages/wallpapers`, `scripts/bench` | `wallpapers` | wallpaper-api inteiro | M3 |
 | **tauri** | `apps/desktop/src-tauri` | `tauri` | ARCHITECTURE (desktop), ADR 0005 | M4, M5, Futuro |
-| **desktop-front** | `apps/desktop/src` | `desktop` | ARCHITECTURE (desktop) | M4, M5 |
+| **desktop-front** | `apps/desktop/src` | `desktop` | ARCHITECTURE (desktop), `docs/design.md` | M4, M5 |
+
+As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/frontend-design`, sempre dentro da direção visual de `docs/design.md`. O brief delas lista a skill no campo Skills. O primeiro brief do M2 é criar o `design.md`; nenhum componente começa antes de ele ser aprovado pelo operador.
 
 ### O que cada thread entrega
 

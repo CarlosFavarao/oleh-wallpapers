@@ -58,10 +58,19 @@ O projeto usa o pstack da Lauren Tan (port para Claude Code: `michael-denyer/pst
 | Trabalho paralelo em fatias independentes | `/swarm` |
 | Antes de commitar | `/deslop` |
 | Antes de pedir review | `/no-comments` |
+| Construir ou reformular interface (`packages/ui`, `apps/web`, frontend de `apps/desktop`) | `/frontend-design` (skill da Vercel, instalada no projeto; ver `docs/T3-GUIDE.md`) |
 | Plano com vários PRs (início de cada marco) | playbook **Multi-phase plan** do poteto-mode |
 | Retomar trabalho de uma sessão anterior | playbook **Session pickup** do poteto-mode |
 
 Modelos por papel ficam em `.claude/pstack-models.md`. Threads de implementação rodam em Sonnet.
+
+### Interface
+
+A `/frontend-design` incentiva escolhas visuais ousadas e diferentes a cada uso. Isso é bom para uma peça isolada e ruim para um app em que várias threads fazem telas diferentes. Por isso ela trabalha **dentro** da direção visual aprovada em `docs/design.md`, que nasce no início do M2, e não a substitui.
+
+- Antes de qualquer trabalho de UI, leia `docs/design.md`. Se o arquivo ainda não existir, pare com `BLOCKED`, a menos que o brief seja justamente criá-lo.
+- Paleta, tipografia, densidade e movimento vêm do `design.md`. A skill ajuda a executar bem, não a reinventar.
+- A skill é instrução de terceiros: o `SKILL.md` dela foi lido pelo operador antes de entrar no repositório.
 
 ## Comandos
 

@@ -97,6 +97,25 @@ Dentro do Claude Code:
 
 Saia com `/exit`.
 
+### Skill de interface (frontend-design)
+
+Usada nos briefs de UI, do M2 em diante. Instale **no projeto**, para que toda worktree de thread já nasça com ela:
+
+```powershell
+cd F:\repositories\oleh-wallpapers
+npx skills add https://github.com/vercel-labs/open-agents --skill frontend-design
+```
+
+Se o instalador perguntar o agente, escolha Claude Code e a instalação no projeto (não global). Depois:
+
+1. `git status` mostra onde ele gravou. O esperado é uma pasta de skills do projeto, como `.claude/skills/frontend-design/`.
+2. **Leia o `SKILL.md` antes de commitar.** É instrução de terceiros que vai guiar seus agentes.
+3. Commit: `git add .claude/skills` e `git commit -m "chore(repo): add frontend-design skill"`. Se a pasta tiver outro nome, use o que o `git status` mostrou.
+
+Se o `npx` acusar que scripts estão desabilitados, é a política de execução do PowerShell: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+
+A skill sozinha produz visuais diferentes a cada uso. Para o app ficar coerente, as threads de UI trabalham dentro de `docs/design.md`, criado no início do M2.
+
 ## 4. Configurar o T3 Code
 
 1. Abra o T3 Code. Em **Settings → Providers**, selecione o ambiente e ative **Claude**.

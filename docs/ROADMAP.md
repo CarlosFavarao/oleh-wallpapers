@@ -49,6 +49,7 @@ Como usar:
 - [ ] `LICENSE` MIT com o nome do operador
 - [ ] lefthook: `pre-commit` (biome check nos arquivos staged) e `commit-msg` (commitlint)
 - [ ] commitlint com tipos e escopos de `docs/CONVENTIONS.md`
+- [ ] Skill `frontend-design` instalada no projeto e commitada, depois de o operador ler o `SKILL.md` (comando em `docs/T3-GUIDE.md`)
 
 ### Esqueletos
 
@@ -125,6 +126,7 @@ Como usar:
 
 ### packages/ui
 
+- [ ] `docs/design.md`: direção visual do app (paleta, tipografia, densidade, movimento, referências), esboçada com `/frontend-design` e aprovada pelo operador antes de qualquer componente
 - [ ] `Preview` com overlay de erro (mensagem e linha)
 - [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
 - [ ] Geração do `.d.ts` da API a partir de `packages/engine`
@@ -288,5 +290,6 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-13 | Documentado o uso da skill `frontend-design` (Vercel): instalação, regra de trabalhar dentro de `docs/design.md`, item no M0 e no M2. |
 | 2026-12-11 | Projeto renomeado para Oleh Wallpapers (formato `.oleh`). Adicionado o modo manual com T3 Code: guia, briefs e prompts. |
 | 2026-12-10 | Documentação inicial criada fora do repositório (spec, arquitetura, convenções, ADRs 0001–0006, roadmap). Nenhum código ainda. |

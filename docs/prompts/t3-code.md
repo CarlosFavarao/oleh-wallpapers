@@ -58,7 +58,7 @@ Seu brief: docs/briefs/<ID>.md
 2. Se o arquivo do brief não existir nesta worktree, pare e responda RESULTADO: BLOCKED.
 3. Confira a branch com git branch --show-current. Se for diferente da branch do brief, renomeie antes do primeiro commit: git branch -m <branch do brief>.
 4. Faça só o que o brief pede, só nos arquivos do escopo. Não edite docs/ROADMAP.md, docs/wallpaper-api.md, docs/decisions/, docs/briefs/ nem docs/plans/.
-5. Um commit por mudança lógica, no padrão de docs/CONVENTIONS.md, com o teste junto do comportamento. Rode /deslop antes de cada commit e /no-comments no final. Se essas skills não estiverem disponíveis aqui, aplique as regras do CLAUDE.md na mão: sem comentários, tipos explícitos, validação só na fronteira.
+5. Um commit por mudança lógica, no padrão de docs/CONVENTIONS.md, com o teste junto do comportamento. Rode /deslop antes de cada commit e /no-comments no final. Se o brief mexe em interface, use também /frontend-design e leia docs/design.md antes do primeiro componente. Se essas skills não estiverem disponíveis aqui, aplique as regras do CLAUDE.md na mão: sem comentários, tipos explícitos, validação só na fronteira.
 6. Não faça push nem abra PR. Eu faço isso pelo T3.
 7. Se precisar de algo fora do escopo, ou a spec parecer errada, pare e responda BLOCKED com a mudança proposta. Decisão reversível, tome e registre em DECISÕES.
 

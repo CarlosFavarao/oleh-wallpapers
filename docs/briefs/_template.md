@@ -8,6 +8,7 @@
 | Depende de | <IDs de briefs que precisam estar `merged`, ou "nada"> |
 | Pode rodar junto com | <IDs de briefs sem sobreposição de arquivos, ou "nenhum"> |
 | Modelo sugerido | Sonnet |
+| Skills | <`/frontend-design` em brief de interface; senão "padrão"> |
 | Status | pendente |
 
 ## Objetivo
