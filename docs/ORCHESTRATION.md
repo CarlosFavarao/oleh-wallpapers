@@ -78,7 +78,7 @@ Cada thread do catálogo tem um escopo fixo. O brief de cada tarefa diz qual thr
 | **tauri** | `apps/desktop/src-tauri` | `tauri` | ARCHITECTURE (desktop), ADR 0005 | M4, M5, Futuro |
 | **desktop-front** | `apps/desktop/src` | `desktop` | ARCHITECTURE (desktop), `docs/design.md` | M4, M5 |
 
-As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/frontend-design`, sempre dentro da direção visual de `docs/design.md`. O brief delas lista a skill no campo Skills. O primeiro brief do M2 é criar o `design.md`; nenhum componente começa antes de ele ser aprovado pelo operador.
+As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/frontend-design`, sempre dentro da direção visual de `docs/design.md`. O brief delas lista a skill no campo Skills. No review de um brief de UI, o planejador roda também `/web-design-guidelines` nos arquivos de interface alterados: quem escreveu o código não faz essa revisão. O primeiro brief do M2 é criar o `design.md`; nenhum componente começa antes de ele ser aprovado pelo operador.
 
 ### O que cada thread entrega
 

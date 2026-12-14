@@ -74,7 +74,7 @@ Revise a branch <branch> do brief <ID>.
 
 1. Rode git log main..<branch> --oneline e git diff main...<branch> --stat. Confira se os commits seguem docs/CONVENTIONS.md e se nenhum arquivo fora do escopo do brief foi tocado.
 2. Leia o diff inteiro. Compare com a spec (docs/wallpaper-api.md) e com a arquitetura.
-3. Rode /no-comments no diff e os comandos de verificação do brief, na worktree da branch.
+3. Rode /no-comments no diff e os comandos de verificação do brief, na worktree da branch. Se o brief for de interface, rode também /web-design-guidelines nos arquivos de UI alterados e trate os achados como sugestões a pesar, não como ordens.
 4. Cheque o relatório da thread contra o que você viu. Relatório otimista demais conta como problema.
 5. Responda com APROVADO ou AJUSTAR. Em AJUSTAR, liste os problemas numerados, com arquivo e linha, e escreva o texto da correção para eu colar numa nova thread (P5).
 

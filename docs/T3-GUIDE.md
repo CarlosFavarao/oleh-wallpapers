@@ -108,13 +108,34 @@ npx skills add https://github.com/vercel-labs/open-agents --skill frontend-desig
 
 Se o instalador perguntar o agente, escolha Claude Code e a instalação no projeto (não global). Depois:
 
-1. `git status` mostra onde ele gravou. O esperado é uma pasta de skills do projeto, como `.claude/skills/frontend-design/`.
-2. **Leia o `SKILL.md` antes de commitar.** É instrução de terceiros que vai guiar seus agentes.
-3. Commit: `git add .claude/skills` e `git commit -m "chore(repo): add frontend-design skill"`. Se a pasta tiver outro nome, use o que o `git status` mostrou.
+1. `git status` mostra o que ele gravou: a cópia da skill em `.agents/skills/frontend-design/` e um `skills-lock.json` com a origem e o hash dela.
+2. **Leia o `SKILL.md`** (`.agents/skills/frontend-design/SKILL.md`) antes de commitar. É instrução de terceiros que vai guiar seus agentes.
+3. **Copie a skill para onde o Claude Code lê.** Ele carrega skills de `.claude/skills/`, não de `.agents/skills/`, e o instalador pode não criar o link. No Windows, com o git sem suporte a symlink, uma cópia de verdade é a opção segura:
+
+```powershell
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Copy-Item -Recurse -Force .agents\skills\* .claude\skills\
+```
+
+4. Commit: `git add .agents .claude/skills skills-lock.json` e `git commit -m "chore(repo): add frontend-design skill"`.
+5. Repita o teste de fumaça numa thread nova do T3 e confirme que `frontend-design` aparece na lista de skills. Se não aparecer, o T3 não está carregando skills do projeto, e vale registrar isso no diário.
 
 Se o `npx` acusar que scripts estão desabilitados, é a política de execução do PowerShell: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
 
 A skill sozinha produz visuais diferentes a cada uso. Para o app ficar coerente, as threads de UI trabalham dentro de `docs/design.md`, criado no início do M2.
+
+### Skill de revisão de UI (web-design-guidelines)
+
+Revisa código de interface quanto a design, acessibilidade e UX. Quem usa é o **planejador**, no review (P4) de briefs de UI, do M2 em diante. Instale do mesmo jeito, no projeto:
+
+```powershell
+npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
+git status
+```
+
+Mesmos cuidados e o mesmo passo de cópia para `.claude\skills` (comandos acima). Leia o `SKILL.md` antes de copiar e commite à parte: `git add .agents .claude/skills skills-lock.json` e `git commit -m "chore(repo): add web-design-guidelines skill"`.
+
+**Atenção:** essa skill busca as regras mais recentes na internet a cada execução, em um repositório da Vercel. O conteúdo que ela segue pode mudar sem passar pelo seu git, e o T3 pode pedir aprovação para a busca. Por isso o planejador trata o resultado como sugestão, não como ordem. Se quiser fechar essa brecha, peça ao planejador para copiar as regras para `docs/` num commit e apontar o review para a cópia.
 
 ## 4. Configurar o T3 Code
 
@@ -127,7 +148,7 @@ A skill sozinha produz visuais diferentes a cada uso. Para o app ficar coerente,
 Abra uma thread no projeto, modelo Opus, e envie:
 
 ```text
-Responda só com: (1) a seção "Estado atual" do docs/ROADMAP.md; (2) a lista das skills do pstack que você enxerga nesta sessão (poteto-mode, how, swarm, no-comments, deslop, architect); (3) o conteúdo de .claude/pstack-models.md em uma linha.
+Responda só com: (1) a seção "Estado atual" do docs/ROADMAP.md; (2) a lista das skills do pstack que você enxerga nesta sessão (poteto-mode, how, swarm, no-comments, deslop, architect, frontend-design, web-design-guidelines); (3) o conteúdo de .claude/pstack-models.md em uma linha.
 ```
 
 | Resultado | O que fazer |

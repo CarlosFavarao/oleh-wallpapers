@@ -50,6 +50,7 @@ Como usar:
 - [ ] lefthook: `pre-commit` (biome check nos arquivos staged) e `commit-msg` (commitlint)
 - [ ] commitlint com tipos e escopos de `docs/CONVENTIONS.md`
 - [ ] Skill `frontend-design` instalada no projeto e commitada, depois de o operador ler o `SKILL.md` (comando em `docs/T3-GUIDE.md`)
+- [ ] Skill `web-design-guidelines` instalada no projeto e commitada do mesmo jeito, para o review de briefs de UI
 
 ### Esqueletos
 
@@ -148,6 +149,7 @@ Como usar:
 
 - [ ] Operador cria um wallpaper do zero no site publicado, exporta, apaga e importa de volta
 - [ ] Erro de sintaxe e exceção em runtime mostram mensagem e linha sem quebrar o editor
+- [ ] Todo brief de UI passou por `/web-design-guidelines` no review, com os achados tratados ou descartados com motivo
 - [ ] Lighthouse de performance ≥ 90 na página inicial
 - [ ] GIF de 10 s do playground gravado para o post
 
@@ -290,6 +292,6 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
-| 2026-12-13 | Documentado o uso da skill `frontend-design` (Vercel): instalação, regra de trabalhar dentro de `docs/design.md`, item no M0 e no M2. |
+| 2026-12-13 | Documentado o uso das skills `frontend-design` (construir UI, dentro de `docs/design.md`) e `web-design-guidelines` (revisar UI no review do planejador), ambas da Vercel, com itens no M0 e no M2. |
 | 2026-12-11 | Projeto renomeado para Oleh Wallpapers (formato `.oleh`). Adicionado o modo manual com T3 Code: guia, briefs e prompts. |
 | 2026-12-10 | Documentação inicial criada fora do repositório (spec, arquitetura, convenções, ADRs 0001–0006, roadmap). Nenhum código ainda. |
