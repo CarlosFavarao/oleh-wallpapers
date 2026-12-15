@@ -72,11 +72,11 @@ git commit -m "docs(repo): add project documentation"
 
 Se o Git reclamar de identidade: `git config --global user.name "Seu Nome"` e `git config --global user.email "voce@exemplo.com"`.
 
-Crie o repositório no GitHub (privado serve) e envie a `main`. Isso dá o botão de PR do T3 e o CI do M0:
+Crie o repositório no GitHub, público, e envie a `main`. Isso dá o botão de PR do T3, o CI do M0 e o GitHub Pages do M2 sem plano pago:
 
 ```powershell
 gh auth login
-gh repo create oleh-wallpapers --private --source . --push
+gh repo create oleh-wallpapers --public --source . --push
 ```
 
 ## 3. Instalar o pstack
@@ -135,7 +135,7 @@ git status
 
 Mesmos cuidados e o mesmo passo de cópia para `.claude\skills` (comandos acima). Leia o `SKILL.md` antes de copiar e commite à parte: `git add .agents .claude/skills skills-lock.json` e `git commit -m "chore(repo): add web-design-guidelines skill"`.
 
-**Atenção:** essa skill busca as regras mais recentes na internet a cada execução, em um repositório da Vercel. O conteúdo que ela segue pode mudar sem passar pelo seu git, e o T3 pode pedir aprovação para a busca. Por isso o planejador trata o resultado como sugestão, não como ordem. Se quiser fechar essa brecha, peça ao planejador para copiar as regras para `docs/` num commit e apontar o review para a cópia.
+A partir da versão 1.1.0, a skill não busca nada na internet. As regras vêm de `references/command.md`, fixado num commit de `vercel-labs/web-interface-guidelines`, e o SHA-256 está anotado no `SKILL.md`. Atualizar as regras é um commit como outro qualquer. O instalador cria um symlink em `.claude\skills`. Troque-o por uma cópia de verdade, como no passo 3. Mesmo assim, o planejador trata o resultado como sugestão, não como ordem.
 
 ## 4. Configurar o T3 Code
 

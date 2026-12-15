@@ -55,7 +55,7 @@ Um PR que mexe no app desktop compila o app em `windows-latest`. Fecha o item do
 - run: pnpm build:desktop
 ```
 
-O filtro de `paths` existe porque o repositório é privado e minuto de runner Windows gasta o dobro da cota do GitHub.
+O filtro de `paths` existe porque compilar Rust no runner Windows leva minutos, e um PR só de docs não precisa esperar por isso.
 
 ### `.github/workflows/ci.yml`
 
