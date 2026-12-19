@@ -11,10 +11,12 @@
   "scripts": {
     "check": "pnpm check:js",
     "check:js": "biome check . && pnpm -r --if-present typecheck",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "lefthook": "^2.3.3",
     "typescript": "^7.1.2"
   }
 }
