@@ -9,11 +9,14 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "check": "pnpm check:js",
+    "check": "pnpm check:js && pnpm check:rust",
+    "check:rust": "cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check && cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings",
     "check:js": "biome check . && pnpm -r --if-present typecheck",
+    "dev:desktop": "pnpm --filter @oleh-wallpapers/desktop tauri dev",
     "dev:web": "pnpm --filter @oleh-wallpapers/web dev",
     "build:web": "pnpm --filter @oleh-wallpapers/web build",
-    "build": "pnpm build:web",
+    "build:desktop": "pnpm --filter @oleh-wallpapers/desktop tauri build --no-bundle",
+    "build": "pnpm build:web && pnpm build:desktop",
     "format": "biome check --write .",
     "prepare": "lefthook install",
     "test": "vitest run"
