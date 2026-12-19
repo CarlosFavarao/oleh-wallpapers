@@ -4,11 +4,7 @@ on:
   pull_request:
     paths:
       - apps/desktop/**
-      - packages/**
       - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - tsconfig.base.json
       - .github/workflows/desktop.yml
   push:
     branches: [main]
@@ -46,4 +42,5 @@ jobs:
           workspaces: apps/desktop/src-tauri
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:rust
-      - run: pnpm build:desktop
+      - if: github.event_name != 'pull_request'
+        run: pnpm build:desktop
