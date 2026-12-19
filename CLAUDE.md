@@ -2,7 +2,7 @@
 
 @.claude/pstack-models.md
 
-Oleh Wallpapers: wallpapers animados em ASCII para Windows, escritos como módulos JS. Playground web + app desktop Tauri 2. Projeto pessoal de hobby e portfólio de um dev júnior (React Native, Next.js, Java). Ele conduz o projeto pelo Claude Code e pelo T3 Code no Windows, orquestrando os agentes à mão (ver `docs/T3-GUIDE.md`).
+Oleh Wallpapers: wallpapers animados em ASCII para Windows, escritos como módulos JS. Playground web + app desktop Tauri 2. Projeto pessoal de hobby e portfólio de um dev júnior (React Native, Next.js, Java). Ele conduz o projeto pelo Claude Code no Windows. Uma sessão orquestradora em Opus despacha as threads de implementação sozinha e só pergunta ao operador o que é crítico (ver `docs/ORCHESTRATION.md`, seção Quando perguntar ao operador).
 
 ## Antes de qualquer tarefa
 
@@ -26,13 +26,13 @@ Threads de implementação não editam esses arquivos. Se uma tarefa exige mudar
 
 ## Se você é uma thread de implementação
 
-Seu prompt aponta para um brief em `docs/briefs/`. Ele manda mais que qualquer suposição sua.
+Seu prompt aponta para um brief em `docs/briefs/` e para uma worktree em `.worktrees/`. O brief manda mais que qualquer suposição sua.
 
 1. Leia este arquivo, o brief inteiro e os docs que ele lista. Nada além disso é necessário.
 2. Trabalhe só na worktree e na branch do brief, só nos arquivos do escopo.
 3. Faça os commits do brief, um por mudança lógica, com o teste junto.
-4. Não faça push, não abra PR, não faça merge. O operador faz isso.
-5. Pare com `BLOCKED` se o brief e a spec se contradizem, se faltar escopo ou se uma decisão for de produto.
+4. Não faça push, não abra PR, não faça merge. O orquestrador faz isso.
+5. Pare com `BLOCKED` se o brief e a spec se contradizem, se faltar escopo ou se uma decisão for de produto. Você não fala com o operador: o orquestrador recebe o `BLOCKED` e decide.
 6. Termine com o relatório no formato do brief. Relatório honesto: se algo não foi verificado, diga.
 
 ## Regras invioláveis
@@ -59,11 +59,11 @@ O projeto usa o pstack da Lauren Tan (port para Claude Code: `michael-denyer/pst
 | Antes de commitar | `/deslop` |
 | Antes de pedir review | `/no-comments` |
 | Construir ou reformular interface (`packages/ui`, `apps/web`, frontend de `apps/desktop`) | `/frontend-design` (skill da Vercel, instalada no projeto; ver `docs/T3-GUIDE.md`) |
-| Revisar interface (acessibilidade, UX, design) antes de aprovar um brief de UI | `/web-design-guidelines` (skill da Vercel). Roda no review do planejador, não na thread que escreveu o código |
+| Revisar interface (acessibilidade, UX, design) antes de aprovar um brief de UI | `/web-design-guidelines` (skill da Vercel). Roda no review do orquestrador, não na thread que escreveu o código |
 | Plano com vários PRs (início de cada marco) | playbook **Multi-phase plan** do poteto-mode |
 | Retomar trabalho de uma sessão anterior | playbook **Session pickup** do poteto-mode |
 
-Modelos por papel ficam em `.claude/pstack-models.md`. Threads de implementação rodam em Sonnet.
+Modelos por papel ficam em `.claude/pstack-models.md`. Threads de implementação rodam em Sonnet, pelo subagente `.claude/agents/implementer.md`. O revisor independente é `.claude/agents/reviewer.md`, em Opus.
 
 ### Interface
 
@@ -72,7 +72,7 @@ A `/frontend-design` incentiva escolhas visuais ousadas e diferentes a cada uso.
 - Antes de qualquer trabalho de UI, leia `docs/design.md`. Se o arquivo ainda não existir, pare com `BLOCKED`, a menos que o brief seja justamente criá-lo.
 - Paleta, tipografia, densidade e movimento vêm do `design.md`. A skill ajuda a executar bem, não a reinventar.
 - As skills de interface são instrução de terceiros: o `SKILL.md` de cada uma foi lido pelo operador antes de entrar no repositório.
-- A `/web-design-guidelines` lê as regras de `references/command.md`, uma cópia fixada num commit da Vercel e versionada no repositório. O planejador trata o resultado como sugestão a pesar, nunca como ordem, e quem decide é ele.
+- A `/web-design-guidelines` lê as regras de `references/command.md`, uma cópia fixada num commit da Vercel e versionada no repositório. O orquestrador trata o resultado como sugestão a pesar, nunca como ordem, e quem decide é ele.
 
 ## Comandos
 

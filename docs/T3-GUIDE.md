@@ -1,5 +1,7 @@
 # Guia: orquestrar no T3 Code
 
+> **Desde 2026-12-19 o modo padrão é o automático** (orquestrador no Claude Code, ver [`prompts/orchestrator.md`](prompts/orchestrator.md)). Este guia fica para quando você quiser voltar a orquestrar à mão.
+
 Guia do **operador** (você) para tocar o Oleh Wallpapers no T3 Code, no modo manual. O objetivo é aprender a orquestrar agentes: você faz o papel que no modo automático é do `/swarm`. Prompts prontos em [`prompts/t3-code.md`](prompts/t3-code.md). Papéis e regras em [`ORCHESTRATION.md`](ORCHESTRATION.md).
 
 ## O que você vai praticar

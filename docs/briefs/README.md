@@ -1,6 +1,6 @@
 # Briefs
 
-Um brief é a ordem de serviço de uma thread de implementação: um arquivo por unidade de trabalho (normalmente um PR). Vale para o modo manual com T3 Code. No modo automático o orquestrador cola o mesmo conteúdo no prompt da thread.
+Um brief é a ordem de serviço de uma thread de implementação: um arquivo por unidade de trabalho (normalmente um PR). Vale para os dois modos. No automático, o prompt de despacho do orquestrador só aponta para o arquivo (ver `docs/ORCHESTRATION.md`, Prompt de despacho).
 
 ## Regras
 
@@ -13,7 +13,7 @@ Um brief é a ordem de serviço de uma thread de implementação: um arquivo por
 
 ## Status
 
-O planejador atualiza o campo Status no próprio brief, em commits `docs(plans): ...` direto na `main`.
+O orquestrador atualiza o campo Status no próprio brief, em commits `docs(plans): ...` direto na `main`.
 
 | Status | Significa |
 | --- | --- |

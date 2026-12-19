@@ -15,10 +15,10 @@ Como usar:
 | **Marco** | M0 · Fundação |
 | **Último PR mergeado** | nenhum |
 | **Em andamento** | nada |
-| **Modo de orquestração** | Manual no T3 Code (ver `docs/T3-GUIDE.md`) |
-| **Próximo passo** | Planejador roda o Multi-phase plan do M0, salva `docs/plans/M0.md` e os briefs em `docs/briefs/`; operador abre a primeira thread de implementação |
+| **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
+| **Próximo passo** | Orquestrador faz push da `main`, despacha M0-01 e segue a cadeia do `docs/plans/M0.md` até fechar o marco |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-10 |
+| **Atualizado em** | 2026-12-19 |
 
 ## Visão dos marcos
 
@@ -292,6 +292,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-19 | Modo de orquestração trocado para automático: subagentes `implementer` (Sonnet) e `reviewer` (Opus) em `.claude/agents/`, worktrees em `.worktrees/`, integração por PR com `gh`, permissões em `.claude/settings.json` e regra de perguntas só críticas. Plano e briefs do M0 já existiam (planejador no T3). |
 | 2026-12-13 | Documentado o uso das skills `frontend-design` (construir UI, dentro de `docs/design.md`) e `web-design-guidelines` (revisar UI no review do planejador), ambas da Vercel, com itens no M0 e no M2. |
 | 2026-12-11 | Projeto renomeado para Oleh Wallpapers (formato `.oleh`). Adicionado o modo manual com T3 Code: guia, briefs e prompts. |
 | 2026-12-10 | Documentação inicial criada fora do repositório (spec, arquitetura, convenções, ADRs 0001–0006, roadmap). Nenhum código ainda. |

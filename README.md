@@ -63,7 +63,7 @@ Os comandos exatos ficam no `package.json` da raiz a partir do marco M0.
 | [`docs/T3-GUIDE.md`](docs/T3-GUIDE.md) | Passo a passo do operador para orquestrar no T3 Code (modo manual) |
 | [`docs/briefs/`](docs/briefs/) | Ordens de serviço das threads de implementação, um arquivo por PR |
 | [`docs/prompts/t3-code.md`](docs/prompts/t3-code.md) | Prompts prontos do modo manual (planejador e workers) |
-| [`docs/prompts/orchestrator.md`](docs/prompts/orchestrator.md) | Prompts do modo automático (Claude Code com `/swarm`) |
+| [`docs/prompts/orchestrator.md`](docs/prompts/orchestrator.md) | Prompts do modo automático, o padrão: o orquestrador no Claude Code despacha as threads sozinho |
 
 ## Licença
 

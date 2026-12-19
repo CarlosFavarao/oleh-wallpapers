@@ -134,7 +134,7 @@ Mantenha `!**/*.md`. O Biome 2.6 formata Markdown e reescreveria os docs do proj
 
 - `.gitattributes`: uma linha, `* text=auto eol=lf`. O Git vai avisar "CRLF will be replaced by LF" para vários arquivos. É esperado: o repositório já guarda tudo em LF, e só a cópia local muda.
 - `.editorconfig`: `root = true`. Para todos os arquivos: UTF-8, LF, newline final, sem espaço no fim da linha, 2 espaços. Para `*.rs`: 4 espaços. Para `*.md`: `trim_trailing_whitespace = false`.
-- `.gitignore`: `node_modules/`, `dist/`, `coverage/`, `target/`, `gen/schemas/`, `*.log`, `.env`, `.env.*`. Não ignore `Cargo.lock`, `.claude/` nem `.agents/`.
+- `.gitignore`: `node_modules/`, `dist/`, `coverage/`, `target/`, `gen/schemas/`, `*.log`, `.env`, `.env.*`, `.worktrees/`. Não ignore `Cargo.lock`, `.claude/` nem `.agents/`.
 - `LICENSE`: texto padrão da licença MIT com `Copyright (c) 2026 Carlos Favarão`. Grave o arquivo em UTF-8 sem BOM.
 
 ## Fora do escopo
