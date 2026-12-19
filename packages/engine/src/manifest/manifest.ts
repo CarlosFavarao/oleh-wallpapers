@@ -1,6 +1,6 @@
 import { err, ok, type Result } from "../result";
 import type { z } from "../zod";
-import { manifestSchema, paramKeySchema } from "./schema";
+import { manifestSchema, paramKeySchema, paramValueSchema } from "./schema";
 
 export type Manifest = z.infer<typeof manifestSchema>;
 export type ParamSpec = Manifest["params"][string];
@@ -34,4 +34,14 @@ export function parseManifest(json: unknown): Result<Manifest, ManifestError[]> 
   if (result.success && skipped.length === 0) return ok(result.data);
   const issues = result.success ? [] : flattenIssues(result.error.issues, []);
   return err([...issues, ...skipped]);
+}
+
+export function resolveParams(manifest: Manifest, overrides: Record<string, unknown>): ParamValues {
+  const values: ParamValues = {};
+  for (const [key, spec] of Object.entries(manifest.params)) {
+    const schema = paramValueSchema(spec);
+    const override = Object.hasOwn(overrides, key) ? schema.safeParse(overrides[key]) : null;
+    values[key] = override?.success ? override.data : schema.parse(spec.default);
+  }
+  return values;
 }
