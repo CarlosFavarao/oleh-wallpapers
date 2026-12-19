@@ -1,14 +1,15 @@
+import type { GridBuffers } from "../grid-buffers";
 import type { Result } from "../result";
 import { err, ok } from "../result";
 import { ColorResolver } from "./color-resolver";
 import { clampDt, createContext, createRandom } from "./context";
 import { describeError } from "./describe-error";
 import { createCellInfo, type DefaultColors, drawCells } from "./draw-cells";
+import { clearGrid, GridCanvas } from "./grid-canvas";
+import { KeptGrid } from "./kept-grid";
 import type { FrameOutcome, GridShape, HostMessage, RuntimeError } from "./protocol";
 import type { ResizeFunction, WallpaperModule } from "./wallpaper-module";
 import type { WallpaperContext } from "./wallpaper-types";
-
-type CellModule = Extract<WallpaperModule, { mode: "cell" }>;
 
 export type FrameRequest = Omit<Extract<HostMessage, { type: "frame" }>, "type" | "id">;
 
@@ -26,12 +27,13 @@ export type WallpaperInstance = {
 };
 
 class Instance implements WallpaperInstance {
-  readonly #module: CellModule;
+  readonly #module: WallpaperModule;
   readonly #defaults: DefaultColors;
   readonly #moduleUrl: string;
   readonly #random = createRandom();
   readonly #colors = new ColorResolver();
   readonly #cell = createCellInfo();
+  readonly #kept = new KeptGrid();
   #state: unknown;
   #cols: number;
   #rows: number;
@@ -39,7 +41,7 @@ class Instance implements WallpaperInstance {
   #frameCount = 0;
   #fresh = true;
 
-  constructor(module: CellModule, init: InstanceInit) {
+  constructor(module: WallpaperModule, init: InstanceInit) {
     this.#module = module;
     this.#defaults = init.colors;
     this.#moduleUrl = init.moduleUrl;
@@ -73,6 +75,7 @@ class Instance implements WallpaperInstance {
     const setupNeeded = request.restart || (resized && resize === undefined);
     this.#cols = buffers.cols;
     this.#rows = buffers.rows;
+    if (resized || setupNeeded) this.#kept.discard();
     if (setupNeeded) this.#restartClock();
 
     const ctx = this.#nextContext(request);
@@ -81,26 +84,29 @@ class Instance implements WallpaperInstance {
       : resized && resize !== undefined
         ? this.#runResize(resize, ctx)
         : null;
-    if (lifecycleError !== null)
+    if (lifecycleError !== null) {
       return this.#result({ kind: "setup-failed", error: lifecycleError });
-
-    try {
-      drawCells(
-        this.#module.main,
-        this.#cell,
-        ctx,
-        this.#state,
-        buffers,
-        this.#defaults,
-        this.#colors,
-      );
-    } catch (thrown) {
-      return this.#result({
-        kind: "frame-failed",
-        error: describeError(thrown, this.#moduleUrl),
-      });
     }
+
+    this.#draw(ctx, buffers);
     return this.#result({ kind: "drawn" });
+  }
+
+  #draw(ctx: WallpaperContext, buffers: GridBuffers) {
+    const module = this.#module;
+    if (module.mode === "cell") {
+      drawCells(module.main, this.#cell, ctx, this.#state, buffers, this.#defaults, this.#colors);
+      return;
+    }
+    if (!this.#kept.restoreInto(buffers)) clearGrid(buffers, this.#defaults);
+    const frame = module.frame;
+    let keepRequested = false;
+    const grid = new GridCanvas(buffers, this.#defaults, this.#colors, () => {
+      keepRequested = true;
+    });
+    frame(ctx, this.#state, grid);
+    if (keepRequested) this.#kept.save(buffers);
+    else this.#kept.discard();
   }
 
   #restartClock() {
@@ -157,7 +163,7 @@ class Instance implements WallpaperInstance {
 }
 
 export function createWallpaperInstance(
-  module: CellModule,
+  module: WallpaperModule,
   init: InstanceInit,
 ): Result<WallpaperInstance, RuntimeError> {
   try {

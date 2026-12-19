@@ -27,7 +27,6 @@ export function evaluateSource(source: string): unknown {
 
 export function createInstance(exports: unknown, options: Options = {}) {
   const module = parseModule(exports);
-  assert(module.mode === "cell");
   const result = createWallpaperInstance(module, {
     shape: { cols: options.cols ?? 4, rows: options.rows ?? 3, aspect: 0.5 },
     colors: { fg: DEFAULT_FG, bg: DEFAULT_BG },
