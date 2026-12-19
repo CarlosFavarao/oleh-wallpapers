@@ -406,6 +406,14 @@ describe("independent checks", () => {
     expect(paths).toContain("params.a.label");
   });
 
+  it("counts params with an invalid key toward the limit", () => {
+    const param = { type: "boolean", label: "L", default: true };
+    const params = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`p_${i}`, param]));
+    const paths = errorPaths({ ...base, params });
+    expect(paths).toContain("params");
+    expect(paths).toContain("params.p_0");
+  });
+
   it("reports the 16 params limit next to an invalid param", () => {
     const params: Record<string, unknown> = Object.fromEntries(
       Array.from({ length: 17 }, (_, i) => [

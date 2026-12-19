@@ -90,9 +90,9 @@ const paramSchema = z.discriminatedUnion("type", [
   selectParam,
 ]);
 
-export const paramKeySchema = z
-  .string()
-  .regex(/^[a-zA-Z][a-zA-Z0-9]{0,31}$/, "must match ^[a-zA-Z][a-zA-Z0-9]{0,31}$");
+export const PARAM_KEY_RULE = "must match ^[a-zA-Z][a-zA-Z0-9]{0,31}$";
+
+const paramKeySchema = z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,31}$/, PARAM_KEY_RULE);
 
 const render = z.object({
   fps: z.int().min(1).max(60).default(30),
@@ -113,11 +113,5 @@ export const manifestSchema = z.object({
   description: z.string().max(280).optional(),
   license: z.string().min(1).optional(),
   render: render.prefault({}),
-  params: z
-    .record(paramKeySchema, paramSchema)
-    .refine((params) => Object.keys(params).length <= 16, {
-      error: "must have at most 16 parameters",
-      when: (payload) => !payload.issues.some((issue) => !issue.path?.length),
-    })
-    .default({}),
+  params: z.record(paramKeySchema, paramSchema).default({}),
 });
