@@ -12,11 +12,11 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M0 · Fundação (código integrado, falta o ok visual do operador) |
-| **Último PR mergeado** | #8 · `docs(repo): confirm project commands` |
+| **Marco** | M0 · Fundação (fechado). Próximo: M1 · Engine |
+| **Último PR mergeado** | #10 · `ci(repo): build desktop app only on main` |
 | **Em andamento** | nada |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Operador confere a página do web e a janela do desktop (roteiro em `docs/plans/M0.md`, Fechamento do marco). O orquestrador já pode planejar o M1 (Multi-phase plan) sem esperar |
+| **Próximo passo** | Planejar o M1 (playbook Multi-phase plan): `docs/plans/M1.md` e os briefs |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-19 |
 
@@ -69,7 +69,7 @@ Como usar:
 ### Verificação
 
 - [x] `pnpm install && pnpm check && pnpm test` passa no Windows do operador
-- [ ] `pnpm dev:web` abre no navegador e `pnpm dev:desktop` abre uma janela, no Windows do operador
+- [x] `pnpm dev:web` abre no navegador e `pnpm dev:desktop` abre uma janela, no Windows do operador
 - [x] Commit com mensagem fora do padrão é recusado pelo hook
 - [x] CI verde em `main`
 
@@ -292,6 +292,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-19 | M0 fechado: o operador conferiu o web e o desktop no Windows. `check:rust` usa `--locked` (PR #9). Com cache, o job `desktop` caiu de 481 s para 160 s; por decisão do operador, o build completo roda só na `main` e o PR roda só `check:rust`, em 95 s (PR #10). PR que só mexe em `packages/` não dispara o job. Custo aceito: quebra só do build de produção aparece depois do merge. |
 | 2026-12-19 | M0 implementado e integrado em 8 PRs, com CI verde em `main`. Falta o operador conferir as duas telas. Decisões: versões novas ficaram como o pnpm resolveu (TypeScript 7.1.2, lefthook 2.3.3); `packages/ui` exige `react` `^19.0.0`; `.gitignore` passou a cobrir `gen/schemas/` em subpastas; `CLAUDE.md` mudou por PR, porque commit direto em `main` é só para `docs/`. O job `desktop` levou 8 min com cache frio. |
 | 2026-12-19 | Modo de orquestração trocado para automático: subagentes `implementer` (Sonnet) e `reviewer` (Opus) em `.claude/agents/`, worktrees em `.worktrees/`, integração por PR com `gh`, permissões em `.claude/settings.json` e regra de perguntas só críticas. Plano e briefs do M0 já existiam (planejador no T3). |
 | 2026-12-13 | Documentado o uso das skills `frontend-design` (construir UI, dentro de `docs/design.md`) e `web-design-guidelines` (revisar UI no review do planejador), ambas da Vercel, com itens no M0 e no M2. |
