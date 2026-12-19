@@ -12,11 +12,11 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M0 · Fundação (fechado). Próximo: M1 · Engine |
+| **Marco** | M1 · Engine (em andamento) |
 | **Último PR mergeado** | #10 · `ci(repo): build desktop app only on main` |
 | **Em andamento** | nada |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Planejar o M1 (playbook Multi-phase plan): `docs/plans/M1.md` e os briefs |
+| **Próximo passo** | Seguir `docs/plans/M1.md`, do M1-01 ao M1-07 |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-19 |
 
@@ -143,6 +143,7 @@ Como usar:
 - [ ] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
 - [ ] Botão "novo wallpaper" com template em modo célula e em modo grade
 - [ ] Preview em tela cheia
+- [ ] CSP do site publicado, sem rede para o Worker (ver ADR 0007)
 - [ ] Deploy no GitHub Pages pelo CI a cada merge em `main`
 
 ### Verificação
