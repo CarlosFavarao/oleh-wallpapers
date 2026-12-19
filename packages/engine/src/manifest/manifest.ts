@@ -1,12 +1,14 @@
 import { err, ok, type Result } from "../result";
 import type { z } from "../zod";
-import { manifestSchema, paramKeySchema, paramValueSchema } from "./schema";
+import { manifestSchema, PARAM_KEY_RULE, paramValueSchema } from "./schema";
 
 export type Manifest = z.infer<typeof manifestSchema>;
 export type ParamSpec = Manifest["params"][string];
 export type ParamValue = number | boolean | string;
 export type ParamValues = Record<string, ParamValue>;
 export type ManifestError = { path: string; message: string };
+
+const MAX_PARAMS = 16;
 
 function flattenIssues(
   issues: readonly z.core.$ZodIssue[],
@@ -19,21 +21,24 @@ function flattenIssues(
   });
 }
 
-function skippedParamKeyErrors(json: unknown): ManifestError[] {
+function paramKeyErrors(json: unknown): ManifestError[] {
   if (typeof json !== "object" || json === null || !("params" in json)) return [];
   const { params } = json;
-  if (typeof params !== "object" || params === null || !Object.hasOwn(params, "__proto__"))
-    return [];
-  const key = paramKeySchema.safeParse("__proto__");
-  return key.success ? [] : flattenIssues(key.error.issues, ["params", "__proto__"]);
+  if (typeof params !== "object" || params === null || Array.isArray(params)) return [];
+  const errors: ManifestError[] = [];
+  if (Object.keys(params).length > MAX_PARAMS) {
+    errors.push({ path: "params", message: `must have at most ${MAX_PARAMS} parameters` });
+  }
+  if (Object.hasOwn(params, "__proto__")) {
+    errors.push({ path: "params.__proto__", message: PARAM_KEY_RULE });
+  }
+  return errors;
 }
 
 export function parseManifest(json: unknown): Result<Manifest, ManifestError[]> {
   const result = manifestSchema.safeParse(json);
-  const skipped = skippedParamKeyErrors(json);
-  if (result.success && skipped.length === 0) return ok(result.data);
-  const issues = result.success ? [] : flattenIssues(result.error.issues, []);
-  return err([...issues, ...skipped]);
+  const errors = [...flattenIssues(result.error?.issues ?? [], []), ...paramKeyErrors(json)];
+  return result.success && errors.length === 0 ? ok(result.data) : err(errors);
 }
 
 export function resolveParams(manifest: Manifest, overrides: Record<string, unknown>): ParamValues {
