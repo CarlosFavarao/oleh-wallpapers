@@ -12,11 +12,11 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M0 · Fundação |
-| **Último PR mergeado** | nenhum |
+| **Marco** | M0 · Fundação (código integrado, falta o ok visual do operador) |
+| **Último PR mergeado** | #8 · `docs(repo): confirm project commands` |
 | **Em andamento** | nada |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Orquestrador faz push da `main`, despacha M0-01 e segue a cadeia do `docs/plans/M0.md` até fechar o marco |
+| **Próximo passo** | Operador confere a página do web e a janela do desktop (roteiro em `docs/plans/M0.md`, Fechamento do marco). O orquestrador já pode planejar o M1 (Multi-phase plan) sem esperar |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-19 |
 
@@ -41,37 +41,37 @@ Como usar:
 
 ### Repositório e tooling
 
-- [ ] `pnpm-workspace.yaml`, `package.json` raiz com scripts `dev:web`, `dev:desktop`, `test`, `check`, `build`
-- [ ] `tsconfig.base.json` com as flags de `docs/CONVENTIONS.md`
-- [ ] Biome configurado (lint + format) na raiz
-- [ ] `.gitattributes` com `* text=auto eol=lf` e `.editorconfig`
-- [ ] `.gitignore` para Node, Vite, Rust e Tauri
-- [ ] `LICENSE` MIT com o nome do operador
-- [ ] lefthook: `pre-commit` (biome check nos arquivos staged) e `commit-msg` (commitlint)
-- [ ] commitlint com tipos e escopos de `docs/CONVENTIONS.md`
-- [ ] Skill `frontend-design` instalada no projeto e commitada, depois de o operador ler o `SKILL.md` (comando em `docs/T3-GUIDE.md`)
-- [ ] Skill `web-design-guidelines` instalada no projeto e commitada do mesmo jeito, para o review de briefs de UI
+- [x] `pnpm-workspace.yaml`, `package.json` raiz com scripts `dev:web`, `dev:desktop`, `test`, `check`, `build`
+- [x] `tsconfig.base.json` com as flags de `docs/CONVENTIONS.md`
+- [x] Biome configurado (lint + format) na raiz
+- [x] `.gitattributes` com `* text=auto eol=lf` e `.editorconfig`
+- [x] `.gitignore` para Node, Vite, Rust e Tauri
+- [x] `LICENSE` MIT com o nome do operador
+- [x] lefthook: `pre-commit` (biome check nos arquivos staged) e `commit-msg` (commitlint)
+- [x] commitlint com tipos e escopos de `docs/CONVENTIONS.md`
+- [x] Skill `frontend-design` instalada no projeto e commitada, depois de o operador ler o `SKILL.md` (comando em `docs/T3-GUIDE.md`)
+- [x] Skill `web-design-guidelines` instalada no projeto e commitada do mesmo jeito, para o review de briefs de UI
 
 ### Esqueletos
 
-- [ ] `packages/engine` com Vitest e um teste trivial passando
-- [ ] `packages/ui` com React, Vitest e Testing Library
-- [ ] `packages/wallpapers` vazio, com a estrutura de pastas por wallpaper
-- [ ] `apps/web` Vite + React importando `packages/ui`, abre página em branco
-- [ ] `apps/desktop` Tauri 2 criado com `create-tauri-app`, frontend Vite + React, abre janela
+- [x] `packages/engine` com Vitest e um teste trivial passando
+- [x] `packages/ui` com React, Vitest e Testing Library
+- [x] `packages/wallpapers` vazio, com a estrutura de pastas por wallpaper
+- [x] `apps/web` Vite + React importando `packages/ui`, abre página em branco
+- [x] `apps/desktop` Tauri 2 criado com `create-tauri-app`, frontend Vite + React, abre janela
 
 ### CI
 
-- [ ] GitHub Actions: job `check` (biome, tsc, vitest) em `ubuntu-latest`
-- [ ] Job `desktop` (cargo fmt, clippy, `tauri build`) em `windows-latest`
-- [ ] Badge de CI no README
+- [x] GitHub Actions: job `check` (biome, tsc, vitest) em `ubuntu-latest`
+- [x] Job `desktop` (cargo fmt, clippy, `tauri build`) em `windows-latest`
+- [x] Badge de CI no README
 
 ### Verificação
 
-- [ ] `pnpm install && pnpm check && pnpm test` passa no Windows do operador
+- [x] `pnpm install && pnpm check && pnpm test` passa no Windows do operador
 - [ ] `pnpm dev:web` abre no navegador e `pnpm dev:desktop` abre uma janela, no Windows do operador
-- [ ] Commit com mensagem fora do padrão é recusado pelo hook
-- [ ] CI verde em `main`
+- [x] Commit com mensagem fora do padrão é recusado pelo hook
+- [x] CI verde em `main`
 
 ---
 
@@ -292,6 +292,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-19 | M0 implementado e integrado em 8 PRs, com CI verde em `main`. Falta o operador conferir as duas telas. Decisões: versões novas ficaram como o pnpm resolveu (TypeScript 7.1.2, lefthook 2.3.3); `packages/ui` exige `react` `^19.0.0`; `.gitignore` passou a cobrir `gen/schemas/` em subpastas; `CLAUDE.md` mudou por PR, porque commit direto em `main` é só para `docs/`. O job `desktop` levou 8 min com cache frio. |
 | 2026-12-19 | Modo de orquestração trocado para automático: subagentes `implementer` (Sonnet) e `reviewer` (Opus) em `.claude/agents/`, worktrees em `.worktrees/`, integração por PR com `gh`, permissões em `.claude/settings.json` e regra de perguntas só críticas. Plano e briefs do M0 já existiam (planejador no T3). |
 | 2026-12-13 | Documentado o uso das skills `frontend-design` (construir UI, dentro de `docs/design.md`) e `web-design-guidelines` (revisar UI no review do planejador), ambas da Vercel, com itens no M0 e no M2. |
 | 2026-12-11 | Projeto renomeado para Oleh Wallpapers (formato `.oleh`). Adicionado o modo manual com T3 Code: guia, briefs e prompts. |
