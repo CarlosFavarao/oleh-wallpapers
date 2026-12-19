@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Sonnet |
 | Skills | padrão (não use `/frontend-design`) |
-| Status | em andamento |
+| Status | merged |
 
 ## Antes de abrir (operador)
 
