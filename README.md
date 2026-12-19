@@ -1,5 +1,7 @@
 # Oleh Wallpapers
 
+[![ci](https://github.com/CarlosFavarao/oleh-wallpapers/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CarlosFavarao/oleh-wallpapers/actions/workflows/ci.yml)
+
 > Nome provisório. Para trocar, faça um find/replace de `oleh-wallpapers` / `Oleh Wallpapers` no repositório.
 
 Wallpapers animados em ASCII para Windows, escritos em código. Cada wallpaper é um módulo JavaScript pequeno que diz qual caractere e qual cor cada célula da tela deve ter a cada instante. O Oleh Wallpapers roda esse módulo isolado, desenha a grade com WebGL e coloca o resultado atrás dos ícones do desktop.
