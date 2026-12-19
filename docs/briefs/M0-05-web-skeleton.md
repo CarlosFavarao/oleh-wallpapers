@@ -9,7 +9,7 @@
 | Pode rodar junto com | M0-04 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão (não use `/frontend-design`) |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
