@@ -12,13 +12,15 @@
     "check": "pnpm check:js",
     "check:js": "biome check . && pnpm -r --if-present typecheck",
     "format": "biome check --write .",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "lefthook": "^2.3.3",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
