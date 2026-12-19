@@ -36,4 +36,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M0-04-ci-check](M0-04-ci-check.md) | repo | M0-03 | M0-05 | merged |
 | [M0-05-web-skeleton](M0-05-web-skeleton.md) | repo | M0-03 | M0-04 | merged |
 | [M0-06-desktop-skeleton](M0-06-desktop-skeleton.md) | repo | M0-04, M0-05, Rust instalado | nenhum | merged |
-| [M0-07-ci-desktop](M0-07-ci-desktop.md) | repo | M0-06 | nenhum | em andamento |
+| [M0-07-ci-desktop](M0-07-ci-desktop.md) | repo | M0-06 | nenhum | merged |
