@@ -76,14 +76,15 @@ A `/frontend-design` incentiva escolhas visuais ousadas e diferentes a cada uso.
 
 ## Comandos
 
-Definidos no marco M0. Até lá, esta seção é provisória.
-
 ```sh
 pnpm install
 pnpm dev:web          # playground em http://localhost:5173
 pnpm dev:desktop      # app Tauri em modo dev
 pnpm test             # Vitest em todos os pacotes
-pnpm check            # biome + tsc --noEmit + cargo clippy
+pnpm check            # check:js + check:rust
+pnpm check:js         # biome + tsc, sem precisar de Rust
+pnpm check:rust       # cargo fmt --check + clippy
+pnpm format           # corrige formatação e lint com o Biome
 pnpm build            # build de produção de tudo
 ```
 
