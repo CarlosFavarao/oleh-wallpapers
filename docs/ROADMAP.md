@@ -81,10 +81,10 @@ Como usar:
 
 ### manifest/
 
-- [ ] Schema zod do manifest com todas as regras de `docs/wallpaper-api.md`
-- [ ] `parseManifest` com erros que dizem caminho do campo e regra
-- [ ] `resolveParams` (defaults, overrides, cor para `0xRRGGBB`)
-- [ ] Testes: um caso válido e um inválido por regra da tabela de campos e de tipos de parâmetro
+- [x] Schema zod do manifest com todas as regras de `docs/wallpaper-api.md`
+- [x] `parseManifest` com erros que dizem caminho do campo e regra
+- [x] `resolveParams` (defaults, overrides, cor para `0xRRGGBB`)
+- [x] Testes: um caso válido e um inválido por regra da tabela de campos e de tipos de parâmetro
 
 ### package/
 

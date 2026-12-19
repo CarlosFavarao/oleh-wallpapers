@@ -38,9 +38,9 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M0-06-desktop-skeleton](M0-06-desktop-skeleton.md) | repo | M0-04, M0-05, Rust instalado | nenhum | merged |
 | [M0-07-ci-desktop](M0-07-ci-desktop.md) | repo | M0-06 | nenhum | merged |
 | [M1-01-browser-tests](M1-01-browser-tests.md) | repo | nada | nenhum | merged |
-| [M1-02-manifest](M1-02-manifest.md) | engine-core | M1-01 | nenhum | em andamento |
-| [M1-03-package](M1-03-package.md) | engine-core | M1-02 | M1-04, M1-06 | pendente |
-| [M1-04-runtime-worker](M1-04-runtime-worker.md) | runtime | M1-02 | M1-03, M1-06 | pendente |
+| [M1-02-manifest](M1-02-manifest.md) | engine-core | M1-01 | nenhum | merged |
+| [M1-03-package](M1-03-package.md) | engine-core | M1-02 | M1-04, M1-06 | em andamento |
+| [M1-04-runtime-worker](M1-04-runtime-worker.md) | runtime | M1-02 | M1-03, M1-06 | em andamento |
 | [M1-05-runtime-host](M1-05-runtime-host.md) | runtime | M1-04 | M1-03, M1-06 | pendente |
-| [M1-06-renderer](M1-06-renderer.md) | renderer | M1-02 | M1-03, M1-04, M1-05 | pendente |
+| [M1-06-renderer](M1-06-renderer.md) | renderer | M1-02 | M1-03, M1-04, M1-05 | em andamento |
 | [M1-07-demo](M1-07-demo.md) | web | M1-03, M1-05, M1-06 | nenhum | pendente |

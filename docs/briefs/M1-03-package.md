@@ -9,7 +9,7 @@
 | Pode rodar junto com | M1-04, M1-06 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
