@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Sonnet |
 | Skills | padrão (não use `/frontend-design`) |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 

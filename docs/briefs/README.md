@@ -31,8 +31,8 @@ O planejador mantém a lista abaixo em ordem de execução.
 | Brief | Thread | Depende de | Roda junto com | Status |
 | --- | --- | --- | --- | --- |
 | [M0-01-repo-tooling](M0-01-repo-tooling.md) | repo | nada | nenhum | merged |
-| [M0-02-git-hooks](M0-02-git-hooks.md) | repo | M0-01 | nenhum | em andamento |
-| [M0-03-ts-packages](M0-03-ts-packages.md) | repo | M0-02 | nenhum | pendente |
+| [M0-02-git-hooks](M0-02-git-hooks.md) | repo | M0-01 | nenhum | merged |
+| [M0-03-ts-packages](M0-03-ts-packages.md) | repo | M0-02 | nenhum | em andamento |
 | [M0-04-ci-check](M0-04-ci-check.md) | repo | M0-03 | M0-05 | pendente |
 | [M0-05-web-skeleton](M0-05-web-skeleton.md) | repo | M0-03 | M0-04 | pendente |
 | [M0-06-desktop-skeleton](M0-06-desktop-skeleton.md) | repo | M0-04, M0-05, Rust instalado | nenhum | pendente |
