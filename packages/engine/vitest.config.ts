@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     name: "engine",
     environment: "node",
+    exclude: ["**/node_modules/**", "**/*.browser.test.ts"],
   },
 });
