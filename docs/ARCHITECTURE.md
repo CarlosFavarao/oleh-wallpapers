@@ -42,23 +42,25 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 
 ### runtime/
 
-Dois lados que conversam por `postMessage`. O protocolo é uma união discriminada de mensagens, validada com zod no lado que recebe.
+Dois lados que conversam por `postMessage`. O protocolo é uma união discriminada de mensagens, validada com zod no lado que recebe. Detalhes do bootstrap e do isolamento na [ADR 0007](decisions/0007-runtime-worker-bootstrap.md).
 
-**Host** (thread principal), classe `WallpaperHost`:
+**Host** (thread principal), classe `WallpaperHost`. Uma instância é um wallpaper rodando: construir carrega, e trocar de wallpaper é `dispose` e uma instância nova.
 
-- Cria o Worker a partir de um blob com o bootstrap do runtime.
-- Envia o `main.js` do usuário como texto. O Worker importa via `URL.createObjectURL` + `import()` dinâmico.
+- Cria o Worker de um blob que importa o script do runtime, e envia o `main.js` do usuário como texto. O Worker importa o texto via `URL.createObjectURL` + `import()`.
 - Agenda frames com `requestAnimationFrame` limitado ao `fps` do manifest. Não pede frame novo enquanto o anterior não voltou.
-- Mantém dois conjuntos de buffers (`chars`, `fg`, `bg`) e os alterna com o Worker por transferência (`postMessage` com transfer list). Sem cópia e sem `SharedArrayBuffer`.
-- Watchdog: se um frame não volta em 2 s, encerra o Worker e emite `crashed`.
-- Expõe `load`, `start`, `pause`, `resume`, `resize`, `setParams`, `dispose` e eventos `frame`, `error`, `crashed`.
+- Cada pedido de frame leva tudo que o frame precisa: tempo decorrido, `aspect`, parâmetros, se deve reiniciar, e os buffers. Mudança de tamanho é só um buffer de outro tamanho.
+- Mantém dois conjuntos de buffers (`chars`, `fg`, `bg`) e os alterna com o Worker por transferência. Sem cópia e sem `SharedArrayBuffer`.
+- Watchdog: frame sem resposta em 2 s ou carga sem resposta em 10 s encerra o Worker.
+- Conta frames seguidos com erro e para no trigésimo.
+- Expõe `pause`, `resume`, `resize`, `setParams`, `dispose` e os eventos `onFrame`, `onError`, `onWarning` e `onStopped`.
 
 **Worker** (`runtime/worker.ts`):
 
-- Recebe o módulo, valida os exports, chama `setup`.
+- Limpa o escopo global, recebe o módulo, valida os exports e chama `setup`.
 - A cada pedido de frame, monta `ctx`, roda `main` por célula ou `frame` uma vez, escreve nos buffers recebidos e os devolve.
-- Captura exceções e devolve `{ type: "error", message, line }`. Conta erros seguidos para a regra dos 30 frames.
+- Captura exceções e devolve mensagem e linha.
 - Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl` e o objeto `grid`.
+- Copia a grade só quando o wallpaper chama `grid.keep()`, porque o buffer vai embora na transferência.
 
 ### renderer/
 
@@ -67,7 +69,8 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - **Atlas de glyphs:** um canvas 2D offscreen onde cada caractere é rasterizado uma vez com a fonte mono, enviado como textura `R8`. Um `Map<codepoint, slot>` guarda as posições. Caractere novo entra no próximo slot livre; o atlas dobra de tamanho até 4096 glyphs.
 - **Texturas de dados:** a cada frame, os `chars` viram índices de slot (Uint16) e sobem junto com `fg` e `bg` como texturas do tamanho da grade (`R16UI`, `RGBA8`, `RGBA8`).
 - **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
-- Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo).
+- Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo). A grade cobre o canvas inteiro: o tamanho da célula é fracionário, e cada célula começa em um pixel inteiro.
+- Recria os recursos quando o contexto WebGL é perdido e restaurado, porque um wallpaper fica aberto por dias.
 
 ## packages/ui
 
@@ -126,8 +129,8 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 | Camada | Como |
 | --- | --- |
 | `manifest`, `package` | Vitest, casos válidos e inválidos por regra da spec |
-| `runtime` | Vitest com Worker em Node (`@vitest/web-worker`): exports, ciclo de vida, erros, watchdog |
-| `renderer` | Teste de cálculo de grade e atlas em unidade; visual verificado no playground |
+| `runtime` | Lógica do Worker em Node; Host, isolamento e watchdog com Worker real no navegador ([ADR 0008](decisions/0008-engine-tests-in-real-browser.md)) |
+| `renderer` | Cálculo de grade e atlas em unidade; pixels lidos no navegador; visual conferido no playground |
 | `ui` | Testes de comportamento do `ParamsPanel` e da `Library` com Testing Library |
 | `desktop` | `cargo test` para `library` (zip) e `settings`; verificação manual no Windows guiada pelo checklist do marco |
 

@@ -92,7 +92,7 @@ Cada thread do catálogo tem um escopo fixo. O brief de cada tarefa diz qual thr
 | Thread | Escopo de arquivos | Escopo de commit | Lê antes | Marcos |
 | --- | --- | --- | --- | --- |
 | **repo** | raiz, `.github/`, configs compartilhadas, esqueletos dos pacotes | `repo` (tipos `build`, `ci`, `chore`) | CONVENTIONS, ARCHITECTURE (Ferramentas) | M0 |
-| **engine-core** | `packages/engine/src/{manifest,package,result,grid}` | `engine` | wallpaper-api (manifest, pacote), ARCHITECTURE (engine) | M1 |
+| **engine-core** | `packages/engine/src/{manifest,package}` e os tipos compartilhados em `src/` | `engine` | wallpaper-api (manifest, pacote), ARCHITECTURE (engine) | M1 |
 | **runtime** | `packages/engine/src/runtime` | `runtime` | wallpaper-api (main.js inteiro, erros), ADR 0003 | M1, Futuro |
 | **renderer** | `packages/engine/src/renderer` | `renderer` | ARCHITECTURE (renderer), ADR 0004 | M1 |
 | **ui** | `packages/ui` | `ui` | ARCHITECTURE (ui), wallpaper-api (params), `docs/design.md` | M2, M4 |
@@ -107,7 +107,7 @@ As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/fro
 
 - **repo:** workspace pnpm, tsconfig base, Biome, lefthook + commitlint, `.gitattributes`, esqueletos que compilam, workflows do GitHub Actions. Verifica rodando `pnpm check` e `pnpm test` e fazendo um commit inválido ser recusado.
 - **engine-core:** schema zod do manifest, `parseManifest`, `resolveParams`, `readPackage`, `writePackage`, tipos compartilhados (`Result`, `GridBuffers`). Um teste por regra da spec. Sem dependência de DOM.
-- **runtime:** protocolo de mensagens, bootstrap do Worker, ciclo de vida, `ctx`, modo célula, modo grade, scheduler, ping-pong de buffers, erros e watchdog. Testes com Worker real em Vitest.
+- **runtime:** protocolo de mensagens, bootstrap do Worker, ciclo de vida, `ctx`, modo célula, modo grade, scheduler, ping-pong de buffers, erros e watchdog. Testes com Worker real no navegador (ADR 0008).
 - **renderer:** cálculo de grade, atlas de glyphs, texturas, shader. Testes de unidade para cálculo e atlas. O relatório inclui o que precisa de verificação visual.
 - **ui:** `Preview`, `CodeEditor`, `ParamsPanel`, editor de manifest, `Library`, interface `LibraryStore`. Testes de comportamento com Testing Library.
 - **web:** página de demo (M1), layout do playground, `LibraryStore` em IndexedDB, deploy no Pages. Verifica rodando `pnpm dev:web` e descrevendo o que viu.
