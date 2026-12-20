@@ -37,7 +37,8 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 ### package/
 
 - `readPackage(bytes: Uint8Array): Result<WallpaperPackage, PackageError[]>` abre o zip (fflate), aplica as regras de [Pacote .oleh](wallpaper-api.md#pacote-oleh-wallpapers) e chama `parseManifest`.
-- `writePackage(pkg): Uint8Array` faz o caminho inverso.
+- `writePackage(pkg): Uint8Array` faz o caminho inverso. Não confere os limites de tamanho: quem exporta confere antes.
+- A leitura descompacta em pedaços e conta os bytes que saem, sem confiar no tamanho declarado no zip. Desiste depois de 3 s. Lê só os cabeçalhos locais e não confere o CRC, porque um arquivo corrompido falha no parse do manifest ou roda com outro conteúdo, sem risco para o app.
 - A mesma função serve o playground (upload no navegador) e o desktop (o Rust entrega os bytes).
 
 ### runtime/
