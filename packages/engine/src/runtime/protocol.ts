@@ -8,6 +8,35 @@ const uint32Buffer = z.custom<Uint32Array<ArrayBuffer>>(
   "must be a Uint32Array",
 );
 
+const BYTES_PER_CELL = Uint32Array.BYTES_PER_ELEMENT;
+export const MAX_MESSAGE_LENGTH = 1000;
+export const MAX_UNCAUGHT_REPORTS = 20;
+const MAX_WARNINGS = 20;
+const MAX_WARNING_LENGTH = 300;
+
+type GridArrays = {
+  cols: number;
+  rows: number;
+  chars: Uint32Array<ArrayBuffer>;
+  fg: Uint32Array<ArrayBuffer>;
+  bg: Uint32Array<ArrayBuffer>;
+};
+
+export function hasWellFormedBuffers({ cols, rows, chars, fg, bg }: GridArrays): boolean {
+  const arrays = [chars, fg, bg];
+  const storage = new Set(arrays.map((array) => array.buffer));
+  return (
+    storage.size === 3 &&
+    arrays.every(
+      (array) =>
+        Reflect.get(array.buffer, "resizable") !== true &&
+        array.byteOffset === 0 &&
+        array.byteLength === cols * rows * BYTES_PER_CELL &&
+        array.buffer.byteLength === array.byteLength,
+    )
+  );
+}
+
 const gridBuffersSchema = z
   .object({
     cols: positiveInt,
@@ -17,9 +46,8 @@ const gridBuffersSchema = z
     bg: uint32Buffer,
   })
   .refine(
-    ({ cols, rows, chars, fg, bg }) =>
-      [chars, fg, bg].every((buffer) => buffer.length === cols * rows),
-    "buffers must have cols * rows elements",
+    hasWellFormedBuffers,
+    "buffers must be three separate fixed-size ArrayBuffers of cols * rows elements",
   );
 
 const gridShapeSchema = z.object({
@@ -31,9 +59,13 @@ const gridShapeSchema = z.object({
 const paramValuesSchema = z.record(z.string(), z.union([z.number(), z.boolean(), z.string()]));
 
 const runtimeErrorSchema = z.object({
-  message: z.string(),
+  message: z.string().max(MAX_MESSAGE_LENGTH),
   line: z.number().int().positive().nullable(),
 });
+
+const boundedWarnings = z
+  .custom<unknown[]>((value) => Array.isArray(value) && value.length <= MAX_WARNINGS)
+  .pipe(z.array(z.string().max(MAX_WARNING_LENGTH)));
 
 const frameOutcomeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("drawn") }),
@@ -69,8 +101,9 @@ export const workerMessageSchema = z.discriminatedUnion("type", [
     id: z.number().int().nonnegative(),
     buffers: gridBuffersSchema,
     outcome: frameOutcomeSchema,
-    warnings: z.array(z.string()),
+    warnings: boundedWarnings,
   }),
+  z.object({ type: z.literal("uncaught"), message: z.string().max(MAX_MESSAGE_LENGTH) }),
 ]);
 
 export type GridShape = z.infer<typeof gridShapeSchema>;
