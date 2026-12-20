@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from "fflate";
 import { type Manifest, parseManifest } from "../manifest/manifest";
 import { err, ok, type Result } from "../result";
 import { type PackageError, unpack } from "./unpack";
@@ -62,4 +63,14 @@ export function readPackage(bytes: Uint8Array): Result<WallpaperPackage, Package
   if (preview) pkg.preview = preview;
   if (readme?.ok) pkg.readme = readme.value;
   return ok(pkg);
+}
+
+export function writePackage(pkg: WallpaperPackage): Uint8Array {
+  const files: Record<string, Uint8Array> = {
+    "manifest.json": strToU8(JSON.stringify(pkg.manifest, null, 2)),
+    "main.js": strToU8(pkg.code),
+  };
+  if (pkg.preview) files["preview.webp"] = pkg.preview;
+  if (pkg.readme !== undefined) files["README.md"] = strToU8(pkg.readme);
+  return zipSync(files);
 }
