@@ -1,6 +1,6 @@
 import { deflateSync, strToU8, zipSync } from "fflate";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
-import { readPackage } from "./package";
+import { readPackage, type WallpaperPackage, writePackage } from "./package";
 
 const manifest = {
   apiVersion: 1,
@@ -276,3 +276,30 @@ describe("readPackage", () => {
     }
   });
 });
+
+describe("writePackage", () => {
+  it("round-trips without optional files", () => {
+    const original: WallpaperPackage = { manifest: readManifest(), code: "export const x = 1;" };
+    const result = readPackage(writePackage(original));
+    assert(result.ok);
+    expect(result.value).toEqual(original);
+  });
+
+  it("round-trips with optional files", () => {
+    const original: WallpaperPackage = {
+      manifest: readManifest(),
+      code: "export const x = 1;",
+      preview: new Uint8Array([9, 8, 7]),
+      readme: "# Plasma\nçã",
+    };
+    const result = readPackage(writePackage(original));
+    assert(result.ok);
+    expect(result.value).toEqual(original);
+  });
+});
+
+function readManifest() {
+  const result = readPackage(zip(valid()));
+  assert(result.ok);
+  return result.value.manifest;
+}
