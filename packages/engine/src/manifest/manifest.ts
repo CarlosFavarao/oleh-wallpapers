@@ -21,23 +21,29 @@ function flattenIssues(
   });
 }
 
-function paramKeyErrors(json: unknown): ManifestError[] {
-  if (typeof json !== "object" || json === null || !("params" in json)) return [];
-  const { params } = json;
-  if (typeof params !== "object" || params === null || Array.isArray(params)) return [];
+function checkParamKeys(json: unknown): { bounded: unknown; errors: ManifestError[] } {
   const errors: ManifestError[] = [];
-  if (Object.keys(params).length > MAX_PARAMS) {
-    errors.push({ path: "params", message: `must have at most ${MAX_PARAMS} parameters` });
+  if (typeof json !== "object" || json === null || !("params" in json)) {
+    return { bounded: json, errors };
+  }
+  const { params } = json;
+  if (typeof params !== "object" || params === null || Array.isArray(params)) {
+    return { bounded: json, errors };
   }
   if (Object.hasOwn(params, "__proto__")) {
     errors.push({ path: "params.__proto__", message: PARAM_KEY_RULE });
   }
-  return errors;
+  const entries = Object.entries(params);
+  if (entries.length <= MAX_PARAMS) return { bounded: json, errors };
+  errors.push({ path: "params", message: `must have at most ${MAX_PARAMS} parameters` });
+  const firstParams = Object.fromEntries(entries.slice(0, MAX_PARAMS));
+  return { bounded: { ...json, params: firstParams }, errors };
 }
 
 export function parseManifest(json: unknown): Result<Manifest, ManifestError[]> {
-  const result = manifestSchema.safeParse(json);
-  const errors = [...flattenIssues(result.error?.issues ?? [], []), ...paramKeyErrors(json)];
+  const { bounded, errors: keyErrors } = checkParamKeys(json);
+  const result = manifestSchema.safeParse(bounded);
+  const errors = [...flattenIssues(result.error?.issues ?? [], []), ...keyErrors];
   return result.success && errors.length === 0 ? ok(result.data) : err(errors);
 }
 
