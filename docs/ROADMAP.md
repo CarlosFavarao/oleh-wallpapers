@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M1 · Engine (em andamento) |
-| **Último PR mergeado** | #15 · `feat(engine): read and write .oleh packages` |
-| **Em andamento** | M1-05 |
+| **Último PR mergeado** | #16 · `feat(runtime): run wallpapers in an isolated worker` |
+| **Em andamento** | M1-07 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M1.md`, do M1-01 ao M1-07 |
 | **Bloqueios** | nenhum |
@@ -95,15 +95,15 @@ Como usar:
 ### runtime/
 
 - [x] Protocolo Host ⇄ Worker como união discriminada com schema
-- [ ] Worker: carrega módulo de blob, valida exports (`main` xor `frame`)
+- [x] Worker: carrega módulo de blob, valida exports (`main` xor `frame`)
 - [x] Worker: ciclo de vida (`setup`, `resize`, parâmetros com e sem `restart`)
 - [x] Worker: `ctx` completo (`time`, `dt` limitado, `frame`, `cols`, `rows`, `aspect`, `params`, `random`, `rgb`, `hsl`, `input`)
 - [x] Worker: modo célula com objeto `cell` reutilizado e `CellValue` nas três formas
 - [x] Worker: objeto `grid` (`set`, `get`, `text`, `fill`, `keep`, arrays)
-- [ ] Host: scheduler limitado a `fps`, ping-pong de buffers por transferência
-- [ ] Host: `pause`, `resume`, `resize`, `setParams`, `dispose`
-- [ ] Erros: exceção com linha, regra dos 30 frames, watchdog de 2 s
-- [ ] Testes de runtime para cada item acima
+- [x] Host: scheduler limitado a `fps`, ping-pong de buffers por transferência
+- [x] Host: `pause`, `resume`, `resize`, `setParams`, `dispose`
+- [x] Erros: exceção com linha, regra dos 30 frames, watchdog de 2 s
+- [x] Testes de runtime para cada item acima
 
 ### renderer/
 

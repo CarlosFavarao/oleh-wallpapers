@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
@@ -40,7 +40,7 @@
 
 ### API pública do engine
 
-- `src/index.ts` exporta o que os apps precisam: `API_VERSION`, `Result`, `GridBuffers`, `Manifest` e os tipos de parâmetro, `parseManifest`, `resolveParams`, `readPackage`, `writePackage`, `WallpaperHost`, `GlyphRenderer` e os tipos das opções, eventos e layout. Nada interno, como o protocolo ou a tabela do atlas.
+- `src/index.ts` exporta o que os apps precisam: `API_VERSION`, `Result`, `GridBuffers`, `Manifest` e os tipos de parâmetro, `parseManifest`, `resolveParams`, `readPackage`, `writePackage`, `WallpaperHost`, `GlyphRenderer` e os tipos das opções, eventos e layout. Nada interno, como o protocolo, a tabela do atlas ou o `manifestSchema`: parte das regras vive em `parseManifest`.
 
 ### Exemplos
 
