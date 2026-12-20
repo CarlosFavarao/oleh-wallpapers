@@ -1,6 +1,18 @@
 import { expect, test } from "vitest";
-import { API_VERSION } from "./index";
+import * as engine from "./index";
 
 test("API_VERSION matches the apiVersion of the wallpaper spec", () => {
-  expect(API_VERSION).toBe(1);
+  expect(engine.API_VERSION).toBe(1);
+});
+
+test("the public api exposes exactly the runtime values the apps need", () => {
+  expect(Object.keys(engine).sort()).toEqual([
+    "API_VERSION",
+    "GlyphRenderer",
+    "WallpaperHost",
+    "parseManifest",
+    "readPackage",
+    "resolveParams",
+    "writePackage",
+  ]);
 });
