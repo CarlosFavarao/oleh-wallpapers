@@ -240,9 +240,6 @@ importers:
       '@oleh-wallpapers/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@oleh-wallpapers/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@oleh-wallpapers/wallpapers':
         specifier: workspace:*
         version: link:../../packages/wallpapers
