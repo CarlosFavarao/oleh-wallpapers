@@ -1,6 +1,5 @@
-import type { RuntimeError } from "./protocol";
+import { MAX_MESSAGE_LENGTH, type RuntimeError } from "./protocol";
 
-const MAX_MESSAGE_LENGTH = 1000;
 const UNKNOWN_MESSAGE = "Unknown error";
 const POSITION = /^(\d+):\d+/;
 

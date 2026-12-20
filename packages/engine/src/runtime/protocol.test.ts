@@ -62,6 +62,32 @@ describe("hostMessageSchema", () => {
     }
   });
 
+  it("rejects buffers that share one ArrayBuffer", () => {
+    const storage = new ArrayBuffer(144);
+    const view = (offset: number) => new Uint32Array(storage, offset, 12);
+    const shared = { ...buffers, chars: view(0), fg: view(48), bg: view(96) };
+    expect(hostMessageSchema.safeParse({ ...frame, buffers: shared }).success).toBe(false);
+    const same = { ...buffers, fg: buffers.chars };
+    expect(hostMessageSchema.safeParse({ ...frame, buffers: same }).success).toBe(false);
+  });
+
+  it("rejects resizable buffers and buffers larger than their view", () => {
+    const resizable = new Uint32Array(Reflect.construct(ArrayBuffer, [48, { maxByteLength: 96 }]));
+    expect(
+      hostMessageSchema.safeParse({ ...frame, buffers: { ...buffers, chars: resizable } }).success,
+    ).toBe(false);
+    const roomy = new Uint32Array(new ArrayBuffer(96), 0, 12);
+    expect(
+      hostMessageSchema.safeParse({ ...frame, buffers: { ...buffers, bg: roomy } }).success,
+    ).toBe(false);
+  });
+
+  it("rejects detached buffers", () => {
+    const detached = createGridBuffers({ cols: 4, rows: 3 });
+    structuredClone(detached.chars.buffer, { transfer: [detached.chars.buffer] });
+    expect(hostMessageSchema.safeParse({ ...frame, buffers: detached }).success).toBe(false);
+  });
+
   it("rejects shared memory buffers", () => {
     const shared = new Uint32Array(new SharedArrayBuffer(48));
     const message = { ...frame, buffers: { ...buffers, chars: shared } };
@@ -78,6 +104,17 @@ describe("workerMessageSchema", () => {
     ["load-failed", { type: "load-failed", error }],
     ["load-failed without a line", { type: "load-failed", error: { message: "x", line: null } }],
     ["frame drawn", { type: "frame", id: 1, buffers, outcome: { kind: "drawn" }, warnings: ["w"] }],
+    ["uncaught", { type: "uncaught", message: "boom" }],
+    [
+      "twenty warnings of 300 characters",
+      {
+        type: "frame",
+        id: 1,
+        buffers,
+        outcome: { kind: "drawn" },
+        warnings: Array.from({ length: 20 }, () => "w".repeat(300)),
+      },
+    ],
     [
       "frame-failed",
       { type: "frame", id: 1, buffers, outcome: { kind: "frame-failed", error }, warnings: [] },
@@ -95,6 +132,26 @@ describe("workerMessageSchema", () => {
     ["a load-failed without error", { type: "load-failed" }],
     ["an unknown outcome", { type: "frame", id: 1, buffers, outcome: { kind: "x" }, warnings: [] }],
     ["a frame without warnings", { type: "frame", id: 1, buffers, outcome: { kind: "drawn" } }],
+    ["an uncaught without a message", { type: "uncaught" }],
+    ["an uncaught message over 1000 characters", { type: "uncaught", message: "x".repeat(1001) }],
+    [
+      "an error message over 1000 characters",
+      { type: "load-failed", error: { message: "x".repeat(1001), line: null } },
+    ],
+    [
+      "21 warnings",
+      {
+        type: "frame",
+        id: 1,
+        buffers,
+        outcome: { kind: "drawn" },
+        warnings: Array.from({ length: 21 }, () => "w"),
+      },
+    ],
+    [
+      "a warning over 300 characters",
+      { type: "frame", id: 1, buffers, outcome: { kind: "drawn" }, warnings: ["w".repeat(301)] },
+    ],
     ["a line of zero", { type: "load-failed", error: { message: "x", line: 0 } }],
   ])("rejects %s", (_name, message) => {
     expect(workerMessageSchema.safeParse(message).success).toBe(false);
