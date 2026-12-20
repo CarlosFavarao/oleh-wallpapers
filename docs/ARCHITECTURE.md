@@ -66,7 +66,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 
 `GlyphRenderer` recebe um `<canvas>` e desenha a grade em WebGL2 numa draw call por frame.
 
-- **Atlas de glyphs:** um canvas 2D offscreen onde cada caractere é rasterizado uma vez com a fonte mono, enviado como textura `R8`. Um `Map<codepoint, slot>` guarda as posições. Caractere novo entra no próximo slot livre; o atlas dobra de tamanho até 4096 glyphs.
+- **Atlas de glyphs:** um canvas 2D offscreen onde cada caractere é rasterizado uma vez com a fonte mono, enviado como textura `R8`. Uma tabela com uma posição por caractere do BMP guarda os slots. Caractere novo entra no próximo slot livre; o atlas dobra de tamanho até 4096 glyphs.
 - **Texturas de dados:** a cada frame, os `chars` viram índices de slot (Uint16) e sobem junto com `fg` e `bg` como texturas do tamanho da grade (`R16UI`, `RGBA8`, `RGBA8`).
 - **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
 - Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo). A grade cobre o canvas inteiro: o tamanho da célula é fracionário, e cada célula começa em um pixel inteiro.
