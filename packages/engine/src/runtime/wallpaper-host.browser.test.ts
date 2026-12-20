@@ -49,13 +49,14 @@ function start(
   code: string,
   overrides: Record<string, unknown> = {},
   onWarning: (message: string) => void = () => {},
+  shape = SHAPE,
 ): Session {
   if (!MANIFEST.ok) throw new Error("test manifest should be valid");
   const records: Records = { frames: [], buffers: [], errors: [], warnings: [], stops: [] };
   const host = new WallpaperHost({
     manifest: MANIFEST.value,
     code,
-    shape: SHAPE,
+    shape,
     overrides,
     onFrame(buffers) {
       records.buffers.push(buffers);
@@ -346,17 +347,57 @@ describe("WallpaperHost", () => {
     expect(session.stops).toEqual([{ kind: "stuck", during: "frame" }]);
   }, 10_000);
 
-  it("ignores forged message events and stops the loop that sends them", async () => {
+  it("ignores forged frame requests and stops the loop that sends them", async () => {
     const session = start(
-      `export function frame() {
-        while (true) {
-          self.dispatchEvent(new MessageEvent("message", { data: { type: "frame", id: 0 } }));
+      `export function frame(ctx) {
+        if (ctx.frame > 0) return;
+        for (let id = 0; ; id++) {
+          const until = performance.now() + 100;
+          while (performance.now() < until) {}
+          const cells = () => new Uint32Array(12);
+          const buffers = { cols: 4, rows: 3, chars: cells(), fg: cells(), bg: cells() };
+          const data = { type: "frame", id, elapsed: 0.1, aspect: 0.5, params: {}, restart: false, buffers };
+          self.dispatchEvent(new MessageEvent("message", { data }));
         }
       }`,
     );
     await waitForStop(session, 5000);
     expect(session.stops).toEqual([{ kind: "stuck", during: "frame" }]);
+    expect(session.frames).toEqual([]);
   }, 10_000);
+
+  it("reports at most 20 unhandled rejections", async () => {
+    const session = start(
+      `export function setup() {
+        for (let i = 0; i < 500; i++) Promise.reject(new Error("rejected"));
+      }
+      export function frame() {}`,
+    );
+    await until(() => expect(session.warnings).toHaveLength(20));
+    expect(session.warnings[0]).toBe("rejected");
+    await waitForFrames(session, 3);
+    expect(session.warnings).toHaveLength(20);
+    expect(session.stops).toEqual([]);
+  });
+
+  it("gives the wallpaper a console that cannot reach the native one", async () => {
+    const session = start(
+      `export function main() {
+        console.log("from a wallpaper test");
+        throw new Error(String(console.log) + typeof console.context?.());
+      }`,
+    );
+    await until(() => expect(session.errors.length).toBeGreaterThan(0));
+    expect(session.errors[0]?.message).not.toContain("[native code]");
+    expect(session.errors[0]?.message).toContain("undefined");
+  });
+
+  it("accepts a shape with extra layout fields", async () => {
+    const layout = { ...SHAPE, cellWidth: 10, cellHeight: 20, fontSize: 16 };
+    const session = start(TIME_IN_FIRST_CELL, {}, undefined, layout);
+    await waitForFrames(session, 2);
+    expect(session.stops).toEqual([]);
+  });
 
   it("turns an error reported in setup into a warning and keeps running", async () => {
     const session = start(

@@ -294,16 +294,32 @@ describe("WallpaperHost with a fake worker", () => {
     });
   });
 
-  it("accepts 20 uncaught reports as warnings and treats the 21st as a violation", () => {
+  it("accepts 40 warnings of any kind and treats the next one as a violation", () => {
     const harness = launch();
     boot();
-    for (let index = 0; index < 20; index++)
+    runAnimationFrame();
+    respond({ kind: "drawn" }, { warnings: new Array(20).fill("color") });
+    for (let index = 0; index < 20; index++) {
       worker.emit({ type: "uncaught", message: `e${index}` });
-    expect(harness.warnings).toHaveLength(20);
+    }
+    expect(harness.warnings).toHaveLength(40);
     expect(harness.stops).toEqual([]);
     worker.emit({ type: "uncaught", message: "one too many" });
     expect(harness.stops).toEqual([{ kind: "protocol-violation" }]);
-    expect(harness.warnings).toHaveLength(20);
+    expect(harness.warnings).toHaveLength(40);
+  });
+
+  it("stops a worker that hides extra data in a valid frame", () => {
+    const warnings = Object.assign(["w"], { extra: 1 });
+    const buffers = Object.assign(createGridBuffers(SHAPE), { extra: 1 });
+    for (const hidden of [{ warnings }, { buffers }]) {
+      const harness = launch();
+      boot();
+      runAnimationFrame();
+      respond({ kind: "drawn" }, hidden);
+      expect(harness.stops).toEqual([{ kind: "protocol-violation" }]);
+      expect(harness.frames).toEqual([]);
+    }
   });
 
   it("rejects an uncaught report before ready", () => {
