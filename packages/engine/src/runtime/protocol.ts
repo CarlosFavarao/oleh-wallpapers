@@ -11,7 +11,7 @@ const uint32Buffer = z.custom<Uint32Array<ArrayBuffer>>(
 const BYTES_PER_CELL = Uint32Array.BYTES_PER_ELEMENT;
 export const MAX_MESSAGE_LENGTH = 1000;
 export const MAX_UNCAUGHT_REPORTS = 20;
-const MAX_WARNINGS = 20;
+export const MAX_WARNINGS = 20;
 const MAX_WARNING_LENGTH = 300;
 
 type GridArrays = {
@@ -38,7 +38,7 @@ export function hasWellFormedBuffers({ cols, rows, chars, fg, bg }: GridArrays):
 }
 
 const gridBuffersSchema = z
-  .object({
+  .strictObject({
     cols: positiveInt,
     rows: positiveInt,
     chars: uint32Buffer,
@@ -58,19 +58,24 @@ const gridShapeSchema = z.object({
 
 const paramValuesSchema = z.record(z.string(), z.union([z.number(), z.boolean(), z.string()]));
 
-const runtimeErrorSchema = z.object({
+const runtimeErrorSchema = z.strictObject({
   message: z.string().max(MAX_MESSAGE_LENGTH),
   line: z.number().int().positive().nullable(),
 });
 
 const boundedWarnings = z
-  .custom<unknown[]>((value) => Array.isArray(value) && value.length <= MAX_WARNINGS)
+  .custom<unknown[]>(
+    (value) =>
+      Array.isArray(value) &&
+      value.length <= MAX_WARNINGS &&
+      Object.keys(value).length === value.length,
+  )
   .pipe(z.array(z.string().max(MAX_WARNING_LENGTH)));
 
 const frameOutcomeSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("drawn") }),
-  z.object({ kind: z.literal("frame-failed"), error: runtimeErrorSchema }),
-  z.object({ kind: z.literal("setup-failed"), error: runtimeErrorSchema }),
+  z.strictObject({ kind: z.literal("drawn") }),
+  z.strictObject({ kind: z.literal("frame-failed"), error: runtimeErrorSchema }),
+  z.strictObject({ kind: z.literal("setup-failed"), error: runtimeErrorSchema }),
 ]);
 
 export const hostMessageSchema = z.discriminatedUnion("type", [
@@ -93,17 +98,17 @@ export const hostMessageSchema = z.discriminatedUnion("type", [
 ]);
 
 export const workerMessageSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("ready") }),
-  z.object({ type: z.literal("loaded") }),
-  z.object({ type: z.literal("load-failed"), error: runtimeErrorSchema }),
-  z.object({
+  z.strictObject({ type: z.literal("ready") }),
+  z.strictObject({ type: z.literal("loaded") }),
+  z.strictObject({ type: z.literal("load-failed"), error: runtimeErrorSchema }),
+  z.strictObject({
     type: z.literal("frame"),
     id: z.number().int().nonnegative(),
     buffers: gridBuffersSchema,
     outcome: frameOutcomeSchema,
     warnings: boundedWarnings,
   }),
-  z.object({ type: z.literal("uncaught"), message: z.string().max(MAX_MESSAGE_LENGTH) }),
+  z.strictObject({ type: z.literal("uncaught"), message: z.string().max(MAX_MESSAGE_LENGTH) }),
 ]);
 
 export type GridShape = z.infer<typeof gridShapeSchema>;

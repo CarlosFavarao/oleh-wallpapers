@@ -9,6 +9,7 @@ import {
   type HostMessage,
   MAX_MESSAGE_LENGTH,
   MAX_UNCAUGHT_REPORTS,
+  MAX_WARNINGS,
   type RuntimeError,
   type WorkerMessage,
   workerMessageSchema,
@@ -63,7 +64,7 @@ export class WallpaperHost {
   #nextId = 0;
   #restartPending = false;
   #consecutiveErrors = 0;
-  #uncaughtReports = 0;
+  #warningCount = 0;
 
   constructor(options: WallpaperHostOptions) {
     this.#options = options;
@@ -196,7 +197,7 @@ export class WallpaperHost {
       return this.#stop({ kind: "load-failed", error: message.error });
     }
     if (message.type === "uncaught" && state.kind !== "awaiting-ready") {
-      return this.#onUncaught(message.message);
+      return this.#warn(message.message);
     }
     if (message.type === "frame" && state.kind === "running") {
       const { playback } = state;
@@ -257,7 +258,7 @@ export class WallpaperHost {
     } finally {
       for (const warning of warnings) {
         if (this.#isClosed()) break;
-        this.#options.onWarning(warning);
+        this.#warn(warning);
       }
       if (tooManyErrors && outcome.kind === "frame-failed") {
         this.#stop({ kind: "too-many-errors", error: outcome.error });
@@ -265,9 +266,9 @@ export class WallpaperHost {
     }
   }
 
-  #onUncaught(message: string) {
-    this.#uncaughtReports++;
-    if (this.#uncaughtReports > MAX_UNCAUGHT_REPORTS) {
+  #warn(message: string) {
+    this.#warningCount++;
+    if (this.#warningCount > MAX_WARNINGS + MAX_UNCAUGHT_REPORTS) {
       this.#stop({ kind: "protocol-violation" });
       return;
     }

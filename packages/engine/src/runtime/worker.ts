@@ -1,5 +1,6 @@
 import { createGridBuffers, type GridBuffers } from "../grid-buffers";
 import { describeError } from "./describe-error";
+import { createLimitedConsole } from "./limited-console";
 import {
   type HostMessage,
   hasWellFormedBuffers,
@@ -18,7 +19,7 @@ type WorkerScope = {
   postMessage(message: WorkerMessage): void;
   close(): void;
   addEventListener(type: "message", listener: (event: MessageEvent) => void): void;
-  addEventListener(type: "error", listener: (event: Event) => void): void;
+  addEventListener(type: "error" | "unhandledrejection", listener: (event: Event) => void): void;
 };
 
 type WorkerState =
@@ -37,6 +38,7 @@ const preventDefault = Event.prototype.preventDefault;
 const stopImmediatePropagation = Event.prototype.stopImmediatePropagation;
 const callMethod = Reflect.apply;
 const ErrorEventClass = ErrorEvent;
+const RejectionEventClass = PromiseRejectionEvent;
 
 const UNKNOWN_UNCAUGHT = "Uncaught error";
 
@@ -111,16 +113,22 @@ function handle(message: HostMessage) {
 
 let uncaughtReports = 0;
 
+function describeUncaught(event: Event): string {
+  if (event instanceof RejectionEventClass) return describeError(event.reason, "").message;
+  return event instanceof ErrorEventClass ? event.message : UNKNOWN_UNCAUGHT;
+}
+
 function reportUncaught(event: Event) {
   callMethod(preventDefault, event, []);
   callMethod(stopImmediatePropagation, event, []);
   if (uncaughtReports >= MAX_UNCAUGHT_REPORTS) return;
   uncaughtReports++;
-  const text = event instanceof ErrorEventClass ? event.message : UNKNOWN_UNCAUGHT;
-  post({ type: "uncaught", message: String(text).slice(0, MAX_MESSAGE_LENGTH) });
+  post({ type: "uncaught", message: describeUncaught(event).slice(0, MAX_MESSAGE_LENGTH) });
 }
 
 scope.addEventListener("error", reportUncaught);
+scope.addEventListener("unhandledrejection", reportUncaught);
+Object.defineProperty(self, "console", { value: createLimitedConsole(console) });
 
 const leftovers = stripForbiddenGlobals(self);
 
