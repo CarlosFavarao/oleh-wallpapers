@@ -13,12 +13,12 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M1 · Engine (em andamento) |
-| **Último PR mergeado** | #10 · `ci(repo): build desktop app only on main` |
-| **Em andamento** | nada |
+| **Último PR mergeado** | #15 · `feat(engine): read and write .oleh packages` |
+| **Em andamento** | M1-05 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M1.md`, do M1-01 ao M1-07 |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-19 |
+| **Atualizado em** | 2026-12-20 |
 
 ## Visão dos marcos
 
@@ -88,18 +88,18 @@ Como usar:
 
 ### package/
 
-- [ ] `readPackage` com fflate: arquivos permitidos, caminhos seguros, limites de tamanho
-- [ ] `writePackage`
-- [ ] Testes: round-trip, zip com `..`, zip com pasta intermediária, arquivo extra, acima do limite
+- [x] `readPackage` com fflate: arquivos permitidos, caminhos seguros, limites de tamanho
+- [x] `writePackage`
+- [x] Testes: round-trip, zip com `..`, zip com pasta intermediária, arquivo extra, acima do limite
 
 ### runtime/
 
-- [ ] Protocolo Host ⇄ Worker como união discriminada com schema
+- [x] Protocolo Host ⇄ Worker como união discriminada com schema
 - [ ] Worker: carrega módulo de blob, valida exports (`main` xor `frame`)
-- [ ] Worker: ciclo de vida (`setup`, `resize`, parâmetros com e sem `restart`)
-- [ ] Worker: `ctx` completo (`time`, `dt` limitado, `frame`, `cols`, `rows`, `aspect`, `params`, `random`, `rgb`, `hsl`, `input`)
-- [ ] Worker: modo célula com objeto `cell` reutilizado e `CellValue` nas três formas
-- [ ] Worker: objeto `grid` (`set`, `get`, `text`, `fill`, `keep`, arrays)
+- [x] Worker: ciclo de vida (`setup`, `resize`, parâmetros com e sem `restart`)
+- [x] Worker: `ctx` completo (`time`, `dt` limitado, `frame`, `cols`, `rows`, `aspect`, `params`, `random`, `rgb`, `hsl`, `input`)
+- [x] Worker: modo célula com objeto `cell` reutilizado e `CellValue` nas três formas
+- [x] Worker: objeto `grid` (`set`, `get`, `text`, `fill`, `keep`, arrays)
 - [ ] Host: scheduler limitado a `fps`, ping-pong de buffers por transferência
 - [ ] Host: `pause`, `resume`, `resize`, `setParams`, `dispose`
 - [ ] Erros: exceção com linha, regra dos 30 frames, watchdog de 2 s
@@ -107,10 +107,10 @@ Como usar:
 
 ### renderer/
 
-- [ ] Cálculo de `cols`, `rows`, `aspect` a partir de canvas, DPR, `fontSize` ou `cols` fixo (com testes)
-- [ ] Atlas de glyphs sob demanda com Cascadia Mono e fallback para `monospace`
-- [ ] Texturas de dados e shader de tela cheia
-- [ ] Caracteres largos viram `?`
+- [x] Cálculo de `cols`, `rows`, `aspect` a partir de canvas, DPR, `fontSize` ou `cols` fixo (com testes)
+- [x] Atlas de glyphs sob demanda com Cascadia Mono e fallback para `monospace`
+- [x] Texturas de dados e shader de tela cheia
+- [x] Caracteres largos viram `?`
 
 ### Verificação
 

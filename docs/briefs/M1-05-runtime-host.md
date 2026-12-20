@@ -9,7 +9,7 @@
 | Pode rodar junto com | M1-03, M1-06 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
@@ -45,6 +45,8 @@ new Worker(URL.createObjectURL(new Blob([`import(${url});`], { type: "text/javas
 ### `worker.ts`
 
 - Guarda `postMessage`, limpa o escopo, manda `ready` e atende `load` e `frame`. A lógica de desenho é a instância do M1-04. Aqui fica só a ligação.
+- O wallpaper pode destacar os buffers, por exemplo com `grid.chars.buffer.transfer()`. Depois de cada frame, o Worker confere se os três ainda têm `cols * rows` posições. Se não têm, ele responde `frame-failed` com buffers novos do mesmo tamanho, criados com `createGridBuffers`.
+- O wallpaper roda no mesmo escopo do Worker e pode trocar métodos globais, como `String.prototype.slice`. O Worker não tenta impedir. Quem se defende é o Host, com o schema.
 - O código do usuário vira um blob e entra por `import()`. Use `/* @vite-ignore */`, que é uma diretiva do Vite e não conta como comentário.
 - A limpeza do escopo fica em um módulo próprio. Ela remove do `globalThis` e de toda a cadeia de protótipos: `fetch`, `XMLHttpRequest`, `WebSocket`, `WebSocketStream`, `WebTransport`, `EventSource`, `importScripts`, `indexedDB`, `caches`, `BroadcastChannel`, `Worker`, `SharedWorker`, `RTCPeerConnection`, `Notification`, `webkitRequestFileSystem`, `webkitRequestFileSystemSync`, `webkitResolveLocalFileSystemURL`, `webkitResolveLocalFileSystemSyncURL`, `postMessage`, `close` e `navigator`. Se algum nome continuar visível, o Worker não manda `ready`.
 
