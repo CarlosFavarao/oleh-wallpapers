@@ -13,6 +13,7 @@ export type ResizeInput = {
 };
 
 export class GlyphRenderer {
+  private gl: WebGL2RenderingContext;
   private pipeline: GridPipeline;
   private metrics: FontMetrics = measureFontMetrics();
   private layout: GridLayout | null = null;
@@ -23,7 +24,10 @@ export class GlyphRenderer {
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
     if (!gl) throw new Error("WebGL2 is not available in this browser");
+    this.gl = gl;
     this.pipeline = new GridPipeline(gl);
+    canvas.addEventListener("webglcontextlost", this.handleContextLost);
+    canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
   }
 
   resize(size: ResizeInput): GridLayout {
@@ -41,7 +45,7 @@ export class GlyphRenderer {
   draw(buffers: GridBuffers) {
     const { layout, atlas } = this;
     this.lastBuffers = buffers;
-    if (!layout || !atlas) return;
+    if (!layout || !atlas || this.gl.isContextLost()) return;
 
     const length = buffers.cols * buffers.rows;
     if (this.slots.length !== length) this.slots = new Uint16Array(length);
@@ -67,10 +71,22 @@ export class GlyphRenderer {
   }
 
   dispose() {
+    this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
     this.pipeline.dispose();
     this.atlas = null;
     this.lastBuffers = null;
   }
+
+  private handleContextLost = (event: Event) => {
+    event.preventDefault();
+  };
+
+  private handleContextRestored = () => {
+    this.pipeline = new GridPipeline(this.gl);
+    if (this.layout) this.atlas = this.createAtlas(this.layout);
+    if (this.lastBuffers) this.draw(this.lastBuffers);
+  };
 
   private atlasFor(layout: GridLayout): GlyphAtlas {
     const box = { width: Math.ceil(layout.cellWidth), height: Math.ceil(layout.cellHeight) };
