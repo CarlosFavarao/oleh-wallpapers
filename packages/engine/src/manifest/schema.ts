@@ -72,13 +72,18 @@ const colorParam = z.object({
   default: hexColor,
 });
 
+const optionList = z.custom<unknown[]>(
+  (value) => Array.isArray(value) && value.length >= 2 && value.length <= 16,
+  "must be a list of 2 to 16 options",
+);
+
 const selectParam = z
   .object({
     type: z.literal("select"),
     label,
     description,
     restart,
-    options: z.array(z.string()).min(2).max(16),
+    options: optionList.pipe(z.array(z.string())),
     default: z.string(),
   })
   .superRefine(checkDefault, { when: noIssuesAt("options", "default") });

@@ -414,6 +414,19 @@ describe("independent checks", () => {
     expect(paths).toContain("params.p_0");
   });
 
+  it("limits the errors of a manifest with a huge number of params", () => {
+    const params = Object.fromEntries(Array.from({ length: 200_000 }, (_, i) => [`k${i}`, 1]));
+    const paths = errorPaths({ ...base, params });
+    expect(paths).toContain("params");
+    expect(paths.length).toBeLessThanOrEqual(17);
+  });
+
+  it("limits the errors of a select with a huge number of options", () => {
+    const options = new Array(1_000_000).fill(1);
+    const paths = errorPaths(withParam({ type: "select", label: "L", options, default: "a" }));
+    expect(paths).toEqual(["params.a.options"]);
+  });
+
   it("reports the 16 params limit next to an invalid param", () => {
     const params: Record<string, unknown> = Object.fromEntries(
       Array.from({ length: 17 }, (_, i) => [
