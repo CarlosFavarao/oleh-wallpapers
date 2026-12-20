@@ -37,7 +37,7 @@
 
 ```ts
 const url = JSON.stringify(new URL(workerUrl, location.href).href);
-new Worker(URL.createObjectURL(new Blob([`import(${url});`], { type: "text/javascript" })), { type: "module" });
+new Worker(URL.createObjectURL(new Blob([`import(${url}).catch((error) => setTimeout(() => { throw error; }));`], { type: "text/javascript" })), { type: "module" });
 ```
 
 - `import` estático no blob ou `?worker&inline` quebram com a CSP. Não troque. A URL do blob é revogada quando não é mais necessária.
@@ -87,9 +87,11 @@ class WallpaperHost {
 - **Parâmetros:** `setParams` usa `resolveParams`. Se mudou um parâmetro com `restart: true`, o próximo frame vai com `restart`.
 - **Erros:** cada `frame-failed` chama `onError`. O trigésimo seguido para com `too-many-errors`. Um frame bom zera a conta. `setup-failed` para com `load-failed`.
 - **Mensagem do Worker é hostil.** Schema inválido, `id` diferente do pedido em voo, buffers de tamanho diferente do enviado ou mensagem fora de hora: encerra com `protocol-violation`.
-- Erro não capturado fica no Worker, que cancela o evento e manda no máximo 20 avisos (`uncaught`) na vida dele. No Host, cada um vira `onWarning`. O evento `error` do Worker só chega ao Host se algo fugiu disso: antes de `ready` é `load-failed`, depois é `protocol-violation`. Sem esse limite, um loop de `reportError` derruba a página e atrasa o watchdog para sempre.
+- Erro não capturado e promessa rejeitada ficam no Worker, que cancela o evento e manda no máximo 20 avisos (`uncaught`) na vida dele. No Host, cada um vira `onWarning`. O evento `error` do Worker só chega ao Host se algo fugiu disso: antes de `ready` é `load-failed`, depois é `protocol-violation`. Sem esse limite, um loop de `reportError` derruba a página e atrasa o watchdog para sempre.
 - O Worker ignora mensagem com `isTrusted` falso, porque o wallpaper pode despachar eventos no próprio escopo.
-- O schema limita o tamanho e a quantidade de textos, e exige três buffers distintos com o tamanho exato.
+- O `console` do wallpaper é um substituto que escreve texto e para depois de 200 mensagens. Um `console.log` esquecido em `main` gastava 8 GB em 96 s.
+- O Host aceita 40 avisos por wallpaper. O seguinte é `protocol-violation`.
+- O schema recusa campos extras nas mensagens do Worker, limita o tamanho e a quantidade de textos, e exige três buffers distintos com o tamanho exato.
 - `onFrame` sai antes de `onWarning`.
 
 ### Relógio de frames (módulo puro, testado em Node)

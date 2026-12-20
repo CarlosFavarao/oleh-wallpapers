@@ -59,6 +59,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - Limpa o escopo global, recebe o módulo, valida os exports e chama `setup`.
 - A cada pedido de frame, monta `ctx`, roda `main` por célula ou `frame` uma vez, escreve nos buffers recebidos e os devolve.
 - Captura exceções e devolve mensagem e linha. Erro não capturado é cancelado no próprio Worker e vira no máximo 20 avisos, para um loop de erros não inundar a thread principal.
+- Troca o `console` por um substituto que para depois de 200 mensagens, porque o navegador guarda tudo que é impresso.
 - Ignora mensagens despachadas pelo próprio wallpaper (`isTrusted` falso).
 - Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl` e o objeto `grid`.
 - Copia a grade só quando o wallpaper chama `grid.keep()`, porque o buffer vai embora na transferência.
