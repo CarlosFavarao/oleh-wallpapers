@@ -48,7 +48,7 @@ new Worker(URL.createObjectURL(new Blob([`import(${url});`], { type: "text/javas
 - O wallpaper pode destacar os buffers, por exemplo com `grid.chars.buffer.transfer()`. Depois de cada frame, o Worker confere se os três ainda têm `cols * rows` posições. Se não têm, ele responde `frame-failed` com buffers novos do mesmo tamanho, criados com `createGridBuffers`.
 - O wallpaper roda no mesmo escopo do Worker e pode trocar métodos globais, como `String.prototype.slice`. O Worker não tenta impedir. Quem se defende é o Host, com o schema.
 - O código do usuário vira um blob e entra por `import()`. Use `/* @vite-ignore */`, que é uma diretiva do Vite e não conta como comentário.
-- A limpeza do escopo fica em um módulo próprio. Ela remove do `globalThis` e de toda a cadeia de protótipos: `fetch`, `XMLHttpRequest`, `WebSocket`, `WebSocketStream`, `WebTransport`, `EventSource`, `importScripts`, `indexedDB`, `caches`, `BroadcastChannel`, `Worker`, `SharedWorker`, `RTCPeerConnection`, `Notification`, `webkitRequestFileSystem`, `webkitRequestFileSystemSync`, `webkitResolveLocalFileSystemURL`, `webkitResolveLocalFileSystemSyncURL`, `postMessage`, `close` e `navigator`. Se algum nome continuar visível, o Worker não manda `ready`.
+- A limpeza do escopo fica em um módulo próprio. Ela remove do `globalThis` e de toda a cadeia de protótipos: `fetch`, `XMLHttpRequest`, `WebSocket`, `WebSocketStream`, `WebTransport`, `EventSource`, `importScripts`, `indexedDB`, `caches`, `BroadcastChannel`, `Worker`, `SharedWorker`, `RTCPeerConnection`, `Notification`, `webkitRequestFileSystem`, `webkitRequestFileSystemSync`, `webkitResolveLocalFileSystemURL`, `webkitResolveLocalFileSystemSyncURL`, `FontFace`, `fonts`, `postMessage`, `close` e `navigator`. Se algum nome continuar visível, o Worker manda `load-failed` em vez de `ready`.
 
 ### `WallpaperHost`
 
@@ -87,7 +87,10 @@ class WallpaperHost {
 - **Parâmetros:** `setParams` usa `resolveParams`. Se mudou um parâmetro com `restart: true`, o próximo frame vai com `restart`.
 - **Erros:** cada `frame-failed` chama `onError`. O trigésimo seguido para com `too-many-errors`. Um frame bom zera a conta. `setup-failed` para com `load-failed`.
 - **Mensagem do Worker é hostil.** Schema inválido, `id` diferente do pedido em voo, buffers de tamanho diferente do enviado ou mensagem fora de hora: encerra com `protocol-violation`.
-- Erro não capturado no Worker, vindo de um `setTimeout` do usuário, vira `onWarning`. Antes de `ready`, é `load-failed`.
+- Erro não capturado fica no Worker, que cancela o evento e manda no máximo 20 avisos (`uncaught`) na vida dele. No Host, cada um vira `onWarning`. O evento `error` do Worker só chega ao Host se algo fugiu disso: antes de `ready` é `load-failed`, depois é `protocol-violation`. Sem esse limite, um loop de `reportError` derruba a página e atrasa o watchdog para sempre.
+- O Worker ignora mensagem com `isTrusted` falso, porque o wallpaper pode despachar eventos no próprio escopo.
+- O schema limita o tamanho e a quantidade de textos, e exige três buffers distintos com o tamanho exato.
+- `onFrame` sai antes de `onWarning`.
 
 ### Relógio de frames (módulo puro, testado em Node)
 
@@ -97,7 +100,7 @@ class WallpaperHost {
 ### Watchdog (módulo puro, testado em Node com timers falsos)
 
 - Prazo de 2 s por frame e 10 s para a carga, contando desde a criação do Worker.
-- Se o timer disparar com mais de 500 ms de atraso, a própria página é que ficou parada, por exemplo porque o PC dormiu. Nesse caso, arme o prazo de novo em vez de acusar o wallpaper.
+- Se o timer disparar com mais de 500 ms de atraso, a própria página é que ficou parada, por exemplo porque o PC dormiu. Nesse caso, arme o prazo de novo, uma vez por pedido, em vez de acusar o wallpaper.
 
 ## Fora do escopo
 

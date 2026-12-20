@@ -58,7 +58,8 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 
 - Limpa o escopo global, recebe o módulo, valida os exports e chama `setup`.
 - A cada pedido de frame, monta `ctx`, roda `main` por célula ou `frame` uma vez, escreve nos buffers recebidos e os devolve.
-- Captura exceções e devolve mensagem e linha.
+- Captura exceções e devolve mensagem e linha. Erro não capturado é cancelado no próprio Worker e vira no máximo 20 avisos, para um loop de erros não inundar a thread principal.
+- Ignora mensagens despachadas pelo próprio wallpaper (`isTrusted` falso).
 - Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl` e o objeto `grid`.
 - Copia a grade só quando o wallpaper chama `grid.keep()`, porque o buffer vai embora na transferência.
 
@@ -108,7 +109,7 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 
 ### Segurança da janela de wallpaper
 
-- CSP: `default-src 'self'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; img-src 'self' data: blob:`. Workers criados de blob herdam a CSP, então o código do usuário fica sem rede.
+- CSP: `default-src 'self'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; img-src 'self' data: blob:`. Workers criados de blob herdam a CSP, então o código do usuário fica sem rede. A limpeza do escopo não alcança o `import()` de uma URL externa, então só a CSP segura esse caminho.
 - Capabilities do Tauri: a janela de wallpaper só tem permissão para os comandos `get_active_wallpaper` e para ouvir eventos de controle. Nada de filesystem, shell ou dialog.
 - O código do usuário nunca roda na janela de gerenciamento fora do `Preview`, que também usa Worker.
 

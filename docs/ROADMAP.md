@@ -133,7 +133,7 @@ Como usar:
 - [ ] Geração do `.d.ts` da API a partir de `packages/engine`
 - [ ] `ParamsPanel` gerado do manifest, um controle por tipo
 - [ ] Editor de manifest (aba JSON com validação ao vivo)
-- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover
+- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar checa os limites de tamanho antes, porque `writePackage` não checa
 - [ ] Interface `LibraryStore`
 
 ### apps/web
@@ -143,7 +143,7 @@ Como usar:
 - [ ] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
 - [ ] Botão "novo wallpaper" com template em modo célula e em modo grade
 - [ ] Preview em tela cheia
-- [ ] CSP do site publicado, sem rede para o Worker (ver ADR 0007)
+- [ ] CSP do site publicado, sem rede para o Worker (ver ADR 0007). Sem ela, `import()` de URL externa vaza dados
 - [ ] Deploy no GitHub Pages pelo CI a cada merge em `main`
 
 ### Verificação
