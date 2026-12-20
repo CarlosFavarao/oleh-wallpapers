@@ -9,7 +9,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@oleh-wallpapers/engine": "workspace:*",
     "@oleh-wallpapers/ui": "workspace:*",
+    "@oleh-wallpapers/wallpapers": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
