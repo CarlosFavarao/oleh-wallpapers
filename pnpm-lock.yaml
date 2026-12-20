@@ -237,9 +237,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@oleh-wallpapers/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@oleh-wallpapers/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@oleh-wallpapers/wallpapers':
+        specifier: workspace:*
+        version: link:../../packages/wallpapers
       react:
         specifier: ^19.3.1
         version: 19.3.1
