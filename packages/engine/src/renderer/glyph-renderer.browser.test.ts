@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createGridBuffers, type GridBuffers, type GridSize } from "../grid-buffers";
 import type { Manifest } from "../manifest/manifest";
 import { GlyphRenderer, type ResizeInput } from "./glyph-renderer";
+import type { GridLayout } from "./grid-layout";
 
 type Pixel = [number, number, number];
 
@@ -15,6 +16,7 @@ const render: Manifest["render"] = {
 const created: GlyphRenderer[] = [];
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const renderer of created.splice(0)) renderer.dispose();
 });
 
@@ -45,6 +47,32 @@ function filled(
     buffers.bg[index] = bg;
   }
   return buffers;
+}
+
+function captureCanvases() {
+  const canvases: HTMLCanvasElement[] = [];
+  const create = document.createElement.bind(document);
+  vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
+    const element = create(tag);
+    if (element instanceof HTMLCanvasElement) canvases.push(element);
+    return element;
+  });
+  return canvases;
+}
+
+async function loseAndRestore(canvas: HTMLCanvasElement, whileLost: () => void) {
+  const loseContext = canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+  assert(loseContext, "WEBGL_lose_context is available");
+  const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+  loseContext.loseContext();
+  await lost;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  whileLost();
+  const restored = new Promise<ReturnType<typeof readFrame>>((resolve) =>
+    canvas.addEventListener("webglcontextrestored", () => resolve(readFrame(canvas))),
+  );
+  loseContext.restoreContext();
+  return restored;
 }
 
 function readFrame(canvas: HTMLCanvasElement) {
@@ -192,6 +220,48 @@ describe("GlyphRenderer", () => {
     const { canvas } = setup({ width: 150.4, height: 89.6, devicePixelRatio: 1.5 });
     expect(canvas.width).toBe(150);
     expect(canvas.height).toBe(90);
+  });
+
+  it("draws the last buffers again after the context is lost and restored", async () => {
+    const { canvas, renderer, layout } = setup();
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699 })));
+    const frame = await loseAndRestore(canvas, () => {
+      renderer.draw(filled(layout, () => ({ char: "█", fg: 0xffffff })));
+    });
+    expectUniform(frame, [0xff, 0xff, 0xff]);
+  });
+
+  it("draws glyphs again when the atlas canvas is erased by the loss", async () => {
+    const atlasCanvases = captureCanvases();
+    const { canvas, renderer, layout } = setup();
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699, bg: 0x102030 })));
+    const frame = await loseAndRestore(canvas, () => {
+      for (const other of atlasCanvases.filter((candidate) => candidate !== canvas)) {
+        const context = other.getContext("2d");
+        assert(context, "atlas canvas has a 2d context");
+        context.fillStyle = "#000";
+        context.fillRect(0, 0, other.width, other.height);
+      }
+    });
+    expectUniform(frame, [0x33, 0x66, 0x99]);
+  });
+
+  it("builds a working atlas for a resize made while the context is lost", async () => {
+    const { canvas, renderer, layout } = setup();
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699 })));
+    let resized: GridLayout | undefined;
+    await loseAndRestore(canvas, () => {
+      resized = renderer.resize({
+        width: 160,
+        height: 90,
+        devicePixelRatio: 1,
+        render: { ...render, cols: 31 },
+      });
+    });
+    assert(resized, "resize returned a layout");
+    expect(canvas.width).toBe(160);
+    renderer.draw(filled(resized, () => ({ char: "█", fg: 0x995533 })));
+    expectUniform(readFrame(canvas), [0x99, 0x55, 0x33]);
   });
 
   it("throws a clear error when WebGL2 is not available", () => {
