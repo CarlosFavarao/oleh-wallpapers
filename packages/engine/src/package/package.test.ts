@@ -1,6 +1,7 @@
 import { deflateSync, strToU8, zipSync } from "fflate";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { readPackage, type WallpaperPackage, writePackage } from "./package";
+import { packageLimitMessage } from "./unpack";
 
 const manifest = {
   apiVersion: 1,
@@ -277,10 +278,22 @@ describe("readPackage", () => {
   });
 });
 
+function writeRejection(pkg: WallpaperPackage) {
+  const result = writePackage(pkg);
+  assert(!result.ok, "expected the package to be refused");
+  return result.error;
+}
+
+function written(pkg: WallpaperPackage) {
+  const result = writePackage(pkg);
+  assert(result.ok, "expected the package to be written");
+  return result.value;
+}
+
 describe("writePackage", () => {
   it("round-trips without optional files", () => {
     const original: WallpaperPackage = { manifest: readManifest(), code: "export const x = 1;" };
-    const result = readPackage(writePackage(original));
+    const result = readPackage(written(original));
     assert(result.ok);
     expect(result.value).toEqual(original);
   });
@@ -292,9 +305,76 @@ describe("writePackage", () => {
       preview: new Uint8Array([9, 8, 7]),
       readme: "# Plasma\nçã",
     };
-    const result = readPackage(writePackage(original));
+    const result = readPackage(written(original));
     assert(result.ok);
     expect(result.value).toEqual(original);
+  });
+
+  it("returns bytes that can go straight into a Blob", () => {
+    const preview = new Uint8Array([9, 8, 7]);
+    const bytes = written({ manifest: readManifest(), code: "x", preview });
+    const read = readPackage(bytes);
+    assert(read.ok && read.value.preview);
+    expect(new Blob([bytes]).size).toBe(bytes.byteLength);
+    expect(new Blob([read.value.preview]).size).toBe(3);
+  });
+
+  it("refuses main.js above 1 MB with the message readPackage gives", () => {
+    const pkg = { manifest: readManifest(), code: "a".repeat(MB + 1) };
+    const errors = writeRejection(pkg);
+    expect(errors).toEqual([{ file: "main.js", message: "is larger than the 1 MB limit" }]);
+    expect(rejection(zip(valid({ "main.js": pkg.code })))).toEqual(errors);
+  });
+
+  it("writes main.js of exactly 1 MB", () => {
+    expect(writePackage({ manifest: readManifest(), code: "a".repeat(MB) }).ok).toBe(true);
+  });
+
+  it("refuses preview.webp above 512 KB", () => {
+    const preview = new Uint8Array(512 * 1024 + 1);
+    expect(writeRejection({ manifest: readManifest(), code: "x", preview })).toEqual([
+      { file: "preview.webp", message: "is larger than the 512 KB limit" },
+    ]);
+  });
+
+  it("refuses an unpacked total above 5 MB", () => {
+    const pkg = {
+      manifest: readManifest(),
+      code: "a".repeat(MB),
+      readme: "b".repeat(4 * MB),
+    };
+    const errors = writeRejection(pkg);
+    expect(errors).toEqual([{ file: "README.md", message: "unpacked size exceeds 5 MB" }]);
+    expect(
+      rejection(zip(valid({ "main.js": pkg.code, "README.md": pkg.readme }))).map((e) => e.message),
+    ).toContain(errors[0]?.message);
+  });
+
+  it("reports the unpacked total once, at the file that crosses it", () => {
+    const bloated = { ...readManifest(), name: "a".repeat(4 * MB + 512 * 1024) };
+    const errors = writeRejection({
+      manifest: bloated,
+      code: "a".repeat(MB),
+      preview: new Uint8Array(100 * 1024),
+      readme: "b",
+    });
+    expect(errors).toEqual([{ file: "main.js", message: "unpacked size exceeds 5 MB" }]);
+  });
+
+  it("reports every file that is over its limit", () => {
+    const errors = writeRejection({
+      manifest: readManifest(),
+      code: "a".repeat(MB + 1),
+      preview: new Uint8Array(512 * 1024 + 1),
+    });
+    expect(errors.map((e) => e.file)).toEqual(["main.js", "preview.webp"]);
+  });
+
+  it("uses the zip limit readPackage applies", () => {
+    const message = "package is larger than the 5 MB limit";
+    expect(packageLimitMessage(5 * MB + 1)).toBe(message);
+    expect(packageLimitMessage(5 * MB)).toBeNull();
+    expect(rejection(new Uint8Array(5 * MB + 1))).toEqual([{ file: null, message }]);
   });
 });
 

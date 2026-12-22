@@ -40,7 +40,24 @@ function describeRejectedName(name: string, fullName: string): string {
   return `"${name}" is not allowed; accepted files are ${Object.keys(FILE_LIMITS).join(", ")}`;
 }
 
-function concat(chunks: readonly Uint8Array[], size: number): Uint8Array {
+export function fileLimitMessage(name: PackageFileName, size: number): string | null {
+  const limit = FILE_LIMITS[name];
+  return size > limit ? `is larger than the ${formatLimit(limit)} limit` : null;
+}
+
+export function unpackedLimitMessage(unpackedBytes: number): string | null {
+  return unpackedBytes > MAX_UNPACKED_BYTES
+    ? `unpacked size exceeds ${formatLimit(MAX_UNPACKED_BYTES)}`
+    : null;
+}
+
+export function packageLimitMessage(zippedBytes: number): string | null {
+  return zippedBytes > MAX_PACKAGE_BYTES
+    ? `package is larger than the ${formatLimit(MAX_PACKAGE_BYTES)} limit`
+    : null;
+}
+
+function concat(chunks: readonly Uint8Array[], size: number): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
@@ -51,7 +68,7 @@ function concat(chunks: readonly Uint8Array[], size: number): Uint8Array {
 }
 
 class Unpacker {
-  readonly files = new Map<PackageFileName, Uint8Array>();
+  readonly files = new Map<PackageFileName, Uint8Array<ArrayBuffer>>();
   readonly errors: PackageError[] = [];
   #seen = new Set<string>();
   #unpackedBytes = 0;
@@ -85,7 +102,6 @@ class Unpacker {
   }
 
   #unpack(entry: UnzipFile, name: PackageFileName) {
-    const limit = FILE_LIMITS[name];
     const chunks: Uint8Array[] = [];
     let size = 0;
     entry.ondata = (error, chunk, final) => {
@@ -93,10 +109,8 @@ class Unpacker {
       if (error) return this.#abort(name, "has corrupted data");
       size += chunk.length;
       this.#unpackedBytes += chunk.length;
-      if (size > limit) return this.#abort(name, `is larger than the ${formatLimit(limit)} limit`);
-      if (this.#unpackedBytes > MAX_UNPACKED_BYTES) {
-        return this.#abort(name, `unpacked size exceeds ${formatLimit(MAX_UNPACKED_BYTES)}`);
-      }
+      const tooLarge = fileLimitMessage(name, size) ?? unpackedLimitMessage(this.#unpackedBytes);
+      if (tooLarge) return this.#abort(name, tooLarge);
       chunks.push(chunk);
       if (!final) return;
       if (entry.originalSize !== undefined && entry.originalSize !== size) {
@@ -115,11 +129,9 @@ class Unpacker {
 
 export function unpack(
   zipped: Uint8Array,
-): Result<Map<PackageFileName, Uint8Array>, PackageError[]> {
-  if (zipped.byteLength > MAX_PACKAGE_BYTES) {
-    const message = `package is larger than the ${formatLimit(MAX_PACKAGE_BYTES)} limit`;
-    return err([{ file: null, message }]);
-  }
+): Result<Map<PackageFileName, Uint8Array<ArrayBuffer>>, PackageError[]> {
+  const tooLarge = packageLimitMessage(zipped.byteLength);
+  if (tooLarge) return err([{ file: null, message: tooLarge }]);
 
   const deadline = performance.now() + MAX_UNPACK_MS;
   const unpacker = new Unpacker();
