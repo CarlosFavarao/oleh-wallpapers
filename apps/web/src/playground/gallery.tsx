@@ -1,8 +1,9 @@
 import type { Manifest } from "@oleh-wallpapers/engine";
 import { Button, Preview, type PreviewProps, type PreviewStatus } from "@oleh-wallpapers/ui";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./gallery.module.css";
 import { type StatusStore, useStatus } from "./status-store";
+import type { FullscreenMode } from "./use-fullscreen";
 import { wallpaperMode } from "./wallpaper-mode";
 
 const STATE_LABEL: Record<PreviewStatus["state"], string> = {
@@ -16,11 +17,15 @@ export type GalleryProps = {
   manifest: Manifest;
   code: string;
   editingCopy: boolean;
-  preview: Pick<PreviewProps, "manifest" | "code" | "params" | "onGoToLine">;
+  preview: Pick<PreviewProps, "manifest" | "code" | "params" | "onGoToLine" | "onProblem">;
+  previewKey: number;
+  onRestart: () => void;
   playback: "playing" | "paused";
   onPlaybackChange: (playback: "playing" | "paused") => void;
   statusStore: StatusStore;
   actions: ReactNode;
+  stageRef: Ref<HTMLDivElement>;
+  stageMode: FullscreenMode;
 };
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -38,7 +43,11 @@ function Label({
   playback,
   onPlaybackChange,
   statusStore,
-}: Pick<GalleryProps, "manifest" | "code" | "playback" | "onPlaybackChange" | "statusStore">) {
+  onRestart,
+}: Pick<
+  GalleryProps,
+  "manifest" | "code" | "playback" | "onPlaybackChange" | "statusStore" | "onRestart"
+>) {
   const status = useStatus(statusStore);
   const grid = status && status.cols > 0 ? `${status.cols} × ${status.rows}` : "—";
   const live = status?.state === "running";
@@ -57,16 +66,20 @@ function Label({
           {status ? STATE_LABEL[status.state] : "loading"}
           {live ? <span className={styles.fps}>{status.fps} fps</span> : null}
         </span>
-        <Button onClick={() => onPlaybackChange(playback === "playing" ? "paused" : "playing")}>
-          {playback === "playing" ? "Pause" : "Play"}
-        </Button>
+        {status?.state === "stopped" ? (
+          <Button onClick={onRestart}>Restart</Button>
+        ) : (
+          <Button onClick={() => onPlaybackChange(playback === "playing" ? "paused" : "playing")}>
+            {playback === "playing" ? "Pause" : "Play"}
+          </Button>
+        )}
       </div>
     </footer>
   );
 }
 
 export function Gallery(props: GalleryProps) {
-  const { manifest, preview } = props;
+  const { manifest, preview, stageRef, stageMode } = props;
   return (
     <main data-part="gallery" className={styles.gallery}>
       <header className={styles.header}>
@@ -80,14 +93,16 @@ export function Gallery(props: GalleryProps) {
         <div className={styles.actions}>{props.actions}</div>
       </header>
       <div className={styles.stageArea}>
-        <div data-part="stage" className={styles.stage}>
+        <div ref={stageRef} data-part="stage" data-fullscreen={stageMode} className={styles.stage}>
           <Preview
+            key={props.previewKey}
             manifest={preview.manifest}
             code={preview.code}
             params={preview.params}
             playback={props.playback}
             onStatus={props.statusStore.set}
             {...(preview.onGoToLine ? { onGoToLine: preview.onGoToLine } : {})}
+            {...(preview.onProblem ? { onProblem: preview.onProblem } : {})}
           />
         </div>
       </div>
@@ -97,6 +112,7 @@ export function Gallery(props: GalleryProps) {
         playback={props.playback}
         onPlaybackChange={props.onPlaybackChange}
         statusStore={props.statusStore}
+        onRestart={props.onRestart}
       />
     </main>
   );

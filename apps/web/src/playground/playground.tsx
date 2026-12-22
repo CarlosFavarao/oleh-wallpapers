@@ -16,10 +16,11 @@ import styles from "./playground.module.css";
 import { usePreviewSource } from "./preview-source";
 import { type EditorTab, SidePanel } from "./side-panel";
 import { createStatusStore } from "./status-store";
+import { useFullscreen } from "./use-fullscreen";
 import { usePlayground } from "./use-playground";
 
 type Reveal = { line: number; nonce: number };
-type RuntimeMarker = { line: number; code: string; session: number };
+type Problem = { message: string; line: number | null };
 type ExportFailureNotice = { session: number; notice: PlaygroundNotice };
 
 function storeErrorNotice(error: LibraryStoreError, onDismiss: () => void): PlaygroundNotice {
@@ -34,14 +35,16 @@ export function Playground({ boot }: { boot: Boot }) {
   const preview = usePreviewSource(draft, state.session);
   const statusStore = useMemo(createStatusStore, []);
   const compact = useMediaQuery(COMPACT_QUERY);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const fullscreen = useFullscreen(!libraryOpen && !menuOpen);
 
   const [playback, setPlayback] = useState<"playing" | "paused">("playing");
   const [tab, setTab] = useState<EditorTab>("code");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [libraryOpen, setLibraryOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [reveal, setReveal] = useState<Reveal | undefined>(undefined);
-  const [runtimeMarker, setRuntimeMarker] = useState<RuntimeMarker | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [previewKey, setPreviewKey] = useState(0);
   const [exportFailure, setExportFailure] = useState<ExportFailureNotice | null>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -56,16 +59,14 @@ export function Playground({ boot }: { boot: Boot }) {
 
   const markers = useMemo<readonly EditorMarker[]>(
     () =>
-      runtimeMarker?.session === state.session && runtimeMarker.code === draft.code
-        ? [{ line: runtimeMarker.line, message: "The wallpaper failed on this line" }]
-        : [],
-    [runtimeMarker, draft.code, state.session],
+      problem && problem.line !== null ? [{ line: problem.line, message: problem.message }] : [],
+    [problem],
   );
 
   const goToLine = (line: number) => {
+    fullscreen.exit();
     setTab("code");
     setDrawerOpen(true);
-    setRuntimeMarker({ line, code: draft.code, session: state.session });
     requestAnimationFrame(() =>
       requestAnimationFrame(() => setReveal((last) => ({ line, nonce: (last?.nonce ?? 0) + 1 }))),
     );
@@ -106,6 +107,14 @@ export function Playground({ boot }: { boot: Boot }) {
       title: "Nothing will be saved",
       message:
         "This browser blocks site storage, so your changes only last until you close the page. Export a wallpaper to keep it.",
+    });
+  }
+  if (playground.droppedManifest !== null) {
+    notices.push({
+      key: "manifest-dropped",
+      title: "Manifest changes were not saved",
+      message: `The manifest of ${playground.droppedManifest} had errors when you left it, so only its code was saved. Fix the manifest before you leave next time.`,
+      onDismiss: playground.dismissDroppedManifest,
     });
   }
   if (playground.storeError) {
@@ -156,10 +165,18 @@ export function Playground({ boot }: { boot: Boot }) {
           code: preview.code,
           params: draft.params,
           onGoToLine: goToLine,
+          onProblem: setProblem,
         }}
         playback={playback}
         onPlaybackChange={setPlayback}
         statusStore={statusStore}
+        previewKey={previewKey}
+        onRestart={() => {
+          setPlayback("playing");
+          setPreviewKey((key) => key + 1);
+        }}
+        stageRef={fullscreen.stageRef}
+        stageMode={fullscreen.mode}
         actions={
           <>
             <span className={styles.allButton}>
@@ -170,6 +187,7 @@ export function Playground({ boot }: { boot: Boot }) {
                 Edit
               </Button>
             </span>
+            <Button onClick={fullscreen.toggle}>Fullscreen</Button>
             <Button variant="primary" onClick={runExport}>
               Export
             </Button>

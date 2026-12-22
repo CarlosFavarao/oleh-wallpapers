@@ -29,7 +29,7 @@
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
-  font: italic 400 var(--text-display) / 1.1 var(--font-display);
+  font: 400 var(--text-display) / 1.1 var(--font-display);
 }
 
 .version {
@@ -132,4 +132,22 @@
 
 .fps {
   color: var(--color-text-muted);
+}
+
+.stage[data-fullscreen="window"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-stage);
+}
+
+.stage[data-fullscreen="native"],
+.stage[data-fullscreen="window"] {
+  background: var(--color-stage);
+}
+
+.stage[data-fullscreen="native"] [data-part="preview-frame"],
+.stage[data-fullscreen="window"] [data-part="preview-frame"] {
+  border-radius: 0;
+  box-shadow: none;
 }
