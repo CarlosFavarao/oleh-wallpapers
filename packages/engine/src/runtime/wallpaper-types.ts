@@ -1,6 +1,11 @@
-import type { ParamValues } from "../manifest/manifest";
-
 export type ColorInput = number | string;
+
+export type CellValue =
+  string | { char: string; fg?: ColorInput; bg?: ColorInput } | null | undefined;
+
+export interface Params {
+  readonly [key: string]: unknown;
+}
 
 export type WallpaperContext = {
   readonly time: number;
@@ -9,7 +14,7 @@ export type WallpaperContext = {
   readonly cols: number;
   readonly rows: number;
   readonly aspect: number;
-  readonly params: Readonly<ParamValues>;
+  readonly params: Params;
   readonly random: () => number;
   readonly rgb: (r: number, g: number, b: number) => number;
   readonly hsl: (h: number, s: number, l: number) => number;
