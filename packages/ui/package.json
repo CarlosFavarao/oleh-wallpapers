@@ -7,13 +7,16 @@
     ".": "./src/index.ts",
     "./theme": "./src/theme/index.ts",
     "./theme/scale.css": "./src/theme/scale.css",
-    "./primitives": "./src/primitives/index.ts"
+    "./primitives": "./src/primitives/index.ts",
+    "./library-store": "./src/library-store/index.ts",
+    "./library-store/contract": "./src/library-store/contract.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "peerDependencies": {
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "vitest": "^5.0.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -31,6 +34,12 @@
   "dependencies": {
     "@fontsource/fragment-mono": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1"
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@oleh-wallpapers/engine": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
   }
 }
