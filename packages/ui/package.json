@@ -3,7 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme": "./src/theme/index.ts",
+    "./theme/scale.css": "./src/theme/scale.css"
+  },
   "scripts": {
     "typecheck": "tsc"
   },
@@ -22,5 +26,10 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/fragment-mono": "^5.3.1",
+    "@fontsource/hanken-grotesk": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1"
   }
 }

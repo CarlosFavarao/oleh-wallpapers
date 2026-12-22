@@ -295,6 +295,16 @@ importers:
         version: 5.1.2(@types/node@22.20.8)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
 
   packages/ui:
+    dependencies:
+      '@fontsource/fragment-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/hanken-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/instrument-serif':
+        specifier: ^5.3.1
+        version: 5.3.1
     devDependencies:
       '@testing-library/dom':
         specifier: ^10.4.2
@@ -527,6 +537,15 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/fragment-mono@5.3.1':
+    resolution: {integrity: sha512-qTMz0MoKqmYmqAEetMdeLjVjqG82Kn8h6kEIXdhU7YWzdWuPjSatB0/JjPztmCyovPFU6+un4JRa379HV1dzdQ==}
+
+  '@fontsource/hanken-grotesk@5.3.1':
+    resolution: {integrity: sha512-y52alRCQgLPrl7ugQZd7COvLfp4oSzgKJtKE/7Gry3gGQa2dsK1yrsHPGQvI3n2aFS83AZSg/kLyhfg/TTZyhQ==}
+
+  '@fontsource/instrument-serif@5.3.1':
+    resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -1827,6 +1846,12 @@ snapshots:
   '@conventional-changelog/template@1.4.1': {}
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource/fragment-mono@5.3.1': {}
+
+  '@fontsource/hanken-grotesk@5.3.1': {}
+
+  '@fontsource/instrument-serif@5.3.1': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 
