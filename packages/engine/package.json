@@ -3,9 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./wallpaper-api.d.ts": "./wallpaper-api.d.ts"
+  },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "build:author-types": "node scripts/build-author-types.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
