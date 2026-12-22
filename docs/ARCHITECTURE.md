@@ -37,7 +37,7 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 ### package/
 
 - `readPackage(bytes: Uint8Array): Result<WallpaperPackage, PackageError[]>` abre o zip (fflate), aplica as regras de [Pacote .oleh](wallpaper-api.md#pacote-oleh-wallpapers) e chama `parseManifest`.
-- `writePackage(pkg): Uint8Array` faz o caminho inverso. Não confere os limites de tamanho: quem exporta confere antes.
+- `writePackage(pkg): Result<Uint8Array, PackageError[]>` faz o caminho inverso e recusa o que passa dos limites da spec, com as mesmas mensagens da leitura.
 - A leitura descompacta em pedaços e conta os bytes que saem, sem confiar no tamanho declarado no zip. Desiste depois de 3 s. Lê só os cabeçalhos locais e não confere o CRC, porque um arquivo corrompido falha no parse do manifest ou roda com outro conteúdo, sem risco para o app.
 - A mesma função serve o playground (upload no navegador) e o desktop (o Rust entrega os bytes).
 
@@ -74,6 +74,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
 - Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo). A grade cobre o canvas inteiro: o tamanho da célula é fracionário, e cada célula começa em um pixel inteiro.
 - Recria os recursos quando o contexto WebGL é perdido e restaurado, porque um wallpaper fica aberto por dias.
+- `dispose` libera o contexto na hora, sem esperar o GC. Um renderer novo no mesmo canvas pede a restauração e desenha quando o contexto volta.
 
 ## packages/ui
 

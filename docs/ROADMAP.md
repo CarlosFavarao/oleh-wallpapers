@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #18 · `feat(runtime): generate the wallpaper author types` |
-| **Em andamento** | M2-02. M2-01 (`design.md`) espera a escolha do operador |
+| **Último PR mergeado** | #19 · `fix(engine): free webgl contexts and check package limits on write` |
+| **Em andamento** | nada. M2-01 (`design.md`) espera a escolha do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | Direção visual e autorização do Pages com o operador |
@@ -129,13 +129,13 @@ Como usar:
 
 - [ ] `docs/design.md`: direção visual do app (paleta, tipografia, densidade, movimento, referências), esboçada com `/frontend-design` e aprovada pelo operador antes de qualquer componente
 - [ ] `Preview` com overlay de erro (mensagem e linha). Limpa o canvas ao trocar de wallpaper, mesmo pausado: a demo do M1 mantém a imagem do anterior
-- [ ] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
-- [ ] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
+- [x] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
+- [x] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
 - [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
 - [x] Geração do `.d.ts` da API a partir de `packages/engine`
 - [ ] `ParamsPanel` gerado do manifest, um controle por tipo
 - [ ] Editor de manifest (aba JSON com validação ao vivo)
-- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar checa os limites de tamanho antes, porque `writePackage` não checa
+- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar mostra os erros de limite que `writePackage` devolve
 - [ ] Interface `LibraryStore`
 
 ### apps/web
@@ -205,7 +205,7 @@ Como usar:
 - [ ] CSP e capabilities da janela de wallpaper conforme `docs/ARCHITECTURE.md`
 - [ ] Janela de gerenciamento reaproveitando `packages/ui` com `LibraryStore` via Tauri
 - [ ] Wallpapers da vitrine instalados na primeira execução
-- [ ] `GlyphRenderer` criado sobre um contexto já perdido volta quando o contexto volta. Hoje fica parado até trocar de wallpaper, e a janela de wallpaper fica aberta por dias
+- [x] `GlyphRenderer` criado sobre um contexto já perdido volta quando o contexto volta. Hoje fica parado até trocar de wallpaper, e a janela de wallpaper fica aberta por dias
 - [ ] Levar a janela para um monitor com outra escala recalcula a grade (`ResizeObserver` com `device-pixel-content-box`). Não provado no M1
 
 ### Verificação

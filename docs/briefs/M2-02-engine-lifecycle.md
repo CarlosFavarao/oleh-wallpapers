@@ -9,7 +9,7 @@
 | Pode rodar junto com | M2-03 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged |
 
 ## Objetivo
 
