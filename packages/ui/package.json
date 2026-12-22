@@ -39,7 +39,8 @@
     "@fontsource/fragment-mono": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
-    "@oleh-wallpapers/engine": "workspace:*"
+    "@oleh-wallpapers/engine": "workspace:*",
+    "monaco-editor": "^0.58.0"
   },
   "peerDependenciesMeta": {
     "vitest": {
