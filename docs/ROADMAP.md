@@ -17,8 +17,8 @@ Como usar:
 | **Em andamento** | nada. M2-01 (`design.md`) espera a escolha do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
-| **Bloqueios** | Direção visual e autorização do Pages com o operador |
-| **Atualizado em** | 2026-12-21 |
+| **Bloqueios** | Direção visual com o operador |
+| **Atualizado em** | 2026-12-22 |
 
 ## Visão dos marcos
 
@@ -298,6 +298,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-22 | Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
 | 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
 | 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M4. |
 | 2026-12-19 | M0 fechado: o operador conferiu o web e o desktop no Windows. `check:rust` usa `--locked` (PR #9). Com cache, o job `desktop` caiu de 481 s para 160 s; por decisão do operador, o build completo roda só na `main` e o PR roda só `check:rust`, em 95 s (PR #10). PR que só mexe em `packages/` não dispara o job. Custo aceito: quebra só do build de produção aparece depois do merge. |
