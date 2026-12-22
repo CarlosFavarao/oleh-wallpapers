@@ -1,41 +1,40 @@
-import { useState } from "react";
-import { CATALOG, isWallpaperId, WALLPAPER_IDS, type WallpaperId } from "./catalog";
-import { type Playback, WallpaperStage } from "./wallpaper-stage";
+import { Callout } from "@oleh-wallpapers/ui";
+import { useEffect, useState } from "react";
+import styles from "./app.module.css";
+import { type Boot, bootPlayground } from "./playground/boot";
+import { Playground } from "./playground/playground";
 
-function initialWallpaper(): WallpaperId {
-  const requested = new URLSearchParams(window.location.search).get("wallpaper");
-  return isWallpaperId(requested) ? requested : "plasma";
-}
+type BootState = { status: "loading" } | { status: "ready"; boot: Boot } | { status: "failed" };
 
 export function App() {
-  const [id, setId] = useState(initialWallpaper);
-  const [playback, setPlayback] = useState<Playback>("playing");
+  const [state, setState] = useState<BootState>({ status: "loading" });
 
+  useEffect(() => {
+    let live = true;
+    bootPlayground().then(
+      (boot) => {
+        if (live) setState({ status: "ready", boot });
+      },
+      () => {
+        if (live) setState({ status: "failed" });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (state.status === "ready") return <Playground boot={state.boot} />;
+  if (state.status === "loading") return null;
   return (
-    <>
-      <WallpaperStage entry={CATALOG[id]} playback={playback} />
-      <div style={{ position: "fixed", top: 8, left: 8, background: "#000", color: "#fff" }}>
-        <select
-          aria-label="Wallpaper"
-          value={id}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (isWallpaperId(next)) setId(next);
-          }}
-        >
-          {WALLPAPER_IDS.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => setPlayback(playback === "playing" ? "paused" : "playing")}
-        >
-          {playback === "playing" ? "Pause" : "Play"}
-        </button>
-      </div>
-    </>
+    <main className={styles.failed}>
+      <h1 className={styles.title}>Oleh Wallpapers</h1>
+      <Callout
+        tone="danger"
+        title="The playground could not start"
+        message="The bundled examples failed to load. Reload the page, and if it keeps happening, clear this site's storage in your browser settings."
+        action={{ label: "Reload", onClick: () => window.location.reload() }}
+      />
+    </main>
   );
 }

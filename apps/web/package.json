@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@oleh-wallpapers/engine": "workspace:*",

@@ -1,0 +1,74 @@
+.app {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 480px;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.rail {
+  min-height: 0;
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 50;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.library {
+  position: fixed;
+  inset: 0 480px 0 72px;
+  z-index: 10;
+  background: var(--color-surface);
+}
+
+.editButton {
+  display: none;
+}
+
+.allButton {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .app {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .library {
+    right: 0;
+  }
+
+  .editButton {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 719px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .library {
+    left: 0;
+  }
+
+  .allButton {
+    display: inline-flex;
+  }
+}
