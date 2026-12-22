@@ -309,6 +309,9 @@ importers:
         specifier: workspace:*
         version: link:../engine
     devDependencies:
+      '@oleh-wallpapers/wallpapers':
+        specifier: workspace:*
+        version: link:../wallpapers
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
