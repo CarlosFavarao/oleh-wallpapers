@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme": "./src/theme/index.ts",
-    "./theme/scale.css": "./src/theme/scale.css"
+    "./theme/scale.css": "./src/theme/scale.css",
+    "./primitives": "./src/primitives/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"
