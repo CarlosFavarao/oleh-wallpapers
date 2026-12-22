@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #20 · `feat(ui): add the theme system, control primitives and library store contract` |
-| **Em andamento** | M2-05 a M2-09 em paralelo: Preview, CodeEditor, ParamsPanel, Library, store em IndexedDB |
+| **Último PR mergeado** | #24 · `feat(ui): add the library rail and panel` |
+| **Em andamento** | M2-06 (CodeEditor) no PR #25; depois M2-10 (layout do playground) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | nenhum |
@@ -128,21 +128,21 @@ Como usar:
 ### packages/ui
 
 - [x] `docs/design.md`: direção visual do app (paleta, tipografia, densidade, movimento, referências), esboçada com `/frontend-design` e aprovada pelo operador antes de qualquer componente
-- [ ] `Preview` com overlay de erro (mensagem e linha). Limpa o canvas ao trocar de wallpaper, mesmo pausado: a demo do M1 mantém a imagem do anterior
+- [x] `Preview` com overlay de erro (mensagem e linha). Limpa o canvas ao trocar de wallpaper, mesmo pausado: a demo do M1 mantém a imagem do anterior
 - [x] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
 - [x] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
 - [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
 - [x] Geração do `.d.ts` da API a partir de `packages/engine`
-- [ ] `ParamsPanel` gerado do manifest, um controle por tipo
+- [x] `ParamsPanel` gerado do manifest, um controle por tipo
 - [ ] Editor de manifest (aba JSON com validação ao vivo)
-- [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar mostra os erros de limite que `writePackage` devolve
+- [x] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar mostra os erros de limite que `writePackage` devolve
 - [x] Interface `LibraryStore`
 
 ### apps/web
 
 - [ ] Layout: biblioteca, editor + preview lado a lado, painel de parâmetros
-- [ ] `LibraryStore` em IndexedDB
-- [ ] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
+- [x] `LibraryStore` em IndexedDB
+- [x] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
 - [ ] Botão "novo wallpaper" com template em modo célula e em modo grade
 - [ ] Preview em tela cheia
 - [ ] CSP do site publicado, sem rede para o Worker (ver ADR 0007). Sem ela, `import()` de URL externa vaza dados
@@ -303,6 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-22 | Lote M2-05 a M2-09: Preview (#21), store em IndexedDB com exemplos e modelos (#22), ParamsPanel (#23) e Library (#24) integrados; CodeEditor aprovado. Duas a três rodadas de review cada. O review pegou: ponto do modelo de grade preso fora da tela, foco roubado pela barra de Undo, regex no código do usuário tirando os tipos do editor, snap do slider ignorando o `min`, trilho desatualizado depois de ações no painel (emenda: `onChange` na `Library`). Dívidas anotadas em `docs/plans/M2.md`. |
 | 2026-12-22 | M2-04 integrado (#20): sistema de temas com a Galeria, escala, oito primitivos, contrato do `LibraryStore` com suíte reusável e página de amostras. Duas rodadas de review (alvos de 32px, painéis de abas montados). Lote M2-05 a M2-09 disparado em paralelo. |
 | 2026-12-22 | Direção visual escolhida pelo operador: Galeria, como tema principal de um sistema de temas (ADR 0009), inspirado no `react-desk` de um colega. Fósforo e Papel ficam em Futuro. `docs/design.md` escrito (M2-01). Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
 | 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
