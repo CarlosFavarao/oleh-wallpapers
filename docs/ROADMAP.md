@@ -12,12 +12,12 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M2 · Playground (planejando) |
+| **Marco** | M2 · Playground (em andamento) |
 | **Último PR mergeado** | #17 · `feat(web): show the engine running on a demo page` |
-| **Em andamento** | nada |
+| **Em andamento** | M2-02, M2-03. M2-01 (`design.md`) espera a escolha do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Plano do M2 em `docs/plans/M2.md`. Primeiro brief: `docs/design.md`, aprovado pelo operador antes de qualquer componente |
-| **Bloqueios** | nenhum |
+| **Próximo passo** | Seguir `docs/plans/M2.md` |
+| **Bloqueios** | Direção visual e autorização do Pages com o operador |
 | **Atualizado em** | 2026-12-21 |
 
 ## Visão dos marcos
