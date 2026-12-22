@@ -48,6 +48,8 @@ function runTransaction<T>(
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, mode);
     const request = work(transaction.objectStore(STORE_NAME));
+    // Commits at once so a write started in pagehide is not lost: https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction/commit
+    if (mode === "readwrite") transaction.commit();
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = () => reject(transaction.error ?? request.error);
     transaction.onerror = () => reject(transaction.error ?? request.error);
@@ -59,18 +61,42 @@ export function createIndexedDbLibraryStore(
 ): LibraryStore {
   const dbName = options.dbName ?? DEFAULT_DB_NAME;
 
+  let connection: IDBDatabase | undefined;
+  let opening: Promise<IDBDatabase> | undefined;
+
+  function release(database: IDBDatabase): void {
+    database.close();
+    if (connection === database) {
+      connection = undefined;
+      opening = undefined;
+    }
+  }
+
+  function connect(): Promise<IDBDatabase> {
+    opening ??= openDatabase(dbName).then(
+      (database) => {
+        database.onversionchange = () => release(database);
+        database.onclose = () => release(database);
+        connection = database;
+        return database;
+      },
+      (cause: unknown) => {
+        opening = undefined;
+        throw cause;
+      },
+    );
+    return opening;
+  }
+
   async function access<T>(
     mode: IDBTransactionMode,
     work: (store: IDBObjectStore) => IDBRequest<T>,
   ): Promise<LibraryStoreResult<T>> {
-    let database: IDBDatabase | undefined;
     try {
-      database = await openDatabase(dbName);
+      const database = connection ?? (await connect());
       return { ok: true, value: await runTransaction(database, mode, work) };
     } catch (cause) {
       return { ok: false, error: toStoreError(cause) };
-    } finally {
-      database?.close();
     }
   }
 
