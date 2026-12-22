@@ -12,9 +12,36 @@ export type ResizeInput = {
   render: Manifest["render"];
 };
 
+type ContextRecord = {
+  loseContext: WEBGL_lose_context | null;
+  owner: GlyphRenderer | null;
+};
+
+const contexts = new WeakMap<WebGL2RenderingContext, ContextRecord>();
+
+function preventDefault(event: Event) {
+  event.preventDefault();
+}
+
+function release(canvas: HTMLCanvasElement, extension: WEBGL_lose_context | null) {
+  canvas.addEventListener("webglcontextlost", preventDefault, { once: true });
+  extension?.loseContext();
+}
+
+function releaseIfUnclaimed(event: Event) {
+  const canvas = event.currentTarget;
+  if (!(canvas instanceof HTMLCanvasElement)) return;
+  const gl = canvas.getContext("webgl2");
+  const record = gl && contexts.get(gl);
+  if (!gl || !record || record.owner) return;
+  record.loseContext ??= gl.getExtension("WEBGL_lose_context");
+  release(canvas, record.loseContext);
+}
+
 export class GlyphRenderer {
   private gl: WebGL2RenderingContext;
-  private pipeline: GridPipeline;
+  private pipeline: GridPipeline | null = null;
+  private record: ContextRecord;
   private metrics: FontMetrics = measureFontMetrics();
   private layout: GridLayout | null = null;
   private atlas: GlyphAtlas | null = null;
@@ -25,9 +52,16 @@ export class GlyphRenderer {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
     if (!gl) throw new Error("WebGL2 is not available in this browser");
     this.gl = gl;
-    this.pipeline = new GridPipeline(gl);
+    this.record = contexts.get(gl) ?? { loseContext: null, owner: null };
+    this.record.owner = this;
+    contexts.set(gl, this.record);
     canvas.addEventListener("webglcontextlost", this.handleContextLost);
     canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
+    if (gl.isContextLost()) {
+      this.requestRestore();
+    } else {
+      this.pipeline = this.createPipeline();
+    }
   }
 
   resize(size: ResizeInput): GridLayout {
@@ -37,24 +71,24 @@ export class GlyphRenderer {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     this.layout = layout;
-    this.atlas = this.atlasFor(layout);
+    this.atlas = this.pipeline ? this.atlasFor(layout, this.pipeline) : null;
     if (this.lastBuffers) this.draw(this.lastBuffers);
     return layout;
   }
 
   draw(buffers: GridBuffers) {
-    const { layout, atlas } = this;
+    const { layout, atlas, pipeline } = this;
     this.lastBuffers = buffers;
-    if (!layout || !atlas || this.gl.isContextLost()) return;
+    if (!layout || !atlas || !pipeline || this.gl.isContextLost()) return;
 
     const length = buffers.cols * buffers.rows;
     if (this.slots.length !== length) this.slots = new Uint16Array(length);
     for (let index = 0; index < length; index++) {
       this.slots[index] = atlas.slotFor(buffers.chars[index] ?? 0);
     }
-    if (atlas.takeChanges()) this.pipeline.uploadAtlas(atlas.canvas);
+    if (atlas.takeChanges()) pipeline.uploadAtlas(atlas.canvas);
 
-    this.pipeline.draw(
+    pipeline.draw(
       {
         cols: buffers.cols,
         rows: buffers.rows,
@@ -73,22 +107,50 @@ export class GlyphRenderer {
   dispose() {
     this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
     this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
-    this.pipeline.dispose();
+    this.pipeline?.dispose();
+    this.pipeline = null;
     this.atlas = null;
     this.lastBuffers = null;
+    if (this.record.owner !== this) return;
+    this.record.owner = null;
+    if (this.gl.isContextLost()) {
+      this.canvas.addEventListener("webglcontextrestored", releaseIfUnclaimed);
+    } else {
+      release(this.canvas, this.record.loseContext);
+    }
+  }
+
+  private rememberLoseContext() {
+    this.record.loseContext ??= this.gl.getExtension("WEBGL_lose_context");
   }
 
   private handleContextLost = (event: Event) => {
     event.preventDefault();
+    this.pipeline = null;
   };
 
   private handleContextRestored = () => {
-    this.pipeline = new GridPipeline(this.gl);
-    if (this.layout) this.atlas = this.createAtlas(this.layout);
+    this.pipeline = this.createPipeline();
+    if (this.layout) this.atlas = this.createAtlas(this.layout, this.pipeline);
     if (this.lastBuffers) this.draw(this.lastBuffers);
   };
 
-  private atlasFor(layout: GridLayout): GlyphAtlas {
+  private requestRestore() {
+    setTimeout(() => {
+      if (this.record.owner !== this || this.pipeline) return;
+      this.record.loseContext?.restoreContext();
+    }, 0);
+  }
+
+  private createPipeline(): GridPipeline {
+    this.rememberLoseContext();
+    const pipeline = new GridPipeline(this.gl);
+    this.gl.clearColor(0, 0, 0, 1);
+    this.gl.clear(this.gl.COLOR_BUFFER_BIT);
+    return pipeline;
+  }
+
+  private atlasFor(layout: GridLayout, pipeline: GridPipeline): GlyphAtlas {
     const box = { width: Math.ceil(layout.cellWidth), height: Math.ceil(layout.cellHeight) };
     const current = this.atlas;
     if (
@@ -99,14 +161,14 @@ export class GlyphRenderer {
     ) {
       return current;
     }
-    return this.createAtlas(layout);
+    return this.createAtlas(layout, pipeline);
   }
 
-  private createAtlas(layout: GridLayout): GlyphAtlas {
+  private createAtlas(layout: GridLayout, pipeline: GridPipeline): GlyphAtlas {
     return new GlyphAtlas({
       box: { width: Math.ceil(layout.cellWidth), height: Math.ceil(layout.cellHeight) },
       fontSize: layout.fontSize,
-      maxTextureSize: this.pipeline.maxTextureSize,
+      maxTextureSize: pipeline.maxTextureSize,
     });
   }
 }
