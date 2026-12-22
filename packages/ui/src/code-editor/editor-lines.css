@@ -1,0 +1,3 @@
+.oleh-error-line {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
