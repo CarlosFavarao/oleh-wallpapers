@@ -52,4 +52,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M2-07-params-panel](M2-07-params-panel.md) | ui | M2-04 | M2-05, M2-06, M2-08, M2-09 | merged |
 | [M2-08-library](M2-08-library.md) | ui | M2-02, M2-04 | M2-05 a M2-07, M2-09 | merged |
 | [M2-09-indexeddb-store](M2-09-indexeddb-store.md) | web | M2-04 | M2-05 a M2-08 | merged |
-| [M2-10-playground-layout](M2-10-playground-layout.md) | web | M2-05 a M2-09 | nenhum | pendente |
+| [M2-10-playground-layout](M2-10-playground-layout.md) | web | M2-05 a M2-09 | nenhum | merged |
