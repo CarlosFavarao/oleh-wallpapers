@@ -12,13 +12,13 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M1 · Engine (código integrado, falta o operador conferir a demo) |
+| **Marco** | M2 · Playground (planejando) |
 | **Último PR mergeado** | #17 · `feat(web): show the engine running on a demo page` |
 | **Em andamento** | nada |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Operador roda o roteiro de verificação do M1 (`docs/plans/M1.md`). Com o `ok`, M1 fecha e começa o plano do M2 |
+| **Próximo passo** | Plano do M2 em `docs/plans/M2.md`. Primeiro brief: `docs/design.md`, aprovado pelo operador antes de qualquer componente |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-20 |
+| **Atualizado em** | 2026-12-21 |
 
 ## Visão dos marcos
 
@@ -115,7 +115,7 @@ Como usar:
 ### Verificação
 
 - [x] `pnpm test` cobre manifest, package e runtime, verde no CI
-- [ ] Página de demo mínima em `apps/web` desenha o plasma e a chuva da spec, conferida pelo operador
+- [x] Página de demo mínima em `apps/web` desenha o plasma e a chuva da spec, conferida pelo operador
 - [x] Wallpaper com `while (true) {}` em `frame` é encerrado pelo watchdog sem travar a página
 - [x] Mudar o tamanho da janela recalcula a grade e chama `setup` / `resize`
 
@@ -298,6 +298,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
 | 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M4. |
 | 2026-12-19 | M0 fechado: o operador conferiu o web e o desktop no Windows. `check:rust` usa `--locked` (PR #9). Com cache, o job `desktop` caiu de 481 s para 160 s; por decisão do operador, o build completo roda só na `main` e o PR roda só `check:rust`, em 95 s (PR #10). PR que só mexe em `packages/` não dispara o job. Custo aceito: quebra só do build de produção aparece depois do merge. |
 | 2026-12-19 | M0 implementado e integrado em 8 PRs, com CI verde em `main`. Falta o operador conferir as duas telas. Decisões: versões novas ficaram como o pnpm resolveu (TypeScript 7.1.2, lefthook 2.3.3); `packages/ui` exige `react` `^19.0.0`; `.gitignore` passou a cobrir `gen/schemas/` em subpastas; `CLAUDE.md` mudou por PR, porque commit direto em `main` é só para `docs/`. O job `desktop` levou 8 min com cache frio. |
