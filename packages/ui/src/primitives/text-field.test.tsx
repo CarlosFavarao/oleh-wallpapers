@@ -34,3 +34,8 @@ test("lets the props override the defaults", () => {
   expect(input.autocomplete).toBe("email");
   expect(input.getAttribute("spellcheck")).toBe("true");
 });
+
+test("describedBy points the input at its help text", () => {
+  render(<TextField label="Name" value="" describedBy="help" onChange={() => undefined} />);
+  expect(screen.getByLabelText("Name").getAttribute("aria-describedby")).toBe("help");
+});

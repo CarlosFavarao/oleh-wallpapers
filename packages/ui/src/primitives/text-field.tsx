@@ -3,14 +3,22 @@ import styles from "./text-field.module.css";
 
 export type TextFieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
-  "className" | "id" | "onChange" | "value"
+  "aria-describedby" | "className" | "id" | "onChange" | "value"
 > & {
   label: string;
+  describedBy?: string | undefined;
   value: string;
   onChange: (value: string) => void;
 };
 
-export function TextField({ label, value, onChange, type = "text", ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  describedBy,
+  type = "text",
+  ...rest
+}: TextFieldProps) {
   const id = useId();
 
   return (
@@ -24,6 +32,7 @@ export function TextField({ label, value, onChange, type = "text", ...rest }: Te
         {...rest}
         id={id}
         type={type}
+        aria-describedby={describedBy}
         value={value}
         className={styles.input}
         onChange={(event) => onChange(event.currentTarget.value)}

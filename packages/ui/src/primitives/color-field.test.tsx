@@ -16,3 +16,8 @@ test("onChange receives the new hex", () => {
   fireEvent.change(screen.getByLabelText("Tint"), { target: { value: "#00ff80" } });
   expect(onChange).toHaveBeenCalledWith("#00ff80");
 });
+
+test("describedBy points the color input at its help text", () => {
+  render(<ColorField label="Tint" value="#112233" describedBy="help" onChange={() => undefined} />);
+  expect(screen.getByLabelText("Tint").getAttribute("aria-describedby")).toBe("help");
+});

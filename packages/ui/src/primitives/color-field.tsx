@@ -11,9 +11,10 @@ export type ColorFieldProps = {
   value: Hex;
   onChange: (value: Hex) => void;
   disabled?: boolean;
+  describedBy?: string | undefined;
 };
 
-export function ColorField({ label, value, onChange, disabled }: ColorFieldProps) {
+export function ColorField({ label, value, onChange, disabled, describedBy }: ColorFieldProps) {
   const id = useId();
 
   return (
@@ -27,6 +28,7 @@ export function ColorField({ label, value, onChange, disabled }: ColorFieldProps
         type="color"
         value={value}
         disabled={disabled}
+        aria-describedby={describedBy}
         className={styles.swatch}
         onChange={(event) => {
           const next = event.currentTarget.value;
