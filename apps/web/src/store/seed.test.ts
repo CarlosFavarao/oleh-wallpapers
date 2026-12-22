@@ -1,0 +1,45 @@
+import { parseManifest } from "@oleh-wallpapers/engine";
+import { createMemoryLibraryStore, newWallpaperId } from "@oleh-wallpapers/ui/library-store";
+import { assert, expect, test } from "vitest";
+import { seedExamples } from "./seed";
+
+async function listOf(store: ReturnType<typeof createMemoryLibraryStore>) {
+  const result = await store.list();
+  assert(result.ok);
+  return result.value;
+}
+
+test("seedExamples stores plasma and rain as examples at the end of the list", async () => {
+  const store = createMemoryLibraryStore();
+  await seedExamples(store);
+  const entries = await listOf(store);
+  expect(entries.map((entry) => entry.id).sort()).toEqual(["example-plasma", "example-rain"]);
+  expect(entries.every((entry) => entry.origin === "example" && entry.updatedAt === 0)).toBe(true);
+});
+
+test("seedExamples twice leaves only two examples", async () => {
+  const store = createMemoryLibraryStore();
+  await seedExamples(store);
+  await seedExamples(store);
+  expect(await listOf(store)).toHaveLength(2);
+});
+
+test("seedExamples overwrites an edited example and keeps user entries", async () => {
+  const store = createMemoryLibraryStore();
+  await seedExamples(store);
+  const [example] = await listOf(store);
+  assert(example);
+  const manifest = parseManifest({ ...example.pkg.manifest, name: "Edited" });
+  assert(manifest.ok);
+  await store.put({ ...example, pkg: { ...example.pkg, manifest: manifest.value, code: "x" } });
+  const mine = { ...example, id: newWallpaperId(), origin: "user" as const, updatedAt: 5 };
+  await store.put(mine);
+
+  await seedExamples(store);
+
+  const entries = await listOf(store);
+  expect(entries).toHaveLength(3);
+  expect(entries.find((entry) => entry.id === mine.id)).toEqual(mine);
+  const restored = entries.find((entry) => entry.id === example.id);
+  expect(restored?.pkg.code).not.toBe("x");
+});
