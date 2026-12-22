@@ -14,10 +14,10 @@ Como usar:
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
 | **Último PR mergeado** | #19 · `fix(engine): free webgl contexts and check package limits on write` |
-| **Em andamento** | nada. M2-01 (`design.md`) espera a escolha do operador |
+| **Em andamento** | M2-04 (contrato da UI: temas, primitivos, `LibraryStore`) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
-| **Bloqueios** | Direção visual com o operador |
+| **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-22 |
 
 ## Visão dos marcos
@@ -127,7 +127,7 @@ Como usar:
 
 ### packages/ui
 
-- [ ] `docs/design.md`: direção visual do app (paleta, tipografia, densidade, movimento, referências), esboçada com `/frontend-design` e aprovada pelo operador antes de qualquer componente
+- [x] `docs/design.md`: direção visual do app (paleta, tipografia, densidade, movimento, referências), esboçada com `/frontend-design` e aprovada pelo operador antes de qualquer componente
 - [ ] `Preview` com overlay de erro (mensagem e linha). Limpa o canvas ao trocar de wallpaper, mesmo pausado: a demo do M1 mantém a imagem do anterior
 - [x] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
 - [x] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
@@ -283,6 +283,11 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 - [ ] Galeria comunitária (GitHub como backend: PRs em uma pasta `community/`)
 - [ ] Conversor de vídeo/GIF para wallpaper ASCII
 
+### Interface
+
+- [ ] Tema **Fósforo** (terminal âmbar) e tema **Papel** (risografia clara), esboçados no M2. Cores e fontes de partida em `docs/design.md`, seção Temas futuros
+- [ ] Troca de tema na interface, com a escolha salva entre visitas (entra com o segundo tema, ver ADR 0009)
+
 ### Plataforma
 
 - [ ] Dados do sistema em `ctx.input` (hora local, CPU, RAM)
@@ -298,7 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
-| 2026-12-22 | Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
+| 2026-12-22 | Direção visual escolhida pelo operador: Galeria, como tema principal de um sistema de temas (ADR 0009), inspirado no `react-desk` de um colega. Fósforo e Papel ficam em Futuro. `docs/design.md` escrito (M2-01). Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
 | 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
 | 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M4. |
 | 2026-12-19 | M0 fechado: o operador conferiu o web e o desktop no Windows. `check:rust` usa `--locked` (PR #9). Com cache, o job `desktop` caiu de 481 s para 160 s; por decisão do operador, o build completo roda só na `main` e o PR roda só `check:rust`, em 95 s (PR #10). PR que só mexe em `packages/` não dispara o job. Custo aceito: quebra só do build de produção aparece depois do merge. |

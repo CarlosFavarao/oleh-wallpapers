@@ -80,6 +80,8 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 
 Componentes React compartilhados pelo playground e pelo app desktop.
 
+- `theme/`: objetos `Theme` (um por tema), `applyTheme` e a escala compartilhada. Os componentes usam só as variáveis CSS do tema ativo. Regras e tokens em `docs/design.md`, decisão no ADR 0009.
+
 - `Preview`: canvas + `WallpaperHost` + `GlyphRenderer`, com overlay de erro.
 - `CodeEditor`: Monaco com os tipos da API (`.d.ts` gerado a partir de `packages/engine`) para autocomplete.
 - `ParamsPanel`: gerado do `params` do manifest. Um controle por tipo.
