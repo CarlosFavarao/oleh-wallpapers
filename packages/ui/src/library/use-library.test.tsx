@@ -1,0 +1,338 @@
+import { type Manifest, parseManifest, writePackage } from "@oleh-wallpapers/engine";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, assert, beforeEach, expect, test, vi } from "vitest";
+import {
+  createMemoryLibraryStore,
+  type LibraryEntry,
+  type LibraryStore,
+  newWallpaperId,
+} from "../library-store";
+import { stubObjectUrls } from "./test-support";
+import { UNDO_WINDOW_MS, useLibrary } from "./use-library";
+
+function manifestOf(id: string, name: string): Manifest {
+  const parsed = parseManifest({ apiVersion: 1, id, name, version: "1.2.0", author: "Me" });
+  assert(parsed.ok, "expected a valid manifest");
+  return parsed.value;
+}
+
+function entryOf(
+  id: string,
+  name: string,
+  origin: LibraryEntry["origin"] = "user",
+  updatedAt = 1,
+): LibraryEntry {
+  return {
+    id: newWallpaperId(),
+    origin,
+    updatedAt,
+    pkg: { manifest: manifestOf(id, name), code: "export default {};" },
+  };
+}
+
+function oleh(id: string, name: string, fileName = "pack.oleh"): File {
+  const written = writePackage({ manifest: manifestOf(id, name), code: "export default {};" });
+  assert(written.ok, "expected the package to be written");
+  return new File([written.value], fileName);
+}
+
+async function setup(entries: LibraryEntry[], onChange: () => void = () => {}) {
+  const store = createMemoryLibraryStore(entries);
+  const hook = renderHook(({ revision }) => useLibrary(store, revision, onChange), {
+    initialProps: { revision: 0 },
+  });
+  await act(async () => {});
+  return { store, ...hook };
+}
+
+async function storedIds(store: LibraryStore): Promise<string[]> {
+  const listed = await store.list();
+  assert(listed.ok, "expected list to succeed");
+  return listed.value.map((entry) => entry.pkg.manifest.id).sort();
+}
+
+let urls: ReturnType<typeof stubObjectUrls>;
+
+beforeEach(() => {
+  urls = stubObjectUrls();
+});
+
+afterEach(() => {
+  urls.restore();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+test("loads entries and reloads when the revision changes", async () => {
+  const { store, result, rerender } = await setup([entryOf("rain", "Rain")]);
+  expect(result.current.entries).toHaveLength(1);
+
+  await store.put(entryOf("plasma", "Plasma", "user", 2));
+  expect(result.current.entries).toHaveLength(1);
+
+  rerender({ revision: 1 });
+  await act(async () => {});
+  expect(result.current.entries).toHaveLength(2);
+});
+
+test("imports a valid package as a new user entry", async () => {
+  const { store, result } = await setup([]);
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(result.current.entries).toHaveLength(1);
+  expect(result.current.entries[0]?.origin).toBe("user");
+  expect(await storedIds(store)).toEqual(["rain"]);
+});
+
+test("an invalid file reports each error with the file name", async () => {
+  const { result } = await setup([]);
+  await act(() => result.current.importFile(new File([new Uint8Array([1, 2, 3])], "broken.oleh")));
+  expect(result.current.entries).toHaveLength(0);
+  expect(result.current.notices.length).toBeGreaterThan(0);
+  expect(result.current.notices[0]?.title).toContain("broken.oleh");
+});
+
+test("keep both gives the import a free id and name", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain")]);
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(result.current.collision?.existing.pkg.manifest.id).toBe("rain");
+  await act(() => result.current.resolveCollision("keep"));
+  expect(await storedIds(store)).toEqual(["rain", "rain-2"]);
+  const names = result.current.entries.map((entry) => entry.pkg.manifest.name).sort();
+  expect(names).toEqual(["Rain", "Rain (2)"]);
+});
+
+test("replace overwrites the existing user entry", async () => {
+  const existing = entryOf("rain", "Rain");
+  const { store, result } = await setup([existing]);
+  await act(() => result.current.importFile(oleh("rain", "Rain v2")));
+  await act(() => result.current.resolveCollision("replace"));
+  const stored = await store.get(existing.id);
+  assert(stored.ok);
+  expect(stored.value?.pkg.manifest.name).toBe("Rain v2");
+  expect(result.current.entries).toHaveLength(1);
+});
+
+test("cancel leaves the library untouched", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain")]);
+  await act(() => result.current.importFile(oleh("rain", "Rain v2")));
+  await act(() => result.current.resolveCollision("cancel"));
+  expect(result.current.collision).toBeNull();
+  expect(await storedIds(store)).toEqual(["rain"]);
+});
+
+test("an id that matches only an example is kept both without asking", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain", "example")]);
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(result.current.collision).toBeNull();
+  expect(await storedIds(store)).toEqual(["rain", "rain-2"]);
+  const imported = result.current.entries.find((entry) => entry.pkg.manifest.id === "rain-2");
+  expect(imported?.origin).toBe("user");
+});
+
+test("export downloads <id>-<version>.oleh and revokes the object URL", async () => {
+  vi.useFakeTimers();
+  const download: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    download.push(this.download);
+  });
+  const { result } = await setup([entryOf("rain", "Rain")]);
+  const entry = result.current.entries[0];
+  assert(entry);
+  act(() => result.current.exportEntry(entry));
+  expect(download).toEqual(["rain-1.2.0.oleh"]);
+  expect(urls.create).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await vi.runAllTimersAsync();
+  });
+  expect(urls.revoke).toHaveBeenCalledWith("blob:test");
+});
+
+test("export of a package over the limits reports the error", async () => {
+  const oversized: LibraryEntry = {
+    ...entryOf("rain", "Rain"),
+    pkg: { manifest: manifestOf("rain", "Rain"), code: "x".repeat(1024 * 1024 + 1) },
+  };
+  const { result } = await setup([oversized]);
+  const entry = result.current.entries[0];
+  assert(entry);
+  act(() => result.current.exportEntry(entry));
+  expect(result.current.notices[0]?.message).toContain("main.js");
+});
+
+test("duplicating twice yields distinct free ids", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain")]);
+  const original = result.current.entries[0];
+  assert(original);
+  await act(() => result.current.duplicate(original));
+  const copy = result.current.entries.find((entry) => entry.pkg.manifest.id === "rain-2");
+  assert(copy);
+  expect(copy.pkg.manifest.name).toBe("Rain (copy)");
+  await act(() => result.current.duplicate(copy));
+  const ids = await storedIds(store);
+  expect(new Set(ids).size).toBe(3);
+});
+
+test("remove deletes at once, undo restores, and the bar expires after six seconds", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { store, result } = await setup([entryOf("rain", "Rain"), entryOf("plasma", "Plasma")]);
+  const rain = result.current.entries.find((entry) => entry.pkg.manifest.id === "rain");
+  assert(rain);
+
+  await act(() => result.current.remove(rain));
+  expect(result.current.entries).toHaveLength(1);
+  expect(result.current.removed?.id).toBe(rain.id);
+
+  await act(() => result.current.undoRemove());
+  expect(await storedIds(store)).toEqual(["plasma", "rain"]);
+  expect(result.current.removed).toBeNull();
+
+  await act(() => result.current.remove(rain));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(UNDO_WINDOW_MS);
+  });
+  expect(result.current.removed).toBeNull();
+  expect(await storedIds(store)).toEqual(["plasma"]);
+});
+
+test("examples cannot be removed", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain", "example")]);
+  const example = result.current.entries[0];
+  assert(example);
+  await act(() => result.current.remove(example));
+  expect(await storedIds(store)).toEqual(["rain"]);
+  expect(result.current.removed).toBeNull();
+});
+
+test("a store that is unavailable shows what to do and keeps the hook working", async () => {
+  const store: LibraryStore = {
+    list: async () => ({
+      ok: false,
+      error: { kind: "unavailable", message: "Storage is blocked." },
+    }),
+    get: async () => ({ ok: true, value: undefined }),
+    put: async () => ({ ok: true, value: undefined }),
+    remove: async () => ({ ok: true, value: undefined }),
+  };
+  const { result } = renderHook(() => useLibrary(store, 0, () => {}));
+  await act(async () => {});
+  expect(result.current.entries).toEqual([]);
+  expect(result.current.notices[0]?.message).toContain("Storage is blocked.");
+  expect(result.current.notices[0]?.message).toContain("reload");
+});
+
+test("a quota error on import is reported", async () => {
+  const base = createMemoryLibraryStore([]);
+  const store: LibraryStore = {
+    ...base,
+    put: async () => ({ ok: false, error: { kind: "quota", message: "No room left." } }),
+  };
+  const { result } = renderHook(() => useLibrary(store, 0, () => {}));
+  await act(async () => {});
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(result.current.notices[0]?.title).toBe("Library is full");
+});
+
+test("onChange fires after each successful put or remove", async () => {
+  const onChange = vi.fn();
+  const { result } = await setup([entryOf("rain", "Rain")], onChange);
+  const rain = result.current.entries[0];
+  assert(rain);
+
+  await act(() => result.current.importFile(oleh("plasma", "Plasma")));
+  expect(onChange).toHaveBeenCalledTimes(1);
+  await act(() => result.current.duplicate(rain));
+  expect(onChange).toHaveBeenCalledTimes(2);
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  await act(() => result.current.resolveCollision("keep"));
+  expect(onChange).toHaveBeenCalledTimes(3);
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  await act(() => result.current.resolveCollision("replace"));
+  expect(onChange).toHaveBeenCalledTimes(4);
+  await act(() => result.current.remove(rain));
+  expect(onChange).toHaveBeenCalledTimes(5);
+  await act(() => result.current.undoRemove());
+  expect(onChange).toHaveBeenCalledTimes(6);
+});
+
+test("onChange does not fire when the store rejects the write", async () => {
+  const onChange = vi.fn();
+  const base = createMemoryLibraryStore([]);
+  const store: LibraryStore = {
+    ...base,
+    put: async () => ({ ok: false, error: { kind: "quota", message: "No room left." } }),
+  };
+  const { result } = renderHook(() => useLibrary(store, 0, onChange));
+  await act(async () => {});
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test("undo gives the entry a free id when another one took its id meanwhile", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain")]);
+  const rain = result.current.entries[0];
+  assert(rain);
+  await act(() => result.current.remove(rain));
+  await act(() => result.current.importFile(oleh("rain", "Rain")));
+  expect(result.current.collision).toBeNull();
+  await act(() => result.current.undoRemove());
+  expect(await storedIds(store)).toEqual(["rain", "rain-2"]);
+  expect(result.current.entries.map((entry) => entry.pkg.manifest.name).sort()).toEqual([
+    "Rain",
+    "Rain (2)",
+  ]);
+});
+
+test("concurrent duplicates run one after the other and get distinct ids", async () => {
+  const base = createMemoryLibraryStore([entryOf("rain", "Rain")]);
+  const slow = <T,>(value: Promise<T>) =>
+    new Promise<T>((resolve) => setTimeout(() => resolve(value), 15));
+  const store: LibraryStore = {
+    list: () => slow(base.list()),
+    get: (id) => slow(base.get(id)),
+    put: (entry) => slow(base.put(entry)),
+    remove: (id) => slow(base.remove(id)),
+  };
+  const { result } = renderHook(() => useLibrary(store, 0, () => {}));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  });
+  const rain = result.current.entries[0];
+  assert(rain);
+  await act(async () => {
+    await Promise.all([result.current.duplicate(rain), result.current.duplicate(rain)]);
+  });
+  expect(await storedIds(base)).toEqual(["rain", "rain-2", "rain-3"]);
+});
+
+test("a file over the package limit is refused before it is read", async () => {
+  const { result } = await setup([]);
+  const big = new File([new Uint8Array(1)], "big.oleh");
+  Object.defineProperty(big, "size", { value: 5 * 1024 * 1024 + 1 });
+  const read = vi.spyOn(big, "arrayBuffer");
+  await act(() => result.current.importFile(big));
+  expect(read).not.toHaveBeenCalled();
+  expect(result.current.notices[0]?.message).toContain("5 MB");
+});
+
+test("a file that cannot be read becomes an error on screen", async () => {
+  const { result } = await setup([]);
+  const file = new File([new Uint8Array(1)], "locked.oleh");
+  vi.spyOn(file, "arrayBuffer").mockRejectedValue(new Error("Permission denied"));
+  await act(() => result.current.importFile(file));
+  expect(result.current.notices[0]?.title).toContain("locked.oleh");
+  expect(result.current.notices[0]?.message).toContain("Permission denied");
+});
+
+test("a second import while a collision is pending leaves the first one alone", async () => {
+  const { store, result } = await setup([entryOf("rain", "Rain"), entryOf("plasma", "Plasma")]);
+  await act(() => result.current.importFile(oleh("rain", "Rain v2")));
+  await act(() => result.current.importFile(oleh("plasma", "Plasma v2")));
+  expect(result.current.collision?.pkg.manifest.name).toBe("Rain v2");
+  await act(() => result.current.resolveCollision("replace"));
+  expect(result.current.collision).toBeNull();
+  const names = result.current.entries.map((entry) => entry.pkg.manifest.name).sort();
+  expect(names).toEqual(["Plasma", "Rain v2"]);
+  expect(await storedIds(store)).toEqual(["plasma", "rain"]);
+});
