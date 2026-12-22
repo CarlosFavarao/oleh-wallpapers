@@ -75,6 +75,29 @@ async function loseAndRestore(canvas: HTMLCanvasElement, whileLost: () => void) 
   return restored;
 }
 
+function tick(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function drawOnFreshRenderer(canvas: HTMLCanvasElement, fg: number) {
+  const renderer = new GlyphRenderer(canvas);
+  created.push(renderer);
+  const layout = renderer.resize({
+    width: 103,
+    height: 67,
+    devicePixelRatio: 1,
+    render: { ...render, cols: 23 },
+  });
+  renderer.draw(filled(layout, () => ({ char: "█", fg })));
+  return restoredFrame(canvas);
+}
+
+function restoredFrame(canvas: HTMLCanvasElement) {
+  return new Promise<ReturnType<typeof readFrame>>((resolve) =>
+    canvas.addEventListener("webglcontextrestored", () => resolve(readFrame(canvas))),
+  );
+}
+
 function readFrame(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2");
   if (!gl) throw new Error("no webgl2 context");
@@ -262,6 +285,303 @@ describe("GlyphRenderer", () => {
     expect(canvas.width).toBe(160);
     renderer.draw(filled(resized, () => ({ char: "█", fg: 0x995533 })));
     expectUniform(readFrame(canvas), [0x99, 0x55, 0x33]);
+  });
+
+  it("draws again on the same canvas after a dispose", async () => {
+    const { canvas, renderer, layout } = setup();
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699 })));
+    renderer.dispose();
+
+    const next = new GlyphRenderer(canvas);
+    created.push(next);
+    const nextLayout = next.resize({
+      width: 103,
+      height: 67,
+      devicePixelRatio: 1,
+      render: { ...render, cols: 23 },
+    });
+    next.draw(filled(nextLayout, () => ({ char: "█", fg: 0x995533 })));
+    const frame = await restoredFrame(canvas);
+    expectUniform(frame, [0x99, 0x55, 0x33]);
+  });
+
+  it("restores a canvas whose previous renderer was disposed a while ago", async () => {
+    const { canvas, renderer } = setup();
+    renderer.dispose();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const next = new GlyphRenderer(canvas);
+    created.push(next);
+    const layout = next.resize({
+      width: 103,
+      height: 67,
+      devicePixelRatio: 1,
+      render: { ...render, cols: 23 },
+    });
+    next.draw(filled(layout, () => ({ char: "█", fg: 0x995533 })));
+    expectUniform(await restoredFrame(canvas), [0x99, 0x55, 0x33]);
+  });
+
+  it("draws the last frame it received once a lost context is restored", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const loseContext = canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    assert(loseContext, "WEBGL_lose_context is available");
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    loseContext.loseContext();
+    await lost;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const renderer = new GlyphRenderer(canvas);
+    created.push(renderer);
+    const layout = renderer.resize({
+      width: 103,
+      height: 67,
+      devicePixelRatio: 1,
+      render: { ...render, cols: 23 },
+    });
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x112233 })));
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x445566 })));
+    const restored = restoredFrame(canvas);
+    loseContext.restoreContext();
+    const frame = await restored;
+    expectUniform(frame, [0x44, 0x55, 0x66]);
+  });
+
+  it("clears the canvas when a renderer is created", () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const gl = canvas.getContext("webgl2");
+    assert(gl, "webgl2 is available");
+    gl.clearColor(1, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    expectUniform(readFrame(canvas), [255, 0, 0]);
+
+    created.push(new GlyphRenderer(canvas));
+    expectUniform(readFrame(canvas), [0, 0, 0]);
+  });
+
+  it("does not throw when disposed twice", () => {
+    const { renderer } = setup();
+    renderer.dispose();
+    expect(() => renderer.dispose()).not.toThrow();
+  });
+
+  it("ignores a restore that arrives after dispose", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const loseContext = canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    assert(loseContext, "WEBGL_lose_context is available");
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const renderer = new GlyphRenderer(canvas);
+    renderer.dispose();
+    const createProgram = vi.spyOn(WebGL2RenderingContext.prototype, "createProgram");
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    await restored;
+    expect(createProgram).not.toHaveBeenCalled();
+  });
+
+  it("releases the context of a renderer built on a canvas lost by someone else", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const gl = canvas.getContext("webgl2");
+    const loseContext = gl?.getExtension("WEBGL_lose_context");
+    assert(gl && loseContext, "WEBGL_lose_context is available");
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const renderer = new GlyphRenderer(canvas);
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    await restored;
+    expect(gl.isContextLost()).toBe(false);
+    renderer.dispose();
+    expect(gl.isContextLost()).toBe(true);
+  });
+
+  it("gives the context back when a restore lands after dispose", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const gl = canvas.getContext("webgl2");
+    const loseContext = gl?.getExtension("WEBGL_lose_context");
+    assert(gl && loseContext, "WEBGL_lose_context is available");
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const renderer = new GlyphRenderer(canvas);
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    renderer.dispose();
+    await restored;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(gl.isContextLost()).toBe(true);
+  });
+
+  it("leaves a restored context to the renderer that claimed it", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const gl = canvas.getContext("webgl2");
+    const loseContext = gl?.getExtension("WEBGL_lose_context");
+    assert(gl && loseContext, "WEBGL_lose_context is available");
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    new GlyphRenderer(canvas).dispose();
+    const claimant = new GlyphRenderer(canvas);
+    created.push(claimant);
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    await restored;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(gl.isContextLost()).toBe(false);
+  });
+
+  it("does not restore a canvas whose renderer was created and disposed at once", async () => {
+    const { canvas, renderer } = setup();
+    renderer.dispose();
+    const restoredEvents = vi.fn();
+    canvas.addEventListener("webglcontextrestored", restoredEvents);
+    new GlyphRenderer(canvas).dispose();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(restoredEvents).not.toHaveBeenCalled();
+    expect(canvas.getContext("webgl2")?.isContextLost()).toBe(true);
+  });
+
+  it("does not take the context from the renderer that replaced it", async () => {
+    const { canvas, renderer } = setup();
+    renderer.dispose();
+    const next = new GlyphRenderer(canvas);
+    created.push(next);
+    const layout = next.resize({
+      width: 103,
+      height: 67,
+      devicePixelRatio: 1,
+      render: { ...render, cols: 23 },
+    });
+    next.draw(filled(layout, () => ({ char: "█", fg: 0x995533 })));
+    await restoredFrame(canvas);
+    renderer.dispose();
+    expect(canvas.getContext("webgl2")?.isContextLost()).toBe(false);
+  });
+
+  it("restores a canvas after a renderer disposed with a restore pending", async () => {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const gl = canvas.getContext("webgl2");
+    const loseContext = gl?.getExtension("WEBGL_lose_context");
+    assert(gl && loseContext, "WEBGL_lose_context is available");
+    canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await tick(10);
+
+    const pending = new GlyphRenderer(canvas);
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    pending.dispose();
+    await restored;
+    await tick(50);
+    expect(gl.isContextLost()).toBe(true);
+
+    expectUniform(await drawOnFreshRenderer(canvas, 0x336699), [0x33, 0x66, 0x99]);
+  });
+
+  it("restores a canvas whose second renderer was disposed before its restore", async () => {
+    const { canvas, renderer } = setup();
+    renderer.dispose();
+    new GlyphRenderer(canvas).dispose();
+    await tick(50);
+    expectUniform(await drawOnFreshRenderer(canvas, 0x336699), [0x33, 0x66, 0x99]);
+  });
+
+  it("keeps the newer renderer alive when the older one is disposed", () => {
+    const { canvas, renderer } = setup();
+    const newer = new GlyphRenderer(canvas);
+    created.push(newer);
+    const layout = newer.resize({
+      width: 103,
+      height: 67,
+      devicePixelRatio: 1,
+      render: { ...render, cols: 23 },
+    });
+    renderer.dispose();
+    newer.draw(filled(layout, () => ({ char: "█", fg: 0x995533 })));
+    expectUniform(readFrame(canvas), [0x99, 0x55, 0x33]);
+  });
+
+  it("releases a context the browser restores after a loss and a dispose", async () => {
+    const { canvas, renderer } = setup();
+    const gl = canvas.getContext("webgl2");
+    const loseContext = gl?.getExtension("WEBGL_lose_context");
+    assert(gl && loseContext, "WEBGL_lose_context is available");
+    const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", resolve));
+    loseContext.loseContext();
+    await lost;
+    await tick(10);
+    renderer.dispose();
+
+    const restored = new Promise((resolve) =>
+      canvas.addEventListener("webglcontextrestored", resolve),
+    );
+    loseContext.restoreContext();
+    await restored;
+    await tick(0);
+    expect(gl.isContextLost()).toBe(true);
+  });
+
+  it("draws after 30 quick dispose and recreate rounds", async () => {
+    for (let round = 0; round < 30; round++) {
+      const canvas = document.createElement("canvas");
+      document.body.append(canvas);
+      const first = new GlyphRenderer(canvas);
+      first.dispose();
+      await tick(round % 6);
+      expectUniform(await drawOnFreshRenderer(canvas, 0x336699), [0x33, 0x66, 0x99]);
+    }
+  });
+
+  it("keeps a live canvas working through 40 mount and unmount cycles", async () => {
+    const { canvas, renderer, layout } = setup();
+    for (let cycle = 0; cycle < 40; cycle++) {
+      const other = document.createElement("canvas");
+      const transient = new GlyphRenderer(other);
+      transient.resize({
+        width: 40,
+        height: 30,
+        devicePixelRatio: 1,
+        render: { ...render, cols: 8 },
+      });
+      transient.dispose();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699 })));
+    expectUniform(readFrame(canvas), [0x33, 0x66, 0x99]);
   });
 
   it("throws a clear error when WebGL2 is not available", () => {
