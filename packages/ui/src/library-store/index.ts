@@ -5,5 +5,5 @@ export type {
   LibraryStoreResult,
   WallpaperId,
 } from "./library-store";
-export { newWallpaperId } from "./library-store";
+export { newWallpaperId, parseWallpaperId } from "./library-store";
 export { createMemoryLibraryStore } from "./memory-library-store";

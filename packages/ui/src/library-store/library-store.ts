@@ -26,3 +26,11 @@ export interface LibraryStore {
 export function newWallpaperId(): WallpaperId {
   return crypto.randomUUID() as WallpaperId;
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const EXAMPLE_ID_PATTERN = /^example-[a-z0-9][a-z0-9-]{1,47}$/;
+
+export function parseWallpaperId(text: string): WallpaperId | undefined {
+  if (UUID_PATTERN.test(text) || EXAMPLE_ID_PATTERN.test(text)) return text as WallpaperId;
+  return undefined;
+}
