@@ -1,0 +1,367 @@
+import { type Manifest, parseManifest } from "@oleh-wallpapers/engine";
+import {
+  type LibraryEntry,
+  type ManifestParse,
+  newWallpaperId,
+  type WallpaperId,
+} from "@oleh-wallpapers/ui";
+import { assert, describe, expect, test } from "vitest";
+import {
+  draftEntry,
+  type Fork,
+  hasUnsavedEdits,
+  initialState,
+  type PlaygroundAction,
+  type PlaygroundState,
+  playgroundReducer,
+} from "./draft";
+
+const MANIFEST_JSON = {
+  apiVersion: 1,
+  id: "plasma",
+  name: "Plasma",
+  version: "1.0.0",
+  author: "Oleh",
+  params: {
+    speed: { type: "number", label: "Speed", min: 0, max: 5, default: 1 },
+    tint: { type: "color", label: "Tint", default: "#ff0000" },
+  },
+};
+
+function manifestFrom(json: unknown): Manifest {
+  const parsed = parseManifest(json);
+  assert(parsed.ok);
+  return parsed.value;
+}
+
+function entry(origin: LibraryEntry["origin"], id = "entry"): LibraryEntry {
+  return {
+    id: id as WallpaperId,
+    origin,
+    updatedAt: 10,
+    pkg: { manifest: manifestFrom(MANIFEST_JSON), code: "export function main() {}" },
+  };
+}
+
+function fork(takenIds: string[] = ["plasma"]): Fork {
+  return { id: newWallpaperId(), takenIds: new Set(takenIds), now: 99 };
+}
+
+function run(state: PlaygroundState, ...actions: PlaygroundAction[]): PlaygroundState {
+  return actions.reduce(playgroundReducer, state);
+}
+
+function parse(json: unknown): ManifestParse {
+  return parseManifest(json);
+}
+
+describe("open", () => {
+  test("creates a draft with formatted manifest text and default params", () => {
+    const state = initialState(entry("user"));
+    expect(state.draft.manifestText).toBe(JSON.stringify(state.draft.manifest, null, 2));
+    expect(state.draft.params).toEqual({ speed: 1, tint: "#ff0000" });
+    expect(state.draft.manifestErrors).toEqual([]);
+  });
+
+  test("opening the entry that is already open keeps the draft", () => {
+    const edited = run(initialState(entry("user", "same")), {
+      type: "edit-code",
+      code: "changed",
+      fork: fork(),
+    });
+    const state = run(edited, { type: "open", entry: entry("user", "same") });
+    expect(state).toBe(edited);
+  });
+
+  test("replace discards the draft even for the same id", () => {
+    const state = run(
+      initialState(entry("user", "same")),
+      { type: "edit-code", code: "changed", fork: fork() },
+      { type: "replace", entry: entry("user", "same") },
+    );
+    expect(state.draft.code).toBe("export function main() {}");
+    expect(hasUnsavedEdits(state)).toBe(false);
+  });
+
+  test("replaces the draft and starts a new session", () => {
+    const state = run(
+      initialState(entry("user", "first")),
+      { type: "edit-code", code: "changed", fork: fork() },
+      { type: "open", entry: entry("user", "second") },
+    );
+    expect(state.draft.entry.id).toBe("second");
+    expect(state.draft.code).toBe("export function main() {}");
+    expect(state.session).toBe(1);
+    expect(hasUnsavedEdits(state)).toBe(false);
+  });
+});
+
+describe("edit code", () => {
+  test("updates the code of a user entry in place", () => {
+    const state = run(initialState(entry("user")), {
+      type: "edit-code",
+      code: "next",
+      fork: fork(),
+    });
+    expect(state.draft.code).toBe("next");
+    expect(state.draft.entry.id).toBe("entry");
+    expect(state.forked).toBe(false);
+    expect(hasUnsavedEdits(state)).toBe(true);
+  });
+
+  test("ignores text equal to the current code", () => {
+    const start = initialState(entry("example"));
+    const state = run(start, { type: "edit-code", code: start.draft.code, fork: fork() });
+    expect(state).toBe(start);
+  });
+
+  test("the first edit of an example creates a user copy with a free identity", () => {
+    const copyFork = fork();
+    const state = run(initialState(entry("example", "example-plasma")), {
+      type: "edit-code",
+      code: "next",
+      fork: copyFork,
+    });
+    const { draft } = state;
+    expect(draft.entry.origin).toBe("user");
+    expect(draft.entry.id).toBe(copyFork.id);
+    expect(draft.manifest.id).toBe("plasma-2");
+    expect(draft.manifest.name).toBe("Plasma (copy)");
+    expect(JSON.parse(draft.manifestText).id).toBe("plasma-2");
+    expect(state.forked).toBe(true);
+  });
+
+  test("later edits go to the same copy", () => {
+    const first = fork();
+    const state = run(
+      initialState(entry("example", "example-plasma")),
+      { type: "edit-code", code: "one", fork: first },
+      { type: "edit-code", code: "two", fork: fork() },
+    );
+    expect(state.draft.entry.id).toBe(first.id);
+    expect(state.draft.code).toBe("two");
+    expect(state.draft.manifest.name).toBe("Plasma (copy)");
+  });
+});
+
+describe("edit manifest", () => {
+  test("an invalid manifest keeps the last valid one and stores the errors", () => {
+    const start = initialState(entry("user"));
+    const state = run(start, {
+      type: "edit-manifest",
+      text: "{ broken",
+      parsed: parse({ ...MANIFEST_JSON, version: "x" }),
+      fork: fork(),
+    });
+    expect(state.draft.manifest).toBe(start.draft.manifest);
+    expect(state.draft.manifestText).toBe("{ broken");
+    expect(state.draft.manifestErrors.length).toBeGreaterThan(0);
+  });
+
+  test("a valid manifest replaces the previous one and clears the errors", () => {
+    const next = { ...MANIFEST_JSON, name: "Renamed" };
+    const state = run(
+      initialState(entry("user")),
+      { type: "edit-manifest", text: "{", parsed: parse({}), fork: fork() },
+      {
+        type: "edit-manifest",
+        text: JSON.stringify(next),
+        parsed: parse(next),
+        fork: fork(),
+      },
+    );
+    expect(state.draft.manifest.name).toBe("Renamed");
+    expect(state.draft.manifestErrors).toEqual([]);
+  });
+
+  test("keeps the values of params that still exist and drops the others", () => {
+    const next = {
+      ...MANIFEST_JSON,
+      params: {
+        speed: MANIFEST_JSON.params.speed,
+        size: { type: "number", label: "Size", min: 1, max: 9, default: 3 },
+      },
+    };
+    const state = run(
+      initialState(entry("user")),
+      { type: "set-param", key: "speed", value: 4 },
+      { type: "edit-manifest", text: JSON.stringify(next), parsed: parse(next), fork: fork() },
+    );
+    expect(state.draft.params).toEqual({ speed: 4, size: 3 });
+  });
+
+  test("drops carried values that no longer fit the new spec", () => {
+    const next = {
+      ...MANIFEST_JSON,
+      params: {
+        speed: { type: "number", label: "Speed", min: 0, max: 2, default: 1 },
+        tint: { type: "boolean", label: "Tint", default: false },
+      },
+    };
+    const state = run(
+      initialState(entry("user")),
+      { type: "set-param", key: "speed", value: 4 },
+      { type: "edit-manifest", text: JSON.stringify(next), parsed: parse(next), fork: fork() },
+    );
+    expect(state.draft.params).toEqual({ speed: 1, tint: false });
+  });
+
+  test("the first manifest edit of an example creates a copy", () => {
+    const next = { ...MANIFEST_JSON, description: "Hello" };
+    const state = run(initialState(entry("example", "example-plasma")), {
+      type: "edit-manifest",
+      text: JSON.stringify(next),
+      parsed: parse(next),
+      fork: fork(),
+    });
+    expect(state.draft.entry.origin).toBe("user");
+    expect(state.draft.manifest.description).toBe("Hello");
+    expect(state.draft.manifest.id).toBe("plasma-2");
+  });
+
+  test("an invalid first edit of an example still creates a copy", () => {
+    const state = run(initialState(entry("example", "example-plasma")), {
+      type: "edit-manifest",
+      text: "{",
+      parsed: parse({}),
+      fork: fork(),
+    });
+    expect(state.draft.entry.origin).toBe("user");
+    expect(state.draft.manifest.name).toBe("Plasma (copy)");
+    expect(state.draft.manifestText).toBe("{");
+  });
+});
+
+describe("invalid first manifest edit of an example", () => {
+  const FIXED = { ...MANIFEST_JSON, description: "fixed" };
+
+  test("keeps the free id once the manifest becomes valid again", () => {
+    const state = run(
+      initialState(entry("example", "example-plasma")),
+      { type: "edit-manifest", text: "{", parsed: parse({}), fork: fork() },
+      {
+        type: "edit-manifest",
+        text: JSON.stringify(FIXED),
+        parsed: parse(FIXED),
+        fork: fork(),
+      },
+    );
+    expect(state.draft.manifest.id).toBe("plasma-2");
+    expect(state.draft.manifest.name).toBe("Plasma (copy)");
+    expect(state.draft.manifest.description).toBe("fixed");
+    expect(JSON.parse(state.draft.manifestText).id).toBe("plasma-2");
+    expect(state.identityPending).toBe(false);
+  });
+
+  test("respects an id the user chose that is free", () => {
+    const chosen = { ...MANIFEST_JSON, id: "my-own", name: "Mine" };
+    const state = run(
+      initialState(entry("example", "example-plasma")),
+      { type: "edit-manifest", text: "{", parsed: parse({}), fork: fork() },
+      {
+        type: "edit-manifest",
+        text: JSON.stringify(chosen),
+        parsed: parse(chosen),
+        fork: fork(),
+      },
+    );
+    expect(state.draft.manifest.id).toBe("my-own");
+    expect(state.draft.manifest.name).toBe("Mine");
+  });
+});
+
+describe("params", () => {
+  test("set and reset", () => {
+    const changed = run(initialState(entry("example")), {
+      type: "set-param",
+      key: "speed",
+      value: 3,
+    });
+    expect(changed.draft.params.speed).toBe(3);
+    expect(changed.draft.entry.origin).toBe("example");
+    expect(run(changed, { type: "reset-params" }).draft.params.speed).toBe(1);
+  });
+});
+
+describe("saving", () => {
+  test("draftEntry carries the edited code and manifest", () => {
+    const state = run(initialState(entry("user")), {
+      type: "edit-code",
+      code: "next",
+      fork: fork(),
+    });
+    const saved = draftEntry(state.draft, 500);
+    expect(saved.updatedAt).toBe(500);
+    expect(saved.pkg.code).toBe("next");
+  });
+
+  test("a saved report clears the unsaved flag only up to the saved edit", () => {
+    const edited = run(
+      initialState(entry("user")),
+      { type: "edit-code", code: "one", fork: fork() },
+      { type: "edit-code", code: "two", fork: fork() },
+    );
+    const partial = run(edited, {
+      type: "saved",
+      id: "entry" as WallpaperId,
+      session: 0,
+      updatedAt: 70,
+      edits: 1,
+    });
+    expect(hasUnsavedEdits(partial)).toBe(true);
+    expect(partial.draft.entry.updatedAt).toBe(70);
+    const complete = run(partial, {
+      type: "saved",
+      id: "entry" as WallpaperId,
+      session: 0,
+      updatedAt: 80,
+      edits: 2,
+    });
+    expect(hasUnsavedEdits(complete)).toBe(false);
+  });
+
+  test("a saved report from an older session is ignored", () => {
+    const edited = run(initialState(entry("user", "same")), {
+      type: "edit-code",
+      code: "changed",
+      fork: fork(),
+    });
+    const reopened = run(edited, { type: "replace", entry: entry("user", "same") });
+    const state = run(
+      reopened,
+      { type: "edit-code", code: "again", fork: fork() },
+      { type: "saved", id: "same" as WallpaperId, session: 0, updatedAt: 70, edits: 1 },
+    );
+    expect(hasUnsavedEdits(state)).toBe(true);
+    expect(state.draft.entry.updatedAt).toBe(10);
+  });
+
+  test("a copy is not persisted until its first save", () => {
+    const state = run(initialState(entry("example", "example-plasma")), {
+      type: "edit-code",
+      code: "next",
+      fork: fork(),
+    });
+    expect(state.persisted).toBe(false);
+    const saved = run(state, {
+      type: "saved",
+      id: state.draft.entry.id,
+      session: 0,
+      updatedAt: 5,
+      edits: 1,
+    });
+    expect(saved.persisted).toBe(true);
+  });
+
+  test("a saved report for another entry is ignored", () => {
+    const start = initialState(entry("user"));
+    const state = run(start, {
+      type: "saved",
+      id: "other" as WallpaperId,
+      session: 0,
+      updatedAt: 70,
+      edits: 1,
+    });
+    expect(state).toBe(start);
+  });
+});
