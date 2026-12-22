@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #24 · `feat(ui): add the library rail and panel` |
-| **Em andamento** | M2-06 (CodeEditor) no PR #25; depois M2-10 (layout do playground) |
+| **Último PR mergeado** | #25 · `feat(ui): add the code editor and manifest editor` |
+| **Em andamento** | M2-10 (layout do playground e tela cheia) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | nenhum |
@@ -131,10 +131,10 @@ Como usar:
 - [x] `Preview` com overlay de erro (mensagem e linha). Limpa o canvas ao trocar de wallpaper, mesmo pausado: a demo do M1 mantém a imagem do anterior
 - [x] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
 - [x] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
-- [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
+- [x] `CodeEditor` com Monaco e tipos da API para autocomplete
 - [x] Geração do `.d.ts` da API a partir de `packages/engine`
 - [x] `ParamsPanel` gerado do manifest, um controle por tipo
-- [ ] Editor de manifest (aba JSON com validação ao vivo)
+- [x] Editor de manifest (aba JSON com validação ao vivo)
 - [x] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar mostra os erros de limite que `writePackage` devolve
 - [x] Interface `LibraryStore`
 

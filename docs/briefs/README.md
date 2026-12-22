@@ -48,7 +48,8 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M2-03-author-types](M2-03-author-types.md) | runtime | nada | M2-02 | merged |
 | [M2-04-ui-contract](M2-04-ui-contract.md) | ui | M2-01 | nenhum | merged |
 | [M2-05-preview](M2-05-preview.md) | ui | M2-02, M2-04 | M2-06 a M2-09 | merged |
-| [M2-06-code-editor](M2-06-code-editor.md) | ui | M2-03, M2-04 | M2-05, M2-07 a M2-09 | pendente |
+| [M2-06-code-editor](M2-06-code-editor.md) | ui | M2-03, M2-04 | M2-05, M2-07 a M2-09 | merged |
 | [M2-07-params-panel](M2-07-params-panel.md) | ui | M2-04 | M2-05, M2-06, M2-08, M2-09 | merged |
 | [M2-08-library](M2-08-library.md) | ui | M2-02, M2-04 | M2-05 a M2-07, M2-09 | merged |
 | [M2-09-indexeddb-store](M2-09-indexeddb-store.md) | web | M2-04 | M2-05 a M2-08 | merged |
+| [M2-10-playground-layout](M2-10-playground-layout.md) | web | M2-05 a M2-09 | nenhum | pendente |
