@@ -45,4 +45,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M1-06-renderer](M1-06-renderer.md) | renderer | M1-02 | M1-03, M1-04, M1-05 | merged |
 | [M1-07-demo](M1-07-demo.md) | web | M1-03, M1-05, M1-06 | nenhum | merged |
 | [M2-02-engine-lifecycle](M2-02-engine-lifecycle.md) | engine-core | nada | M2-03 | em andamento |
-| [M2-03-author-types](M2-03-author-types.md) | runtime | nada | M2-02 | em andamento |
+| [M2-03-author-types](M2-03-author-types.md) | runtime | nada | M2-02 | merged |

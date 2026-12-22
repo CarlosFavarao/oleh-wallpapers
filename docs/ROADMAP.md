@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #17 · `feat(web): show the engine running on a demo page` |
-| **Em andamento** | M2-02, M2-03. M2-01 (`design.md`) espera a escolha do operador |
+| **Último PR mergeado** | #18 · `feat(runtime): generate the wallpaper author types` |
+| **Em andamento** | M2-02. M2-01 (`design.md`) espera a escolha do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | Direção visual e autorização do Pages com o operador |
@@ -132,7 +132,7 @@ Como usar:
 - [ ] `GlyphRenderer.dispose` libera o contexto WebGL. Hoje ele fica até o GC, e montar muitos cards seguidos (`Library`) estoura o limite de contextos do navegador
 - [ ] `writePackage` e `WallpaperPackage.preview` com tipo `Uint8Array<ArrayBuffer>`, para o exportar montar um `Blob` sem cast
 - [ ] `CodeEditor` com Monaco e tipos da API para autocomplete
-- [ ] Geração do `.d.ts` da API a partir de `packages/engine`
+- [x] Geração do `.d.ts` da API a partir de `packages/engine`
 - [ ] `ParamsPanel` gerado do manifest, um controle por tipo
 - [ ] Editor de manifest (aba JSON com validação ao vivo)
 - [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar checa os limites de tamanho antes, porque `writePackage` não checa
