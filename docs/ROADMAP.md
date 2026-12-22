@@ -13,7 +13,7 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #19 · `fix(engine): free webgl contexts and check package limits on write` |
+| **Último PR mergeado** | #20 · `feat(ui): add the theme system, control primitives and library store contract` |
 | **Em andamento** | M2-05 a M2-09 em paralelo: Preview, CodeEditor, ParamsPanel, Library, store em IndexedDB |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
