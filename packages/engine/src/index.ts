@@ -7,6 +7,7 @@ export type {
   ParamValues,
 } from "./manifest/manifest";
 export { parseManifest, resolveParams } from "./manifest/manifest";
+export { paramsDeclaration } from "./manifest/params-declaration";
 export type { PackageError, WallpaperPackage } from "./package/package";
 export { readPackage, writePackage } from "./package/package";
 export type { ResizeInput } from "./renderer/glyph-renderer";
