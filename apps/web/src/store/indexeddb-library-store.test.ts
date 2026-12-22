@@ -127,3 +127,37 @@ test("a preview survives the round trip", async () => {
   expect(fetched).toEqual({ ok: true, value: withPreview });
   await deleteDatabase(dbName);
 });
+
+test("a put on an open connection starts its transaction synchronously", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  await store.put(entryAt(1));
+  const started = vi.spyOn(IDBDatabase.prototype, "transaction");
+  const pending = store.put(entryAt(2));
+  expect(started).toHaveBeenCalledOnce();
+  expect(await pending).toEqual({ ok: true, value: undefined });
+  vi.restoreAllMocks();
+  await deleteDatabase(dbName);
+});
+
+test("an open connection does not block deleting the database and reopens afterwards", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  await store.put(entryAt(1));
+  await deleteDatabase(dbName);
+  const listed = await store.list();
+  expect(listed).toEqual({ ok: true, value: [] });
+  await deleteDatabase(dbName);
+});
+
+test("a write commits its transaction explicitly", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  const commit = vi.spyOn(IDBTransaction.prototype, "commit");
+  await store.put(entryAt(1));
+  expect(commit).toHaveBeenCalledOnce();
+  await store.list();
+  expect(commit).toHaveBeenCalledOnce();
+  vi.restoreAllMocks();
+  await deleteDatabase(dbName);
+});
