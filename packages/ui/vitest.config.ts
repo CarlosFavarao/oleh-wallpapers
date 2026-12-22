@@ -7,5 +7,6 @@ export default defineConfig({
     name: "ui",
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
+    exclude: ["**/node_modules/**", "**/*.browser.test.tsx"],
   },
 });
