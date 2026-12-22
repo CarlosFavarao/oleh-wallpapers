@@ -12,7 +12,8 @@
     "./library-store/contract": "./src/library-store/contract.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "specimen": "vite --config specimen/vite.config.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
