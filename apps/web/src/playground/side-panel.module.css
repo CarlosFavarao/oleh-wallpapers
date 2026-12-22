@@ -1,0 +1,68 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-line);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.drawerBar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 160px;
+}
+
+.tabs > [data-part="tabs"] {
+  flex: 1;
+  gap: var(--space-3);
+}
+
+.tabs [data-part="tabpanel"] {
+  position: relative;
+}
+
+.editor {
+  position: absolute;
+  inset: 0;
+}
+
+.params {
+  flex: none;
+  max-height: 40%;
+  padding-top: var(--space-3);
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (max-width: 1099px) {
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(480px, 100vw);
+    transition:
+      transform var(--motion-base) var(--ease),
+      visibility var(--motion-base);
+  }
+
+  .panel[data-open="false"] {
+    visibility: hidden;
+    transform: translateX(100%);
+  }
+}
