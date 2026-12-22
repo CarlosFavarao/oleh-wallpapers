@@ -40,3 +40,36 @@ test("disabled blocks interaction", () => {
   );
   expect((screen.getByLabelText("Speed") as HTMLInputElement).disabled).toBe(true);
 });
+
+test("format controls how the value is shown", () => {
+  render(
+    <Slider
+      label="Gain"
+      value={1}
+      min={0}
+      max={2}
+      step={0.01}
+      format={(value) => value.toFixed(2)}
+      onChange={() => undefined}
+    />,
+  );
+  expect(screen.getByText("1.00")).toBeTruthy();
+});
+
+test("describedBy points the range input at its help text", () => {
+  render(
+    <>
+      <p id="help">Faster is busier</p>
+      <Slider
+        label="Speed"
+        value={2}
+        min={0}
+        max={10}
+        step={1}
+        describedBy="help"
+        onChange={() => undefined}
+      />
+    </>,
+  );
+  expect(screen.getByLabelText("Speed").getAttribute("aria-describedby")).toBe("help");
+});

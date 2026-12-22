@@ -6,9 +6,10 @@ export type SwitchProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
+  describedBy?: string | undefined;
 };
 
-export function Switch({ label, checked, onChange, disabled }: SwitchProps) {
+export function Switch({ label, checked, onChange, disabled, describedBy }: SwitchProps) {
   const id = useId();
 
   return (
@@ -22,6 +23,7 @@ export function Switch({ label, checked, onChange, disabled }: SwitchProps) {
         role="switch"
         aria-checked={checked}
         disabled={disabled}
+        aria-describedby={describedBy}
         className={styles.button}
         onClick={() => onChange(!checked)}
       >

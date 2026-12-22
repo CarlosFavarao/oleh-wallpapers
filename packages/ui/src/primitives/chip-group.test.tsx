@@ -79,3 +79,18 @@ test("disabled disables every chip", () => {
   for (const chip of screen.getAllByRole("radio"))
     expect((chip as HTMLButtonElement).disabled).toBe(true);
 });
+
+test("shows a visible label that names the group, and takes a description", () => {
+  render(
+    <ChipGroup
+      label="Style"
+      options={OPTIONS}
+      value="dots"
+      describedBy="help"
+      onChange={() => undefined}
+    />,
+  );
+  const group = screen.getByRole("radiogroup", { name: "Style" });
+  expect(screen.getByText("Style")).toBeTruthy();
+  expect(group.getAttribute("aria-describedby")).toBe("help");
+});

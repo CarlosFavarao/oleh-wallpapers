@@ -11,9 +11,21 @@ export type SliderProps = {
   step: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  describedBy?: string | undefined;
+  format?: (value: number) => string;
 };
 
-export function Slider({ label, value, min, max, step, onChange, disabled }: SliderProps) {
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  disabled,
+  describedBy,
+  format = String,
+}: SliderProps) {
   const id = useId();
   const fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const style: FillStyle = { "--fill": `${fill}%` };
@@ -31,12 +43,13 @@ export function Slider({ label, value, min, max, step, onChange, disabled }: Sli
         step={step}
         value={value}
         disabled={disabled}
+        aria-describedby={describedBy}
         style={style}
         className={styles.input}
         onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
       />
       <output htmlFor={id} className={styles.value}>
-        {value}
+        {format(value)}
       </output>
     </div>
   );

@@ -25,3 +25,8 @@ test("clicking the label toggles it too", () => {
   fireEvent.click(screen.getByText("Mirror"));
   expect(onChange).toHaveBeenCalledWith(true);
 });
+
+test("describedBy points the switch at its help text", () => {
+  render(<Switch label="Mirror" checked={false} describedBy="help" onChange={() => undefined} />);
+  expect(screen.getByRole("switch").getAttribute("aria-describedby")).toBe("help");
+});
