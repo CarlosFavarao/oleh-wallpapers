@@ -115,6 +115,29 @@ test("shows the message and a go-to-line action for an error in main", async () 
   expect(onGoToLine).toHaveBeenCalledWith(3);
 });
 
+test("reports a problem with its line, then null once it is fixed", async () => {
+  const onProblem = vi.fn();
+  const { update } = renderPreview({ code: THROWING, onProblem });
+  await vi.waitFor(() => expect(onProblem).toHaveBeenCalledWith({ message: "boom", line: 3 }), {
+    timeout: 5000,
+  });
+  update({ code: SOLID });
+  await vi.waitFor(() => expect(onProblem).toHaveBeenLastCalledWith(null), { timeout: 5000 });
+});
+
+test("reports no line for a problem without one", async () => {
+  const onProblem = vi.fn();
+  renderPreview({ code: FOREVER, onProblem });
+  await vi.waitFor(
+    () =>
+      expect(onProblem).toHaveBeenCalledWith({
+        message: expect.stringContaining("took too long"),
+        line: null,
+      }),
+    { timeout: 15000 },
+  );
+}, 20000);
+
 test("stops a wallpaper that never returns and says so", async () => {
   renderPreview({ code: FOREVER });
   const alert = await screen.findByRole("alert", {}, { timeout: 15000 });

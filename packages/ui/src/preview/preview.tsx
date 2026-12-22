@@ -11,6 +11,8 @@ export type PreviewStatus = {
   readonly fps: number;
 };
 
+export type PreviewProblemReport = { message: string; line: number | null };
+
 export type PreviewProps = {
   manifest: Manifest;
   code: string;
@@ -18,11 +20,20 @@ export type PreviewProps = {
   playback: "playing" | "paused";
   onStatus?: (status: PreviewStatus) => void;
   onGoToLine?: (line: number) => void;
+  onProblem?: (problem: PreviewProblemReport | null) => void;
 };
 
 const STATUS_INTERVAL_MS = 500;
 
-export function Preview({ manifest, code, params, playback, onStatus, onGoToLine }: PreviewProps) {
+export function Preview({
+  manifest,
+  code,
+  params,
+  playback,
+  onStatus,
+  onGoToLine,
+  onProblem,
+}: PreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [host, setHost] = useState<WallpaperHost | null>(null);
   const [output, dispatch] = useReducer(previewReducer, INITIAL_OUTPUT);
@@ -32,6 +43,8 @@ export function Preview({ manifest, code, params, playback, onStatus, onGoToLine
   const framesRef = useRef(0);
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
+  const onProblemRef = useRef(onProblem);
+  onProblemRef.current = onProblem;
 
   const stopped = output.problem?.kind === "stopped" || output.problem?.kind === "renderer-failed";
   const state: PreviewStatus["state"] = stopped
@@ -137,6 +150,14 @@ export function Preview({ manifest, code, params, playback, onStatus, onGoToLine
 
   const problem = output.problem ? describeProblem(output.problem) : null;
   const goToLine = problem?.line ?? null;
+  const problemMessage = problem?.message ?? null;
+
+  useEffect(() => {
+    onProblemRef.current?.(
+      problemMessage === null ? null : { message: problemMessage, line: goToLine },
+    );
+  }, [problemMessage, goToLine]);
+
   const message =
     problem && goToLine !== null && !onGoToLine
       ? `${problem.message} (line ${goToLine})`
