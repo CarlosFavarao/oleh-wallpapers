@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: { include: ["@oleh-wallpapers/engine > fflate", "@oleh-wallpapers/engine > zod"] },
   test: {
     name: "ui-browser",
     include: ["src/**/*.browser.test.tsx"],
