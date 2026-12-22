@@ -14,7 +14,7 @@ Como usar:
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
 | **Último PR mergeado** | #19 · `fix(engine): free webgl contexts and check package limits on write` |
-| **Em andamento** | M2-04 (contrato da UI: temas, primitivos, `LibraryStore`) |
+| **Em andamento** | M2-05 a M2-09 em paralelo: Preview, CodeEditor, ParamsPanel, Library, store em IndexedDB |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | nenhum |
@@ -136,7 +136,7 @@ Como usar:
 - [ ] `ParamsPanel` gerado do manifest, um controle por tipo
 - [ ] Editor de manifest (aba JSON com validação ao vivo)
 - [ ] `Library` com cards, importar `.oleh`, exportar, duplicar, remover. Exportar mostra os erros de limite que `writePackage` devolve
-- [ ] Interface `LibraryStore`
+- [x] Interface `LibraryStore`
 
 ### apps/web
 
@@ -303,6 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-22 | M2-04 integrado (#20): sistema de temas com a Galeria, escala, oito primitivos, contrato do `LibraryStore` com suíte reusável e página de amostras. Duas rodadas de review (alvos de 32px, painéis de abas montados). Lote M2-05 a M2-09 disparado em paralelo. |
 | 2026-12-22 | Direção visual escolhida pelo operador: Galeria, como tema principal de um sistema de temas (ADR 0009), inspirado no `react-desk` de um colega. Fósforo e Papel ficam em Futuro. `docs/design.md` escrito (M2-01). Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
 | 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
 | 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M4. |

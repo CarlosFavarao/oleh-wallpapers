@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Sonnet |
 | Skills | `/frontend-design`, dentro de `docs/design.md` |
-| Status | pendente |
+| Status | merged |
 
 ## Objetivo
 

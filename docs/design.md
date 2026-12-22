@@ -143,6 +143,10 @@ Abaixo de 1100px de largura, o painel vira uma gaveta sobre a galeria. A tela ch
 | Campo de texto | Fundo `raised`, borda `line-strong`, `radius-panel` |
 | Foco | `outline: 2px solid var(--color-accent)`, `outline-offset: 2px`, só em `:focus-visible` |
 
+## Texto
+
+Os textos da interface ficam em inglês, como o código e a API, porque o site é público e serve de portfólio. A capitalização é só a primeira letra maiúscula: "New wallpaper", "Go to line 12". O tom é direto e na segunda pessoa. Mensagens de erro dizem o que aconteceu e o que fazer.
+
 ## Acessibilidade
 
 - O teste de contraste do registro exige:
