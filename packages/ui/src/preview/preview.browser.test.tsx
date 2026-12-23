@@ -94,15 +94,29 @@ function isLit(canvas: HTMLCanvasElement): boolean {
   return red + green + blue > 0;
 }
 
+function watchLitDraws(): { readonly lit: boolean } {
+  const watch = { lit: false };
+  const originalDraw = WebGL2RenderingContext.prototype.drawArrays;
+  vi.spyOn(WebGL2RenderingContext.prototype, "drawArrays").mockImplementation(function (
+    this: WebGL2RenderingContext,
+    ...args: Parameters<WebGL2RenderingContext["drawArrays"]>
+  ) {
+    originalDraw.apply(this, args);
+    if (isLit(this.canvas as HTMLCanvasElement)) watch.lit = true;
+  });
+  return watch;
+}
+
 afterEach(() => vi.restoreAllMocks());
 
 test("draws the wallpaper into a labelled canvas inside the frame", async () => {
+  const draws = watchLitDraws();
   const { container } = renderPreview();
   const canvas = canvasOf(container);
   expect(canvas.getAttribute("role")).toBe("img");
   expect(canvas.getAttribute("aria-label")).toBe("Preview test");
   expect(container.querySelector('[data-part="preview-frame"]')).not.toBeNull();
-  await vi.waitFor(() => expect(isLit(canvas)).toBe(true), { timeout: 5000 });
+  await vi.waitFor(() => expect(draws.lit).toBe(true), { timeout: 5000 });
 });
 
 test("shows the message and a go-to-line action for an error in main", async () => {
@@ -146,11 +160,12 @@ test("stops a wallpaper that never returns and says so", async () => {
 }, 20000);
 
 test("changing the code clears the overlay and draws again", async () => {
-  const { container, update } = renderPreview({ code: THROWING });
+  const { update } = renderPreview({ code: THROWING });
   await screen.findByRole("alert", {}, { timeout: 5000 });
+  const draws = watchLitDraws();
   update({ code: SOLID });
   await vi.waitFor(() => expect(screen.queryByRole("alert")).toBeNull(), { timeout: 5000 });
-  await vi.waitFor(() => expect(isLit(canvasOf(container))).toBe(true), { timeout: 5000 });
+  await vi.waitFor(() => expect(draws.lit).toBe(true), { timeout: 5000 });
 });
 
 async function expectNoNewHostOrDarkFrame(paramsList: Record<string, unknown>[]): Promise<void> {
