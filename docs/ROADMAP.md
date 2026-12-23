@@ -1,4 +1,4 @@
-| **Bloqueios** | nenhum |# Roadmap
+# Roadmap
 
 Checklist de progresso do Oleh Wallpapers. **Só o orquestrador edita este arquivo**, normalmente no fim de cada sessão ou ao fechar um PR.
 
@@ -17,7 +17,7 @@ Como usar:
 | **Em andamento** | M2-12 (Lighthouse ≥ 90; hoje 77) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
-| **Bloqueios** | O operador precisa ativar o Pages (Settings → Pages → Source: GitHub Actions). O primeiro deploy falhou com 404 por isso |
+| **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-22 |
 
 ## Visão dos marcos
