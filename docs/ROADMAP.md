@@ -13,11 +13,11 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #26 · `feat(web): replace the demo with the galeria playground` |
-| **Em andamento** | M2-11 (CSP do site e deploy no Pages) |
+| **Último PR mergeado** | #27 · `feat(web): add the site csp and deploy to github pages` |
+| **Em andamento** | Fechamento do M2 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
-| **Bloqueios** | nenhum |
+| **Bloqueios** | O operador precisa ativar o Pages (Settings → Pages → Source: GitHub Actions). O primeiro deploy falhou com 404 por isso |
 | **Atualizado em** | 2026-12-22 |
 
 ## Visão dos marcos
@@ -145,8 +145,8 @@ Como usar:
 - [x] Wallpapers de exemplo pré-carregados de `packages/wallpapers`
 - [x] Botão "novo wallpaper" com template em modo célula e em modo grade
 - [x] Preview em tela cheia
-- [ ] CSP do site publicado, sem rede para o Worker (ver ADR 0007). Sem ela, `import()` de URL externa vaza dados
-- [ ] Deploy no GitHub Pages pelo CI a cada merge em `main`
+- [x] CSP do site publicado, sem rede para o Worker (ver ADR 0007). Sem ela, `import()` de URL externa vaza dados
+- [~] Deploy no GitHub Pages pelo CI a cada merge em `main`
 
 ### Verificação
 
@@ -303,6 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-22 | M2-11 integrado (#27): CSP em `<meta>` só no build, com `connect-src 'none'` herdada pelo Worker de blob, e workflow do Pages com base `/oleh-wallpapers/`. Aprovado na primeira rodada. A CSP bloqueou fontes pequenas inlinadas como `data:`; agora fonte nunca é inlinada. Exemplos com rótulos em inglês. O primeiro deploy falhou com 404: falta o operador ativar o Pages. |
 | 2026-12-22 | M2-10 integrado (#26): o playground substitui a demo, no layout da Galeria, com autosave, "+" com modelos de célula e grade, e tela cheia. Duas rodadas de review. O review pegou quatro bugs de estado: cópia de exemplo perdendo o id livre, remover desfeito pelo autosave, edição perdida ao clicar na miniatura ativa e o salvamento no `pagehide` que não terminava (a store passou a manter uma conexão aberta e dar `commit()`). Dívidas novas no plano. |
 | 2026-12-22 | Lote M2-05 a M2-09: Preview (#21), store em IndexedDB com exemplos e modelos (#22), ParamsPanel (#23) e Library (#24) integrados; CodeEditor aprovado. Duas a três rodadas de review cada. O review pegou: ponto do modelo de grade preso fora da tela, foco roubado pela barra de Undo, regex no código do usuário tirando os tipos do editor, snap do slider ignorando o `min`, trilho desatualizado depois de ações no painel (emenda: `onChange` na `Library`). Dívidas anotadas em `docs/plans/M2.md`. |
 | 2026-12-22 | M2-04 integrado (#20): sistema de temas com a Galeria, escala, oito primitivos, contrato do `LibraryStore` com suíte reusável e página de amostras. Duas rodadas de review (alvos de 32px, painéis de abas montados). Lote M2-05 a M2-09 disparado em paralelo. |

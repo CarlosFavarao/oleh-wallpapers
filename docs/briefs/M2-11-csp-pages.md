@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Sonnet |
 | Skills | nenhuma |
-| Status | pendente |
+| Status | merged |
 
 ## Objetivo
 
