@@ -13,6 +13,7 @@ import { COMPACT_QUERY, useMediaQuery } from "./media-query";
 import { NewMenu } from "./new-menu";
 import type { PlaygroundNotice } from "./notice-list";
 import styles from "./playground.module.css";
+import { insertPrefetchLinks, prefetchAfterFirstFrame } from "./prefetch-editor";
 import { usePreviewSource } from "./preview-source";
 import { type EditorTab, SidePanel } from "./side-panel";
 import { createStatusStore } from "./status-store";
@@ -57,6 +58,11 @@ export function Playground({ boot }: { boot: Boot }) {
     if (!compact && drawerOpen) setDrawerOpen(false);
   }, [compact, drawerOpen]);
 
+  useEffect(
+    () => prefetchAfterFirstFrame(statusStore, () => insertPrefetchLinks(document)),
+    [statusStore],
+  );
+
   const markers = useMemo<readonly EditorMarker[]>(
     () =>
       problem && problem.line !== null ? [{ line: problem.line, message: problem.message }] : [],
@@ -78,7 +84,7 @@ export function Playground({ boot }: { boot: Boot }) {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         const input = panel.current?.querySelector<HTMLElement>(
-          '[data-part="code-editor"] textarea',
+          '[data-part="code-editor"] textarea, [data-part="code-editor-static"]',
         );
         (input ?? panel.current)?.focus();
       }),
