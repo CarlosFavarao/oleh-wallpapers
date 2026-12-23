@@ -59,6 +59,14 @@
   height: 100%;
 }
 
+.pendingFrame {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-stage);
+  background: var(--color-stage);
+  box-shadow: var(--shadow-stage);
+}
+
 .label {
   display: flex;
   flex: none;
