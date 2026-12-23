@@ -1,9 +1,9 @@
 import type { languages } from "monaco-editor/editor/editor.api.js";
 
-const MEMBER_CALL = /(\.)([a-zA-Z_$][\w$]*)(?=\s*\()/;
-const MEMBER = /(\.)([a-zA-Z_$][\w$]*)/;
-const API_OBJECTS = /\b(?:ctx|cell|grid|state)\b/;
-const FUNCTION_CALL = /[a-zA-Z_$][\w$]*(?=\s*\()/;
+export const MEMBER_CALL = /(\.)([a-zA-Z_$][\w$]*)(?=\s*\()/;
+export const MEMBER = /(\.)([a-zA-Z_$][\w$]*)/;
+export const API_OBJECTS = /\b(?:ctx|cell|grid|state)\b/;
+export const FUNCTION_CALL = /[a-zA-Z_$][\w$]*(?=\s*\()/;
 
 export function wallpaperLanguage(base: languages.IMonarchLanguage): languages.IMonarchLanguage {
   const tokenizer = base.tokenizer as Record<string, languages.IMonarchLanguageRule[]>;

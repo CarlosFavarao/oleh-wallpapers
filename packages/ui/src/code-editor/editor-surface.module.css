@@ -13,16 +13,3 @@
   position: absolute;
   inset: 0;
 }
-
-.placeholder {
-  box-sizing: border-box;
-  height: 100%;
-  margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--editor-gutter);
-  overflow: hidden;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-  line-height: var(--editor-line-height);
-  white-space: pre;
-}

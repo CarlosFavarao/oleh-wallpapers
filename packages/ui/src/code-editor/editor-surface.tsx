@@ -1,10 +1,12 @@
 import type { editor } from "monaco-editor/editor/editor.api.js";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTheme } from "../theme";
 import styles from "./editor-surface.module.css";
 import "./editor-lines.css";
 import { loadMonaco, type MonacoRuntime } from "./load-monaco";
 import { monacoTheme, monacoThemeId } from "./monaco-theme";
+import { type PendingKey, replayKeys } from "./pending-keys";
+import { type ClientPoint, StaticCode, type StaticCodeHandle } from "./static-code";
 
 export type EditorMarker = { readonly line: number; readonly message: string };
 export type RevealRequest = { readonly line: number; readonly nonce: number };
@@ -27,13 +29,23 @@ export type EditorSurfaceProps = {
 
 const FONT_SIZE = 12.5;
 const LINE_HEIGHT = 21;
-const PLACEHOLDER_GUTTER = 51;
+const PADDING = 12;
+const LINE_DECORATIONS_WIDTH = 12;
+const FOLDING_WIDTH = 16;
 
 const layoutVariables: CSSProperties & Record<`--${string}`, string> = {
   "--editor-line-height": `${LINE_HEIGHT}px`,
-  "--editor-gutter": `${PLACEHOLDER_GUTTER}px`,
+  "--editor-padding": `${PADDING}px`,
+  "--editor-decorations": `${LINE_DECORATIONS_WIDTH + FOLDING_WIDTH}px`,
 };
 const MARKERS_OWNER = "wallpaper-runtime";
+
+function afterNextPaint(callback: () => void): () => void {
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(callback);
+  });
+  return () => cancelAnimationFrame(frame);
+}
 
 export function EditorSurface({
   language,
@@ -46,12 +58,22 @@ export function EditorSurface({
 }: EditorSurfaceProps) {
   const theme = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
+  const staticRef = useRef<StaticCodeHandle>(null);
+  const pointer = useRef<ClientPoint | null>(null);
+  const staticScrolled = useRef(false);
+  const pendingKeys = useRef<PendingKey[]>([]);
+  const focusOnShow = useRef(false);
+  const [intent, setIntent] = useState(false);
   const [runtime, setRuntime] = useState<MonacoRuntime | null>(null);
   const [handle, setHandle] = useState<EditorHandle | null>(null);
+  const [painted, setPainted] = useState<EditorHandle | null>(null);
   const latest = useRef({ value, onChange, onReady, theme, label });
   latest.current = { value, onChange, onReady, theme, label };
+  const needed = intent || markers.length > 0 || revealLine !== undefined;
+  const monacoShown = painted !== null && painted === handle;
 
   useEffect(() => {
+    if (!needed) return;
     let cancelled = false;
     loadMonaco().then(
       (loaded) => {
@@ -62,7 +84,7 @@ export function EditorSurface({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [needed]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -82,9 +104,9 @@ export function EditorSurface({
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       fixedOverflowWidgets: true,
-      padding: { top: 12, bottom: 12 },
+      padding: { top: PADDING, bottom: PADDING },
       lineNumbersMinChars: 3,
-      lineDecorationsWidth: 12,
+      lineDecorationsWidth: LINE_DECORATIONS_WIDTH,
       glyphMargin: false,
       renderLineHighlight: "none",
       overviewRulerLanes: 0,
@@ -95,6 +117,11 @@ export function EditorSurface({
     const listener = model.onDidChangeContent(() => {
       latest.current.onChange(model.getValue());
     });
+    const placeholder = staticRef.current;
+    if (placeholder) {
+      instance.setScrollPosition(placeholder.scrollPosition(), monaco.editor.ScrollType.Immediate);
+    }
+    staticScrolled.current = false;
     const next: EditorHandle = { runtime, editor: instance, model };
     setHandle(next);
     latest.current.onReady?.(next);
@@ -103,10 +130,45 @@ export function EditorSurface({
       listener.dispose();
       latest.current.onReady?.(null);
       setHandle(null);
+      setPainted(null);
       instance.dispose();
       model.dispose();
     };
   }, [runtime, language]);
+
+  useEffect(() => {
+    if (!handle) return;
+    let cancel = () => {};
+    const finish = () => {
+      const placeholder = staticRef.current;
+      if (placeholder && staticScrolled.current) {
+        staticScrolled.current = false;
+        handle.editor.setScrollPosition(
+          placeholder.scrollPosition(),
+          handle.runtime.monaco.editor.ScrollType.Immediate,
+        );
+        cancel = afterNextPaint(finish);
+        return;
+      }
+      focusOnShow.current = placeholder?.hasFocus() ?? false;
+      setPainted(handle);
+    };
+    cancel = afterNextPaint(finish);
+    return () => cancel();
+  }, [handle]);
+
+  useLayoutEffect(() => {
+    if (!painted) return;
+    const point = pointer.current;
+    pointer.current = null;
+    if (point) {
+      const target = painted.editor.getTargetAtClientPoint(point.x, point.y);
+      if (target?.position) painted.editor.setPosition(target.position);
+    }
+    if (focusOnShow.current) painted.editor.focus();
+    focusOnShow.current = false;
+    replayKeys(painted.editor, pendingKeys.current.splice(0));
+  }, [painted]);
 
   useEffect(() => {
     if (!handle) return;
@@ -169,6 +231,8 @@ export function EditorSurface({
   const line = revealLine?.line;
   useEffect(() => {
     if (!handle || nonce === undefined || line === undefined) return;
+    pointer.current = null;
+    staticScrolled.current = false;
     const target = Math.min(Math.max(line, 1), handle.model.getLineCount());
     handle.editor.revealLineInCenter(target);
     handle.editor.setPosition({ lineNumber: target, column: 1 });
@@ -179,14 +243,32 @@ export function EditorSurface({
     <div
       data-part="code-editor"
       data-language={language}
+      data-editor={monacoShown ? "monaco" : "static"}
       className={styles.root}
       style={layoutVariables}
+      onPointerEnter={() => setIntent(true)}
     >
       <div ref={hostRef} className={styles.host} />
-      {handle ? null : (
-        <pre data-part="code-editor-placeholder" className={styles.placeholder}>
-          {value}
-        </pre>
+      {monacoShown ? null : (
+        <StaticCode
+          ref={staticRef}
+          language={language}
+          value={value}
+          label={label}
+          theme={theme}
+          onFocus={() => setIntent(true)}
+          onPointerDown={(point) => {
+            pointer.current = point;
+            setIntent(true);
+          }}
+          onScroll={() => {
+            staticScrolled.current = true;
+          }}
+          onKey={(key) => {
+            pendingKeys.current.push(key);
+            setIntent(true);
+          }}
+        />
       )}
     </div>
   );
