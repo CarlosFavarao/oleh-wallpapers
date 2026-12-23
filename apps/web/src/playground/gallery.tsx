@@ -2,6 +2,7 @@ import type { Manifest } from "@oleh-wallpapers/engine";
 import { Button, Preview, type PreviewProps, type PreviewStatus } from "@oleh-wallpapers/ui";
 import type { ReactNode, Ref } from "react";
 import styles from "./gallery.module.css";
+import { useGpuWarm } from "./gpu-warmup";
 import { type StatusStore, useStatus } from "./status-store";
 import type { FullscreenMode } from "./use-fullscreen";
 import { wallpaperMode } from "./wallpaper-mode";
@@ -80,6 +81,7 @@ function Label({
 
 export function Gallery(props: GalleryProps) {
   const { manifest, preview, stageRef, stageMode } = props;
+  const gpuWarm = useGpuWarm();
   return (
     <main data-part="gallery" className={styles.gallery}>
       <header className={styles.header}>
@@ -94,16 +96,20 @@ export function Gallery(props: GalleryProps) {
       </header>
       <div className={styles.stageArea}>
         <div ref={stageRef} data-part="stage" data-fullscreen={stageMode} className={styles.stage}>
-          <Preview
-            key={props.previewKey}
-            manifest={preview.manifest}
-            code={preview.code}
-            params={preview.params}
-            playback={props.playback}
-            onStatus={props.statusStore.set}
-            {...(preview.onGoToLine ? { onGoToLine: preview.onGoToLine } : {})}
-            {...(preview.onProblem ? { onProblem: preview.onProblem } : {})}
-          />
+          {gpuWarm ? (
+            <Preview
+              key={props.previewKey}
+              manifest={preview.manifest}
+              code={preview.code}
+              params={preview.params}
+              playback={props.playback}
+              onStatus={props.statusStore.set}
+              {...(preview.onGoToLine ? { onGoToLine: preview.onGoToLine } : {})}
+              {...(preview.onProblem ? { onProblem: preview.onProblem } : {})}
+            />
+          ) : (
+            <div data-part="preview-pending" className={styles.pendingFrame} />
+          )}
         </div>
       </div>
       <Label
