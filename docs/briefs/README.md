@@ -55,3 +55,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M2-10-playground-layout](M2-10-playground-layout.md) | web | M2-05 a M2-09 | nenhum | merged |
 | [M2-11-csp-pages](M2-11-csp-pages.md) | web | M2-10 | nenhum | merged |
 | [M2-12-lighthouse](M2-12-lighthouse.md) | web | M2-11 | nenhum | merged |
+| [M2-13-keyboard-a11y](M2-13-keyboard-a11y.md) | ui | M2-12 | nenhum | pendente |
