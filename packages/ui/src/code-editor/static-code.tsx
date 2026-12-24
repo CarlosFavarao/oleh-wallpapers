@@ -70,7 +70,7 @@ export const StaticCode = forwardRef<StaticCodeHandle, StaticCodeProps>(function
   useImperativeHandle(
     ref,
     () => ({
-      hasFocus: () => lines.current !== null && lines.current === document.activeElement,
+      hasFocus: () => lines.current?.contains(document.activeElement) ?? false,
       scrollPosition: () => ({
         scrollTop: lines.current?.scrollTop ?? 0,
         scrollLeft: columns.current?.scrollLeft ?? 0,
@@ -118,7 +118,7 @@ export const StaticCode = forwardRef<StaticCodeHandle, StaticCodeProps>(function
           </div>
         ))}
       </div>
-      <div ref={columns} className={styles.columns} onScroll={onScroll}>
+      <div ref={columns} tabIndex={-1} className={styles.columns} onScroll={onScroll}>
         <div className={styles.guides} aria-hidden="true">
           {rows.map((row) => (
             <div key={row.number} className={styles.guideRow}>
