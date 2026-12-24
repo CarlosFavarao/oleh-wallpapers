@@ -9,10 +9,10 @@ import type { FullscreenMode } from "./use-fullscreen";
 import { wallpaperMode } from "./wallpaper-mode";
 
 const STATE_LABEL: Record<PreviewStatus["state"], string> = {
-  running: "live",
-  paused: "paused",
-  loading: "loading",
-  stopped: "stopped",
+  running: "Live",
+  paused: "Paused",
+  loading: "Loading…",
+  stopped: "Stopped",
 };
 
 export type GalleryProps = {
@@ -67,7 +67,7 @@ function Label({
       </dl>
       <div className={styles.status}>
         <span data-part="live-indicator" data-live={live} className={styles.indicator}>
-          {status ? STATE_LABEL[status.state] : "loading"}
+          {status ? STATE_LABEL[status.state] : STATE_LABEL.loading}
           {live ? <span className={styles.fps}>{status.fps} fps</span> : null}
         </span>
         {status?.state === "stopped" ? (
@@ -90,7 +90,9 @@ export function Gallery(props: GalleryProps) {
       <header inert={props.inert !== "none"} className={styles.header}>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>{manifest.name}</h1>
-          <span className={styles.version}>v{manifest.version}</span>
+          <span translate="no" className={styles.version}>
+            v{manifest.version}
+          </span>
           {props.editingCopy ? (
             <span className={styles.copyNote}>Editing your copy of the example</span>
           ) : null}

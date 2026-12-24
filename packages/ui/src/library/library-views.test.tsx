@@ -448,3 +448,10 @@ test("a storage problem on the rail can be read with the keyboard or a tap", asy
   fireEvent.keyDown(problem, { key: "Escape" });
   expect(problem.getAttribute("aria-expanded")).toBe("false");
 });
+
+test("the card keeps the separator with the version and marks the version as untranslatable", async () => {
+  await renderPanel([entryOf("rain", "Rain")]);
+  const meta = screen.getByRole("article", { name: "Rain" }).querySelector("p");
+  expect(meta?.textContent).toBe("Me ·\u00a01.2.0");
+  expect(meta?.querySelector("[translate=no]")?.textContent).toBe("1.2.0");
+});

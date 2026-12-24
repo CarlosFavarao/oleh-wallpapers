@@ -22,7 +22,9 @@ export function ColorField({ label, value, onChange, disabled, describedBy }: Co
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <span className={styles.value}>{value}</span>
+      <span translate="no" className={styles.value}>
+        {value}
+      </span>
       <input
         id={id}
         type="color"

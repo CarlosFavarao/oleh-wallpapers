@@ -30,3 +30,10 @@ test("describedBy points the switch at its help text", () => {
   render(<Switch label="Mirror" checked={false} describedBy="help" onChange={() => undefined} />);
   expect(screen.getByRole("switch").getAttribute("aria-describedby")).toBe("help");
 });
+
+test("the whole row, not just the label text, is the target", () => {
+  const onChange = vi.fn();
+  render(<Switch label="Mirror" checked={false} onChange={onChange} />);
+  fireEvent.click(document.querySelector("[data-part=switch]") as Element);
+  expect(onChange).toHaveBeenCalledWith(true);
+});

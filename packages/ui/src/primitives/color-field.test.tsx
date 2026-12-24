@@ -21,3 +21,8 @@ test("describedBy points the color input at its help text", () => {
   render(<ColorField label="Tint" value="#112233" describedBy="help" onChange={() => undefined} />);
   expect(screen.getByLabelText("Tint").getAttribute("aria-describedby")).toBe("help");
 });
+
+test("the hex value is not translated", () => {
+  render(<ColorField label="Tint" value="#aabbcc" onChange={() => undefined} />);
+  expect(screen.getByText("#aabbcc").getAttribute("translate")).toBe("no");
+});

@@ -4,6 +4,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 32px;
+  cursor: pointer;
 }
 
 .label {

@@ -71,7 +71,7 @@ export function LibraryPanel({
           New wallpaper
         </Button>
         <Button disabled={collisionShown} onClick={() => fileInput.current?.click()}>
-          Import .oleh
+          Import <span translate="no">.oleh</span>
         </Button>
         <input
           ref={fileInput}
@@ -144,7 +144,10 @@ export function LibraryPanel({
                   <div className={styles.cardText}>
                     <h3 className={styles.name}>{name}</h3>
                     <p className={styles.meta}>
-                      {author} · <span className={styles.version}>{version}</span>
+                      {author} ·&nbsp;
+                      <span translate="no" className={styles.version}>
+                        {version}
+                      </span>
                     </p>
                     {entry.origin === "example" ? (
                       <span className={styles.tag}>Example</span>
