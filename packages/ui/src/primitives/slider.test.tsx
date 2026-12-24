@@ -73,3 +73,18 @@ test("describedBy points the range input at its help text", () => {
   );
   expect(screen.getByLabelText("Speed").getAttribute("aria-describedby")).toBe("help");
 });
+
+test("the screen reader hears the formatted value", () => {
+  render(
+    <Slider
+      label="Speed"
+      value={0.1}
+      min={0}
+      max={1}
+      step={0.01}
+      onChange={() => undefined}
+      format={(value) => value.toFixed(2)}
+    />,
+  );
+  expect(screen.getByLabelText("Speed").getAttribute("aria-valuetext")).toBe("0.10");
+});

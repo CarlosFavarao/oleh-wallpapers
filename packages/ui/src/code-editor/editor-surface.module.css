@@ -43,3 +43,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.root[data-editor="monaco"]:focus-within::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--color-accent);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}

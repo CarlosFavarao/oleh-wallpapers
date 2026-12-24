@@ -94,6 +94,7 @@ function Specimen({ initial }: { initial: LibraryEntry[] }) {
         onCreate={() => setRevision((value) => value + 1)}
         onChange={bumpRevision}
         onShowAll={() => setPanelOpen(true)}
+        menuOpen={false}
       />
       <main style={{ flex: 1, padding: "var(--space-8)" }}>
         <h1 style={{ font: "italic 400 var(--text-display) / 1.1 var(--font-display)", margin: 0 }}>

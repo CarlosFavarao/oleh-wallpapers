@@ -117,3 +117,13 @@ it("describes what Tab does after a click, and hides the hint once the code chan
   await userEvent.keyboard("{Enter}");
   expect(hint.getAttribute("data-visible")).toBe("false");
 });
+
+it("outlines the editor while Monaco has focus", async () => {
+  renderEditor();
+  const root = await enterEditorByKeyboard();
+
+  const ring = getComputedStyle(root, "::after");
+  expect(ring.borderTopStyle).toBe("solid");
+  expect(ring.borderTopWidth).toBe("2px");
+  expect(ring.zIndex).toBe("3");
+});

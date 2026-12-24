@@ -278,6 +278,7 @@ test("the rail shows a labelled thumbnail per entry and marks the active one", a
       onCreate={onCreate}
       onChange={() => {}}
       onShowAll={onShowAll}
+      menuOpen={false}
     />,
   );
   await act(async () => {});
@@ -306,7 +307,7 @@ function Layout({ store }: { store: LibraryStore }) {
   };
   return (
     <>
-      <LibraryRail {...shared} onShowAll={() => {}} />
+      <LibraryRail {...shared} onShowAll={() => {}} menuOpen={false} />
       <LibraryPanel {...shared} onClose={() => {}} />
     </>
   );
@@ -389,4 +390,61 @@ test("Dismiss clears the notice about a store that failed to load", async () => 
 test("the panel is a modal dialog", async () => {
   await renderPanel([]);
   expect(screen.getByRole("dialog", { name: "Library" }).getAttribute("aria-modal")).toBe("true");
+});
+
+test("the active card is marked as current", async () => {
+  const rain = entryOf("rain", "Rain");
+  const fog = entryOf("fog", "Fog");
+  await renderPanel([rain, fog], { activeId: rain.id });
+  expect(screen.getByRole("article", { name: "Rain" }).getAttribute("aria-current")).toBe("true");
+  expect(screen.getByRole("article", { name: "Fog" }).hasAttribute("aria-current")).toBe(false);
+});
+
+test("the new wallpaper button announces the menu it opens", async () => {
+  const store = createMemoryLibraryStore([]);
+  const props = { store, revision: 0, activeId: null, onOpen: vi.fn(), onCreate: vi.fn() };
+  const { rerender } = render(
+    <LibraryRail {...props} onChange={() => {}} onShowAll={() => {}} menuOpen={false} />,
+  );
+  await act(async () => {});
+  const plus = screen.getByRole("button", { name: "New wallpaper" });
+  expect(plus.getAttribute("aria-haspopup")).toBe("menu");
+  expect(plus.getAttribute("aria-expanded")).toBe("false");
+  rerender(<LibraryRail {...props} onChange={() => {}} onShowAll={() => {}} menuOpen />);
+  expect(plus.getAttribute("aria-expanded")).toBe("true");
+});
+
+test("a storage problem on the rail can be read with the keyboard or a tap", async () => {
+  const store: LibraryStore = {
+    list: async () => ({
+      ok: false,
+      error: { kind: "quota", message: "Storage is full." },
+    }),
+    get: async () => ({ ok: true, value: undefined }),
+    put: async () => ({ ok: true, value: undefined }),
+    remove: async () => ({ ok: true, value: undefined }),
+  };
+  render(
+    <LibraryRail
+      store={store}
+      revision={0}
+      activeId={null}
+      onOpen={() => {}}
+      onCreate={() => {}}
+      onChange={() => {}}
+      onShowAll={() => {}}
+      menuOpen={false}
+    />,
+  );
+  await act(async () => {});
+  const problem = screen.getByRole("button", { name: "Library is full" });
+  expect(problem.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(problem);
+  expect(problem.getAttribute("aria-expanded")).toBe("true");
+  const detailsId = problem.getAttribute("aria-controls") ?? "";
+  expect(document.getElementById(detailsId)?.textContent).toContain("Storage is full.");
+
+  fireEvent.keyDown(problem, { key: "Escape" });
+  expect(problem.getAttribute("aria-expanded")).toBe("false");
 });

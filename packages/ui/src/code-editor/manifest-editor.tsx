@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { EditorSurface } from "./editor-surface";
 import { lineOfError } from "./locate-error-line";
 import styles from "./manifest-editor.module.css";
+import { useSettledValue } from "./use-settled-value";
 import { type ManifestParse, validateManifestText } from "./validate-manifest-text";
 
 export type ManifestEditorProps = {
@@ -12,6 +13,11 @@ export type ManifestEditorProps = {
 };
 
 const NO_ERRORS: readonly ManifestError[] = [];
+const ANNOUNCE_AFTER_PAUSE_MS = 800;
+
+function describeError(error: ManifestError): string {
+  return error.path ? `${error.path}: ${error.message}` : error.message;
+}
 
 export function ManifestEditor({ value, onChange, label }: ManifestEditorProps) {
   const lastParse = useRef<{ text: string; parsed: ManifestParse } | null>(null);
@@ -31,11 +37,13 @@ export function ManifestEditor({ value, onChange, label }: ManifestEditorProps) 
     () =>
       errors.flatMap((error) => {
         const line = lineOfError(value, error);
-        const message = error.path ? `${error.path}: ${error.message}` : error.message;
+        const message = describeError(error);
         return line === null ? [] : [{ line, message }];
       }),
     [errors, value],
   );
+
+  const announced = useSettledValue(errors, ANNOUNCE_AFTER_PAUSE_MS);
 
   return (
     <div data-part="manifest-editor" className={styles.root}>
@@ -48,12 +56,7 @@ export function ManifestEditor({ value, onChange, label }: ManifestEditorProps) 
           markers={markers}
         />
       </div>
-      <ul
-        data-part="manifest-errors"
-        aria-label="Manifest errors"
-        aria-live="polite"
-        className={styles.errors}
-      >
+      <ul data-part="manifest-errors" aria-label="Manifest errors" className={styles.errors}>
         {errors.map((error) => (
           <li key={`${error.path}:${error.message}`}>
             {error.path ? <code className={styles.path}>{error.path}</code> : null}
@@ -61,6 +64,9 @@ export function ManifestEditor({ value, onChange, label }: ManifestEditorProps) 
           </li>
         ))}
       </ul>
+      <p role="status" data-part="manifest-announcer" className={styles.announcer}>
+        {announced.map(describeError).join(". ")}
+      </p>
     </div>
   );
 }
