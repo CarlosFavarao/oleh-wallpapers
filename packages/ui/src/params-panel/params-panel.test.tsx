@@ -197,3 +197,14 @@ test("two panels do not share a title id", () => {
   const ids = screen.getAllByRole("heading", { name: "Parameters" }).map((heading) => heading.id);
   expect(new Set(ids).size).toBe(2);
 });
+
+test("reset moves focus to the panel title so the disabled button does not drop it", () => {
+  const values = { ...defaultParamInputs(PARAMS), mirror: true };
+  renderPanel(values);
+  const reset = screen.getByRole("button", { name: "Reset" });
+  reset.focus();
+
+  fireEvent.click(reset);
+
+  expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Parameters" }));
+});
