@@ -141,7 +141,7 @@ Abaixo de 1100px de largura, o painel vira uma gaveta sobre a galeria. A tela ch
 | Booleano | Interruptor: trilho em `line`, preenchido com o acento quando ligado, botão em `text` |
 | Caixa de erro | Fundo `danger` a 10% e borda `danger` a 35%. Mostra o tipo em `danger`, peso 600, a mensagem e a linha. Clicar leva o editor à linha |
 | Campo de texto | Fundo `raised`, borda `line-strong`, `radius-panel` |
-| Foco | `outline: 2px solid var(--color-accent)`, `outline-offset: 2px`, só em `:focus-visible` |
+| Foco | `outline: 2px solid var(--color-accent)`, `outline-offset: 2px`, só em `:focus-visible`. Exceção: onde o acento já marca o item ativo (miniaturas do trilho), o foco usa `--color-text`, para ativo e focado nunca se confundirem; ativo e focado juntos mostram o acento por dentro e o creme por fora (M2-13) |
 
 ## Texto
 
