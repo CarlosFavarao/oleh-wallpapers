@@ -41,6 +41,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function Label({
+  inert,
   manifest,
   code,
   playback,
@@ -50,13 +51,13 @@ function Label({
 }: Pick<
   GalleryProps,
   "manifest" | "code" | "playback" | "onPlaybackChange" | "statusStore" | "onRestart"
->) {
+> & { inert: boolean }) {
   const status = useStatus(statusStore);
   const grid = status && status.cols > 0 ? `${status.cols} × ${status.rows}` : "—";
   const live = status?.state === "running";
 
   return (
-    <footer data-part="gallery-label" className={styles.label}>
+    <footer data-part="gallery-label" inert={inert} className={styles.label}>
       <p className={styles.labelName}>{manifest.name}</p>
       <dl className={styles.facts}>
         <Fact label="Author" value={manifest.author} />
@@ -86,7 +87,7 @@ export function Gallery(props: GalleryProps) {
   const gpuWarm = useGpuWarm();
   return (
     <main data-part="gallery" inert={props.inert === "page"} className={styles.gallery}>
-      <header className={styles.header}>
+      <header inert={props.inert !== "none"} className={styles.header}>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>{manifest.name}</h1>
           <span className={styles.version}>v{manifest.version}</span>
@@ -97,7 +98,13 @@ export function Gallery(props: GalleryProps) {
         <div className={styles.actions}>{props.actions}</div>
       </header>
       <div className={styles.stageArea}>
-        <div ref={stageRef} data-part="stage" data-fullscreen={stageMode} className={styles.stage}>
+        <div
+          ref={stageRef}
+          data-part="stage"
+          data-fullscreen={stageMode}
+          tabIndex={-1}
+          className={styles.stage}
+        >
           {gpuWarm ? (
             <Preview
               key={props.previewKey}
@@ -121,6 +128,7 @@ export function Gallery(props: GalleryProps) {
         onPlaybackChange={props.onPlaybackChange}
         statusStore={props.statusStore}
         onRestart={props.onRestart}
+        inert={props.inert !== "none"}
       />
     </main>
   );

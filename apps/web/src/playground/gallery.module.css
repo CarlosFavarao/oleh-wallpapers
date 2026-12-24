@@ -159,3 +159,7 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+.stage:focus {
+  outline: none;
+}
