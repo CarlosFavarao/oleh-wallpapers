@@ -21,6 +21,7 @@ async function renderRail() {
           onCreate={vi.fn()}
           onChange={vi.fn()}
           onShowAll={vi.fn()}
+          menuOpen={false}
         />
       </div>
     </ThemeProvider>,

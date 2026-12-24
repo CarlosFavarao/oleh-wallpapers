@@ -1,4 +1,5 @@
 .rail {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -102,12 +103,57 @@
     0 0 0 6px var(--color-text);
 }
 
-.alert {
+.problem {
+  display: flex;
   flex: none;
+}
+
+.alert {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.alert::before {
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: var(--color-danger);
+  content: "";
+}
+
+.alert:hover::before {
+  outline: 2px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.alert:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.details {
+  position: absolute;
+  top: var(--space-4);
+  left: calc(100% + var(--space-2));
+  z-index: 5;
+  box-sizing: border-box;
+  width: 280px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .visuallyHidden {

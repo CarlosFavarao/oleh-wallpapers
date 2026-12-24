@@ -1,9 +1,10 @@
+import { useId, useState } from "react";
 import type { LibraryProps } from "./library-props";
 import styles from "./library-rail.module.css";
 import { Thumbnail } from "./thumbnail";
 import { useLibrary } from "./use-library";
 
-export type LibraryRailProps = LibraryProps & { onShowAll: () => void };
+export type LibraryRailProps = LibraryProps & { onShowAll: () => void; menuOpen: boolean };
 
 export function LibraryRail({
   store,
@@ -13,9 +14,12 @@ export function LibraryRail({
   onCreate,
   onChange,
   onShowAll,
+  menuOpen,
 }: LibraryRailProps) {
   const { entries, notices } = useLibrary(store, revision, onChange);
   const problem = notices[0];
+  const detailsId = useId();
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
     <nav aria-label="Library" data-part="library-rail" className={styles.rail}>
@@ -23,10 +27,30 @@ export function LibraryRail({
         O
       </p>
       {problem ? (
-        <div role="alert" title={problem.message} className={styles.alert}>
-          <span className={styles.visuallyHidden}>
+        <div className={styles.problem}>
+          <div role="alert" className={styles.visuallyHidden}>
             {problem.title}. {problem.message}
-          </span>
+          </div>
+          <button
+            type="button"
+            data-part="library-problem"
+            aria-label={problem.title}
+            aria-expanded={detailsOpen}
+            aria-controls={detailsOpen ? detailsId : undefined}
+            className={styles.alert}
+            onClick={() => setDetailsOpen((open) => !open)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && detailsOpen) {
+                event.stopPropagation();
+                setDetailsOpen(false);
+              }
+            }}
+          />
+          {detailsOpen ? (
+            <p id={detailsId} className={styles.details}>
+              {problem.message}
+            </p>
+          ) : null}
         </div>
       ) : null}
       <ul className={styles.list}>
@@ -50,6 +74,8 @@ export function LibraryRail({
         type="button"
         data-part="library-create"
         aria-label="New wallpaper"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
         title="New wallpaper"
         className={styles.create}
         onClick={onCreate}

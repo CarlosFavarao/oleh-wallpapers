@@ -1,10 +1,4 @@
-import {
-  Button,
-  type EditorMarker,
-  LibraryPanel,
-  LibraryRail,
-  type LibraryStoreError,
-} from "@oleh-wallpapers/ui";
+import { Button, type EditorMarker, LibraryPanel, LibraryRail } from "@oleh-wallpapers/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Boot } from "./boot";
@@ -19,16 +13,13 @@ import { insertPrefetchLinks, prefetchAfterFirstFrame } from "./prefetch-editor"
 import { usePreviewSource } from "./preview-source";
 import { type EditorTab, SidePanel } from "./side-panel";
 import { createStatusStore } from "./status-store";
+import { storeErrorNotice } from "./store-error-notice";
 import { useFullscreen } from "./use-fullscreen";
 import { usePlayground } from "./use-playground";
 
 type Reveal = { line: number; nonce: number };
 type Problem = { message: string; line: number | null };
 type ExportFailureNotice = { session: number; notice: PlaygroundNotice };
-
-function storeErrorNotice(error: LibraryStoreError, onDismiss: () => void): PlaygroundNotice {
-  return { key: "store", title: "Could not save", message: error.message, onDismiss };
-}
 
 export function Playground({ boot }: { boot: Boot }) {
   const playground = usePlayground(boot);
@@ -169,6 +160,7 @@ export function Playground({ boot }: { boot: Boot }) {
           onCreate={() => setMenuOpen(true)}
           onChange={playground.bumpRevision}
           onShowAll={() => setLibraryOpen(true)}
+          menuOpen={menuOpen}
         />
       </div>
       <Gallery

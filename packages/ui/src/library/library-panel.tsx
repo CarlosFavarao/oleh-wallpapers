@@ -136,6 +136,7 @@ export function LibraryPanel({
                 data-part="library-card"
                 data-active={entry.id === activeId}
                 aria-label={name}
+                aria-current={entry.id === activeId ? "true" : undefined}
                 className={styles.card}
               >
                 <div className={styles.cardBody}>

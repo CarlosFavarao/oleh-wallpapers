@@ -44,6 +44,7 @@ export function Slider({
         value={value}
         disabled={disabled}
         aria-describedby={describedBy}
+        aria-valuetext={format(value)}
         style={style}
         className={styles.input}
         onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
