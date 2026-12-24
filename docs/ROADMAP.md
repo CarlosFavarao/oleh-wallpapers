@@ -13,12 +13,12 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #27 · `feat(web): add the site csp and deploy to github pages` |
+| **Último PR mergeado** | #29 · `ci(repo): skip the pages deploy for docs-only pushes` |
 | **Em andamento** | M2-12 (Lighthouse ≥ 90; hoje 77) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-22 |
+| **Atualizado em** | 2026-12-23 |
 
 ## Visão dos marcos
 
@@ -303,7 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
-| 2026-12-23 | Pages ativado pelo operador; site no ar em `carlosfavarao.github.io/oleh-wallpapers/`, conferido no Edge (plasma rodando, fontes, CSP, console limpo, nenhuma requisição fora do `github.io`). Lighthouse: performance 77 (mobile e desktop), acessibilidade e boas práticas 100. TBT alto por Monaco carregado na abertura e compilação de shaders numa tarefa só. Aberto o M2-12. |
+| 2026-12-23 | Pages ativado pelo operador; site no ar em `carlosfavarao.github.io/oleh-wallpapers/`, conferido no Edge (plasma rodando, fontes, CSP, console limpo, nenhuma requisição fora do `github.io`). Lighthouse: performance 77 (mobile e desktop), acessibilidade e boas práticas 100. TBT alto por Monaco carregado na abertura e compilação de shaders numa tarefa só. Aberto o M2-12. Fora de brief: #28 corrige dois testes de preview intermitentes (liam o canvas WebGL fora da chamada de desenho) e #29 faz o Pages ignorar pushes só de docs. |
 | 2026-12-22 | M2-11 integrado (#27): CSP em `<meta>` só no build, com `connect-src 'none'` herdada pelo Worker de blob, e workflow do Pages com base `/oleh-wallpapers/`. Aprovado na primeira rodada. A CSP bloqueou fontes pequenas inlinadas como `data:`; agora fonte nunca é inlinada. Exemplos com rótulos em inglês. O primeiro deploy falhou com 404: falta o operador ativar o Pages. |
 | 2026-12-22 | M2-10 integrado (#26): o playground substitui a demo, no layout da Galeria, com autosave, "+" com modelos de célula e grade, e tela cheia. Duas rodadas de review. O review pegou quatro bugs de estado: cópia de exemplo perdendo o id livre, remover desfeito pelo autosave, edição perdida ao clicar na miniatura ativa e o salvamento no `pagehide` que não terminava (a store passou a manter uma conexão aberta e dar `commit()`). Dívidas novas no plano. |
 | 2026-12-22 | Lote M2-05 a M2-09: Preview (#21), store em IndexedDB com exemplos e modelos (#22), ParamsPanel (#23) e Library (#24) integrados; CodeEditor aprovado. Duas a três rodadas de review cada. O review pegou: ponto do modelo de grade preso fora da tela, foco roubado pela barra de Undo, regex no código do usuário tirando os tipos do editor, snap do slider ignorando o `min`, trilho desatualizado depois de ações no painel (emenda: `onChange` na `Library`). Dívidas anotadas em `docs/plans/M2.md`. |
