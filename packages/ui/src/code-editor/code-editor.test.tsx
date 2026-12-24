@@ -18,6 +18,10 @@ const editor = {
   pushUndoStop: vi.fn(),
   createDecorationsCollection: vi.fn(() => ({ clear: vi.fn() })),
   dispose: vi.fn(),
+  getDomNode: vi.fn(() => null),
+  onDidFocusEditorText: vi.fn(() => ({ dispose: vi.fn() })),
+  onDidBlurEditorText: vi.fn(() => ({ dispose: vi.fn() })),
+  onKeyDown: vi.fn(() => ({ dispose: vi.fn() })),
 };
 
 const model = {

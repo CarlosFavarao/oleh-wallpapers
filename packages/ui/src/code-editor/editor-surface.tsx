@@ -1,5 +1,5 @@
 import type { editor } from "monaco-editor/editor/editor.api.js";
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTheme } from "../theme";
 import styles from "./editor-surface.module.css";
 import "./editor-lines.css";
@@ -7,6 +7,8 @@ import { loadMonaco, type MonacoRuntime } from "./load-monaco";
 import { monacoTheme, monacoThemeId } from "./monaco-theme";
 import { type PendingKey, replayKeys } from "./pending-keys";
 import { type ClientPoint, StaticCode, type StaticCodeHandle } from "./static-code";
+import { tabHint } from "./tab-escape";
+import { isMacPlatform, useTabEscape } from "./use-tab-escape";
 
 export type EditorMarker = { readonly line: number; readonly message: string };
 export type RevealRequest = { readonly line: number; readonly nonce: number };
@@ -71,6 +73,9 @@ export function EditorSurface({
   latest.current = { value, onChange, onReady, theme, label };
   const needed = intent || markers.length > 0 || revealLine !== undefined;
   const monacoShown = painted !== null && painted === handle;
+  const hintId = useId();
+  const tabEscape = useTabEscape(handle, hintId);
+  const hintShown = tabEscape.mode === "leaves";
 
   useEffect(() => {
     if (!needed) return;
@@ -162,13 +167,14 @@ export function EditorSurface({
     const point = pointer.current;
     pointer.current = null;
     if (point) {
+      tabEscape.markPointer();
       const target = painted.editor.getTargetAtClientPoint(point.x, point.y);
       if (target?.position) painted.editor.setPosition(target.position);
     }
     if (focusOnShow.current) painted.editor.focus();
     focusOnShow.current = false;
     replayKeys(painted.editor, pendingKeys.current.splice(0));
-  }, [painted]);
+  }, [painted, tabEscape.markPointer]);
 
   useEffect(() => {
     if (!handle) return;
@@ -247,8 +253,12 @@ export function EditorSurface({
       className={styles.root}
       style={layoutVariables}
       onPointerEnter={() => setIntent(true)}
+      onPointerDownCapture={tabEscape.markPointer}
     >
       <div ref={hostRef} className={styles.host} />
+      <p id={hintId} data-part="code-editor-hint" data-visible={hintShown} className={styles.hint}>
+        {tabHint(tabEscape.mode, isMacPlatform())}
+      </p>
       {monacoShown ? null : (
         <StaticCode
           ref={staticRef}
