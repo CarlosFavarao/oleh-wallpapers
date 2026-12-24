@@ -13,10 +13,8 @@ export function Switch({ label, checked, onChange, disabled, describedBy }: Swit
   const id = useId();
 
   return (
-    <div data-part="switch" className={styles.switch}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
+    <label htmlFor={id} data-part="switch" className={styles.switch}>
+      <span className={styles.label}>{label}</span>
       <button
         id={id}
         type="button"
@@ -31,6 +29,6 @@ export function Switch({ label, checked, onChange, disabled, describedBy }: Swit
           <span data-part="switch-thumb" className={styles.thumb} />
         </span>
       </button>
-    </div>
+    </label>
   );
 }

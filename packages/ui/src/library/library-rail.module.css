@@ -40,7 +40,9 @@
 .create,
 .showAll {
   cursor: pointer;
-  transition: border-color var(--motion-fast) var(--ease);
+  transition:
+    border-color var(--motion-fast) var(--ease),
+    outline-color var(--motion-fast) var(--ease);
 }
 
 .thumb {
@@ -48,6 +50,12 @@
   border: 0;
   border-radius: var(--radius-stage);
   background: none;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+.thumb:hover {
+  outline-color: var(--color-line-strong);
 }
 
 .thumb[aria-current="true"] {
