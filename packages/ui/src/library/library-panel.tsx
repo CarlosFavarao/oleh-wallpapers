@@ -56,6 +56,7 @@ export function LibraryPanel({
     <section
       ref={panel}
       role="dialog"
+      aria-modal="true"
       aria-label="Library"
       tabIndex={-1}
       data-part="library-panel"

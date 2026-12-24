@@ -6,12 +6,14 @@ import {
   type LibraryStoreError,
 } from "@oleh-wallpapers/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Boot } from "./boot";
 import { exportDraft } from "./export-draft";
 import { Gallery } from "./gallery";
 import { COMPACT_QUERY, useMediaQuery } from "./media-query";
 import { NewMenu } from "./new-menu";
 import type { PlaygroundNotice } from "./notice-list";
+import { pageLayers } from "./page-layers";
 import styles from "./playground.module.css";
 import { insertPrefetchLinks, prefetchAfterFirstFrame } from "./prefetch-editor";
 import { usePreviewSource } from "./preview-source";
@@ -102,9 +104,11 @@ export function Playground({ boot }: { boot: Boot }) {
   }, [focusEditor]);
 
   const closeDrawer = () => {
-    setDrawerOpen(false);
+    flushSync(() => setDrawerOpen(false));
     editButton.current?.focus();
   };
+
+  const layers = pageLayers({ libraryOpen, drawerOpen: compact && drawerOpen });
 
   const notices: PlaygroundNotice[] = [];
   if (!boot.persistent) {
@@ -148,10 +152,10 @@ export function Playground({ boot }: { boot: Boot }) {
 
   return (
     <div className={styles.app}>
-      <a href="#editor" className={styles.skip}>
+      <a href="#editor" inert={layers.rail} className={styles.skip}>
         Skip to editor
       </a>
-      <div className={styles.rail}>
+      <div inert={layers.rail} className={styles.rail}>
         <LibraryRail
           store={boot.store}
           revision={playground.revision}
@@ -181,6 +185,7 @@ export function Playground({ boot }: { boot: Boot }) {
           setPlayback("playing");
           setPreviewKey((key) => key + 1);
         }}
+        inert={layers.gallery}
         stageRef={fullscreen.stageRef}
         stageMode={fullscreen.mode}
         actions={
@@ -215,6 +220,7 @@ export function Playground({ boot }: { boot: Boot }) {
         onParamChange={playground.setParam}
         onParamsReset={playground.resetParams}
         notices={notices}
+        blocked={layers.side}
         drawer={compact ? { open: drawerOpen, onClose: closeDrawer } : null}
       />
       {libraryOpen ? (

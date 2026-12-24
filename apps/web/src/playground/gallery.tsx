@@ -3,6 +3,7 @@ import { Button, Preview, type PreviewProps, type PreviewStatus } from "@oleh-wa
 import type { ReactNode, Ref } from "react";
 import styles from "./gallery.module.css";
 import { useGpuWarm } from "./gpu-warmup";
+import type { GalleryInert } from "./page-layers";
 import { type StatusStore, useStatus } from "./status-store";
 import type { FullscreenMode } from "./use-fullscreen";
 import { wallpaperMode } from "./wallpaper-mode";
@@ -27,6 +28,7 @@ export type GalleryProps = {
   actions: ReactNode;
   stageRef: Ref<HTMLDivElement>;
   stageMode: FullscreenMode;
+  inert: GalleryInert;
 };
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -83,7 +85,7 @@ export function Gallery(props: GalleryProps) {
   const { manifest, preview, stageRef, stageMode } = props;
   const gpuWarm = useGpuWarm();
   return (
-    <main data-part="gallery" className={styles.gallery}>
+    <main data-part="gallery" inert={props.inert === "page"} className={styles.gallery}>
       <header className={styles.header}>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>{manifest.name}</h1>

@@ -30,6 +30,7 @@ export type SidePanelProps = {
   onParamChange: (key: string, value: ParamInput) => void;
   onParamsReset: () => void;
   notices: readonly PlaygroundNotice[];
+  blocked: boolean;
   drawer: { open: boolean; onClose: () => void } | null;
 };
 
@@ -46,7 +47,7 @@ export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePa
       data-part="side-panel"
       data-drawer={drawer !== null}
       data-open={drawer?.open ?? true}
-      inert={hidden}
+      inert={hidden || props.blocked}
       className={styles.panel}
       onKeyDown={(event) => {
         if (event.key === "Escape" && drawer?.open && !event.defaultPrevented) drawer.onClose();
