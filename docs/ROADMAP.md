@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M2 · Playground (em andamento) |
-| **Último PR mergeado** | #29 · `ci(repo): skip the pages deploy for docs-only pushes` |
-| **Em andamento** | M2-12 (Lighthouse ≥ 90; hoje 77) |
+| **Último PR mergeado** | #30 · `perf(web): bring the playground to lighthouse 90+` |
+| **Em andamento** | Fechamento do M2 (verificação do operador e GIF) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M2.md` |
 | **Bloqueios** | nenhum |
@@ -154,7 +154,7 @@ Como usar:
 - [ ] Caracteres de desenho de caixa (`─│┌`) emendam entre células, conferido pelo operador (veio do M1)
 - [ ] Erro de sintaxe e exceção em runtime mostram mensagem e linha sem quebrar o editor
 - [ ] Todo brief de UI passou por `/web-design-guidelines` no review, com os achados tratados ou descartados com motivo
-- [ ] Lighthouse de performance ≥ 90 na página inicial
+- [x] Lighthouse de performance ≥ 90 na página inicial (site publicado, 2026-12-23: mobile 99, desktop 100)
 - [ ] GIF de 10 s do playground gravado para o post
 
 ---
@@ -303,6 +303,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-23 | M2-12 integrado (#30): o editor mostra uma superfície estática até a intenção de editar (Monaco carrega no hover, foco, clique, "Go to line" ou marcador; teclas digitadas antes são reaplicadas) e a GPU é aquecida num worker antes do preview montar. O perfil mostrou que o custo era subir o processo de GPU no primeiro `getContext`, não compilar shaders. Duas rodadas de review (teclas perdidas na troca). Lighthouse no site publicado: mobile 99, desktop 100, TBT 0–10 ms. |
 | 2026-12-23 | Pages ativado pelo operador; site no ar em `carlosfavarao.github.io/oleh-wallpapers/`, conferido no Edge (plasma rodando, fontes, CSP, console limpo, nenhuma requisição fora do `github.io`). Lighthouse: performance 77 (mobile e desktop), acessibilidade e boas práticas 100. TBT alto por Monaco carregado na abertura e compilação de shaders numa tarefa só. Aberto o M2-12. Fora de brief: #28 corrige dois testes de preview intermitentes (liam o canvas WebGL fora da chamada de desenho) e #29 faz o Pages ignorar pushes só de docs. |
 | 2026-12-22 | M2-11 integrado (#27): CSP em `<meta>` só no build, com `connect-src 'none'` herdada pelo Worker de blob, e workflow do Pages com base `/oleh-wallpapers/`. Aprovado na primeira rodada. A CSP bloqueou fontes pequenas inlinadas como `data:`; agora fonte nunca é inlinada. Exemplos com rótulos em inglês. O primeiro deploy falhou com 404: falta o operador ativar o Pages. |
 | 2026-12-22 | M2-10 integrado (#26): o playground substitui a demo, no layout da Galeria, com autosave, "+" com modelos de célula e grade, e tela cheia. Duas rodadas de review. O review pegou quatro bugs de estado: cópia de exemplo perdendo o id livre, remover desfeito pelo autosave, edição perdida ao clicar na miniatura ativa e o salvamento no `pagehide` que não terminava (a store passou a manter uma conexão aberta e dar `commit()`). Dívidas novas no plano. |

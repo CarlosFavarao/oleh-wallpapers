@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum |
 | Modelo sugerido | Opus (trabalho de performance, `.claude/pstack-models.md`) |
 | Skills | `/frontend-design` só se mexer na aparência, dentro de `docs/design.md` |
-| Status | pendente |
+| Status | merged |
 
 ## Objetivo
 
