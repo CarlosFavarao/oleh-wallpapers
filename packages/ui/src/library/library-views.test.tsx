@@ -385,3 +385,8 @@ test("Dismiss clears the notice about a store that failed to load", async () => 
   fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+test("the panel is a modal dialog", async () => {
+  await renderPanel([]);
+  expect(screen.getByRole("dialog", { name: "Library" }).getAttribute("aria-modal")).toBe("true");
+});
