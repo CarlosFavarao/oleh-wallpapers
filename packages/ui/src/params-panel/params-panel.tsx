@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Button, ChipGroup, ColorField, Slider, Switch } from "../primitives";
 import {
   defaultParamInputs,
@@ -78,6 +78,7 @@ function Control({ param, onChange, describedBy }: ControlProps) {
 
 export function ParamsPanel({ params, values, onChange, onReset }: ParamsPanelProps) {
   const titleId = useId();
+  const title = useRef<HTMLHeadingElement>(null);
   const resolved = resolveParams(params, values);
   const defaults = defaultParamInputs(params);
   const dirty = resolved.some(([key, param]) => param.value !== defaults[key]);
@@ -85,10 +86,16 @@ export function ParamsPanel({ params, values, onChange, onReset }: ParamsPanelPr
   return (
     <section data-part="params-panel" aria-labelledby={titleId} className={styles.panel}>
       <header className={styles.header}>
-        <h2 id={titleId} className={styles.title}>
+        <h2 ref={title} id={titleId} tabIndex={-1} className={styles.title}>
           Parameters
         </h2>
-        <Button disabled={!dirty} onClick={onReset}>
+        <Button
+          disabled={!dirty}
+          onClick={() => {
+            title.current?.focus();
+            onReset();
+          }}
+        >
           Reset
         </Button>
       </header>
