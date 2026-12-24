@@ -40,7 +40,8 @@ export function Playground({ boot }: { boot: Boot }) {
   const compact = useMediaQuery(COMPACT_QUERY);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const fullscreen = useFullscreen(!libraryOpen && !menuOpen);
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const fullscreen = useFullscreen(!libraryOpen && !menuOpen, fullscreenButton);
 
   const [playback, setPlayback] = useState<"playing" | "paused">("playing");
   const [tab, setTab] = useState<EditorTab>("code");
@@ -72,7 +73,7 @@ export function Playground({ boot }: { boot: Boot }) {
   );
 
   const goToLine = (line: number) => {
-    fullscreen.exit();
+    fullscreen.exit({ restoreFocus: false });
     setTab("code");
     setDrawerOpen(true);
     requestAnimationFrame(() =>
@@ -108,7 +109,11 @@ export function Playground({ boot }: { boot: Boot }) {
     editButton.current?.focus();
   };
 
-  const layers = pageLayers({ libraryOpen, drawerOpen: compact && drawerOpen });
+  const layers = pageLayers({
+    libraryOpen,
+    drawerOpen: compact && drawerOpen,
+    fullscreen: fullscreen.mode,
+  });
 
   const notices: PlaygroundNotice[] = [];
   if (!boot.persistent) {
@@ -198,7 +203,9 @@ export function Playground({ boot }: { boot: Boot }) {
                 Edit
               </Button>
             </span>
-            <Button onClick={fullscreen.toggle}>Fullscreen</Button>
+            <Button ref={fullscreenButton} onClick={fullscreen.toggle}>
+              Fullscreen
+            </Button>
             <Button variant="primary" onClick={runExport}>
               Export
             </Button>

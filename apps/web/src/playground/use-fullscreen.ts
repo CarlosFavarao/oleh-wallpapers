@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { leftFullscreen } from "./fullscreen-focus";
 import { isFullscreenShortcut } from "./fullscreen-key";
+import { wrapTarget } from "./tab-cycle";
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export type FullscreenMode = "inline" | "native" | "window";
 
@@ -7,18 +12,24 @@ export type Fullscreen = {
   mode: FullscreenMode;
   stageRef: React.RefObject<HTMLDivElement | null>;
   toggle: () => void;
-  exit: () => void;
+  exit: (options?: { restoreFocus: boolean }) => void;
 };
 
-export function useFullscreen(shortcutEnabled: boolean): Fullscreen {
+export function useFullscreen(
+  shortcutEnabled: boolean,
+  returnTo: React.RefObject<HTMLElement | null>,
+): Fullscreen {
   const stageRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<FullscreenMode>("inline");
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const opener = useRef<HTMLElement | null>(null);
 
   const enter = useCallback(async () => {
     const stage = stageRef.current;
     if (!stage) return;
+    const active = document.activeElement;
+    opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
     try {
       await stage.requestFullscreen();
     } catch {
@@ -26,7 +37,8 @@ export function useFullscreen(shortcutEnabled: boolean): Fullscreen {
     }
   }, []);
 
-  const exit = useCallback(() => {
+  const exit = useCallback((options?: { restoreFocus: boolean }) => {
+    if (options?.restoreFocus === false) opener.current = null;
     if (modeRef.current === "native") void document.exitFullscreen().catch(() => undefined);
     setMode((current) => (current === "window" ? "inline" : current));
   }, []);
@@ -45,6 +57,40 @@ export function useFullscreen(shortcutEnabled: boolean): Fullscreen {
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  const previousMode = useRef(mode);
+  useEffect(() => {
+    const previous = previousMode.current;
+    previousMode.current = mode;
+    if (mode === "inline") {
+      if (!leftFullscreen(previous, mode)) return;
+      const target = opener.current ?? returnTo.current;
+      opener.current = null;
+      if (target?.isConnected) target.focus();
+    } else {
+      stageRef.current?.focus();
+    }
+  }, [mode, returnTo]);
+
+  useEffect(() => {
+    if (mode === "inline") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const stage = stageRef.current;
+      if (!stage) return;
+      const items = [...stage.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const target = wrapTarget(items, document.activeElement, event.shiftKey);
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      } else if (items.length === 0) {
+        event.preventDefault();
+        stage.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mode]);
 
   useEffect(() => {
     if (mode !== "window") return;
