@@ -23,9 +23,10 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
+  align-self: stretch;
   min-height: 0;
   margin: 0;
-  padding: var(--space-1) 0;
+  padding: var(--space-2);
   overflow-y: auto;
   list-style: none;
 }
@@ -88,6 +89,17 @@
 .showAll:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+.thumb:focus-visible {
+  outline-color: var(--color-text);
+}
+
+.thumb[aria-current="true"]:focus-visible {
+  outline-color: var(--color-accent);
+  box-shadow:
+    0 0 0 4px var(--color-surface),
+    0 0 0 6px var(--color-text);
 }
 
 .alert {
