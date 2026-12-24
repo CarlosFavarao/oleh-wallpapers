@@ -90,7 +90,7 @@ Componentes React compartilhados pelo playground e pelo app desktop.
 
 ## apps/web
 
-Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI.
+Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI (`.github/workflows/pages.yml`, base `/oleh-wallpapers/`). O Pages não manda cabeçalhos, então a CSP vai num `<meta>` inserido no build (`apps/web/csp.ts`): `connect-src 'none'`, herdada pelo Worker de blob do runtime (ADR 0007). O Monaco carrega só na primeira intenção de editar; até lá o editor mostra uma superfície estática igual.
 
 ## apps/desktop
 
