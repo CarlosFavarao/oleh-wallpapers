@@ -3,11 +3,18 @@ import cellCode from "@oleh-wallpapers/wallpapers/templates/cell/main.js?raw";
 import cellManifest from "@oleh-wallpapers/wallpapers/templates/cell/manifest.json";
 import gridCode from "@oleh-wallpapers/wallpapers/templates/grid/main.js?raw";
 import gridManifest from "@oleh-wallpapers/wallpapers/templates/grid/manifest.json";
+import nodesGraph from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
+import nodesCode from "@oleh-wallpapers/wallpapers/templates/nodes/main.js?raw";
+import nodesManifest from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
 import { bundledPackage } from "./bundled-wallpapers";
 
-export type TemplateKind = "cell" | "grid";
+export type TemplateKind = "nodes" | "cell" | "grid";
 
-const TEMPLATES: Record<TemplateKind, { manifest: Record<string, unknown>; code: string }> = {
+const TEMPLATES: Record<
+  TemplateKind,
+  { manifest: Record<string, unknown>; code: string; graph?: unknown }
+> = {
+  nodes: { manifest: nodesManifest, code: nodesCode, graph: nodesGraph },
   cell: { manifest: cellManifest, code: cellCode },
   grid: { manifest: gridManifest, code: gridCode },
 };
@@ -40,6 +47,7 @@ export function newEntryFromTemplate(
       name: untitledName(number),
     },
     template.code,
+    template.graph,
   );
   return { id: newWallpaperId(), origin: "user", updatedAt: Date.now(), pkg };
 }

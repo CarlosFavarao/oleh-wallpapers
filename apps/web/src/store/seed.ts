@@ -7,10 +7,10 @@ import {
 import { EXAMPLE_PACKAGES } from "./bundled-wallpapers";
 
 function exampleEntries(): LibraryEntry[] {
-  return EXAMPLE_PACKAGES.map((pkg) => {
+  return EXAMPLE_PACKAGES.map((pkg, index) => {
     const id = parseWallpaperId(`example-${pkg.manifest.id}`);
     if (!id) throw new Error(`Invalid bundled example id: ${pkg.manifest.id}`);
-    return { id, origin: "example", updatedAt: 0, pkg };
+    return { id, origin: "example", updatedAt: EXAMPLE_PACKAGES.length - index, pkg };
   });
 }
 

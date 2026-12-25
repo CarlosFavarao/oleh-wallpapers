@@ -20,6 +20,20 @@ test("opens the first example in an empty library", async () => {
   expect(boot.initial.id).toBe("example-plasma");
 });
 
+test("opens Plasma when the store lists the examples in key order", async () => {
+  const memory = createMemoryLibraryStore();
+  const alphabetical: LibraryStore = {
+    ...memory,
+    list: async () => {
+      const listed = await memory.list();
+      if (!listed.ok) return listed;
+      return { ok: true, value: [...listed.value].sort((a, b) => a.id.localeCompare(b.id)) };
+    },
+  };
+  const boot = await bootPlayground(() => alphabetical);
+  expect(boot.initial.id).toBe("example-plasma");
+});
+
 test("opens the most recent user entry", async () => {
   const store = createMemoryLibraryStore();
   const first = await bootPlayground(() => store);

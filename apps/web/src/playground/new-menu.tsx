@@ -9,6 +9,7 @@ export type NewMenuProps = {
 };
 
 const CHOICES: readonly { kind: TemplateKind; label: string }[] = [
+  { kind: "nodes", label: "Nodes" },
   { kind: "cell", label: "Cell mode" },
   { kind: "grid", label: "Grid mode" },
 ];

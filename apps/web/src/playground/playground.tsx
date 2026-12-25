@@ -1,6 +1,7 @@
 import { Button, type EditorMarker, LibraryPanel, LibraryRail } from "@oleh-wallpapers/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { TemplateKind } from "../store/templates";
 import type { Boot } from "./boot";
 import { exportDraft } from "./export-draft";
 import { focusCodeEditor, focusNodeStage } from "./focus-targets";
@@ -155,7 +156,7 @@ export function Playground({ boot }: { boot: Boot }) {
     );
   };
 
-  const createAndClose = async (kind: "cell" | "grid") => {
+  const createAndClose = async (kind: TemplateKind) => {
     setMenuOpen(false);
     setLibraryOpen(false);
     await playground.createFromTemplate(kind);
