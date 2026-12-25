@@ -13,6 +13,7 @@ test("the public api exposes exactly the runtime values the apps need", () => {
     "WallpaperHost",
     "outputType",
     "paramsDeclaration",
+    "parseGraph",
     "parseManifest",
     "readPackage",
     "resolveParams",

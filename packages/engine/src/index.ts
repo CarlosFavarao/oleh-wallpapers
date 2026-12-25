@@ -18,6 +18,7 @@ export type {
   NodeId,
   PortRef,
 } from "./graph/graph";
+export { parseGraph } from "./graph/graph";
 export type { GridBuffers, GridSize } from "./grid-buffers";
 export type {
   Manifest,
