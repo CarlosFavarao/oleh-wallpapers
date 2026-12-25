@@ -111,8 +111,8 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
       `.react-flow__node[data-id="${CSS.escape(focusId)}"]`,
     );
     if (!element) return;
-    pendingFocus.current = null;
     element.focus(KEEP_SCROLL);
+    if (document.activeElement === element) pendingFocus.current = null;
   });
 
   const announce = useCallback((text: string) => {
@@ -256,7 +256,17 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
 
   return (
     <div data-part="node-editor" data-state="ready" className={styles.root}>
-      <div ref={stage} tabIndex={-1} className={styles.stage}>
+      <div
+        ref={stage}
+        tabIndex={-1}
+        className={styles.stage}
+        onFocusCapture={(event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement)) return;
+          const node = target.closest<HTMLElement>(".react-flow__node");
+          if (node && node.dataset.id !== pendingFocus.current) pendingFocus.current = null;
+        }}
+      >
         <div className={styles.addNode}>
           <Button ref={addButton} onClick={() => setPaletteOpen(true)}>
             Add node
@@ -283,6 +293,7 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
             stage.current?.focus(KEEP_SCROLL);
           }}
           onNodeClick={() => {
+            pendingFocus.current = null;
             setPaletteOpen(false);
             focusStageUnlessInside();
           }}
