@@ -19,6 +19,7 @@ export type ParamsPanelProps = {
   values: ParamInputs;
   onChange: (key: string, value: ParamInput) => void;
   onReset: () => void;
+  disclosure?: { open: boolean; onOpenChange: (open: boolean) => void } | undefined;
 };
 
 type ControlProps = {
@@ -76,46 +77,73 @@ function Control({ param, onChange, describedBy }: ControlProps) {
   }
 }
 
-export function ParamsPanel({ params, values, onChange, onReset }: ParamsPanelProps) {
+export function ParamsPanel({ params, values, onChange, onReset, disclosure }: ParamsPanelProps) {
   const titleId = useId();
-  const title = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const toggle = useRef<HTMLElement>(null);
   const resolved = resolveParams(params, values);
   const defaults = defaultParamInputs(params);
   const dirty = resolved.some(([key, param]) => param.value !== defaults[key]);
 
+  const resetButton = (
+    <Button
+      disabled={!dirty}
+      onClick={() => {
+        (toggle.current ?? heading.current)?.focus();
+        onReset();
+      }}
+    >
+      Reset
+    </Button>
+  );
+
+  const body =
+    resolved.length === 0 ? (
+      <p className={styles.empty}>This wallpaper has no parameters.</p>
+    ) : (
+      <div className={styles.list}>
+        {resolved.map(([key, param]) => (
+          <ParamRow key={key} description={param.spec.description} restart={param.spec.restart}>
+            {(describedBy) => (
+              <Control
+                param={param}
+                describedBy={describedBy}
+                onChange={(next) => onChange(key, next)}
+              />
+            )}
+          </ParamRow>
+        ))}
+      </div>
+    );
+
+  if (disclosure) {
+    return (
+      <section data-part="params-panel" aria-labelledby={titleId} className={styles.panel}>
+        <details
+          open={disclosure.open}
+          onToggle={(event) => disclosure.onOpenChange(event.currentTarget.open)}
+        >
+          <summary ref={toggle} id={titleId} className={styles.summary}>
+            Parameters
+          </summary>
+          <div className={styles.detailsBody}>
+            <div className={styles.detailsActions}>{resetButton}</div>
+            {body}
+          </div>
+        </details>
+      </section>
+    );
+  }
+
   return (
     <section data-part="params-panel" aria-labelledby={titleId} className={styles.panel}>
       <header className={styles.header}>
-        <h2 ref={title} id={titleId} tabIndex={-1} className={styles.title}>
+        <h2 ref={heading} id={titleId} tabIndex={-1} className={styles.title}>
           Parameters
         </h2>
-        <Button
-          disabled={!dirty}
-          onClick={() => {
-            title.current?.focus();
-            onReset();
-          }}
-        >
-          Reset
-        </Button>
+        {resetButton}
       </header>
-      {resolved.length === 0 ? (
-        <p className={styles.empty}>This wallpaper has no parameters.</p>
-      ) : (
-        <div className={styles.list}>
-          {resolved.map(([key, param]) => (
-            <ParamRow key={key} description={param.spec.description} restart={param.spec.restart}>
-              {(describedBy) => (
-                <Control
-                  param={param}
-                  describedBy={describedBy}
-                  onChange={(next) => onChange(key, next)}
-                />
-              )}
-            </ParamRow>
-          ))}
-        </div>
-      )}
+      {body}
     </section>
   );
 }

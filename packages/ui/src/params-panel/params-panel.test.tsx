@@ -208,3 +208,25 @@ test("reset moves focus to the panel title so the disabled button does not drop 
 
   expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Parameters" }));
 });
+
+test("with a disclosure, the title is a summary that reports opening and closing", () => {
+  const onOpenChange = vi.fn();
+  render(
+    <ParamsPanel
+      params={PARAMS}
+      values={defaultParamInputs(PARAMS)}
+      onChange={vi.fn()}
+      onReset={vi.fn()}
+      disclosure={{ open: true, onOpenChange }}
+    />,
+  );
+  const summary = screen.getByText("Parameters");
+  expect(summary.tagName).toBe("SUMMARY");
+  const details = summary.closest("details") as HTMLDetailsElement;
+  expect(details.open).toBe(true);
+  expect(screen.getByRole("region", { name: "Parameters" })).toBeTruthy();
+
+  details.open = false;
+  fireEvent(details, new Event("toggle"));
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});

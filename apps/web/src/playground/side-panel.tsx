@@ -12,7 +12,7 @@ import {
   type TabItem,
   Tabs,
 } from "@oleh-wallpapers/ui";
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef, type ReactNode, useState } from "react";
 import { NoticeList, type PlaygroundNotice } from "./notice-list";
 import styles from "./side-panel.module.css";
 import { UndoBar } from "./undo-bar";
@@ -28,6 +28,7 @@ export type NodeWallpaper = {
 };
 
 export type SidePanelProps = {
+  session: number;
   tab: EditorTab;
   onTabChange: (tab: EditorTab) => void;
   code: string;
@@ -126,15 +127,25 @@ function tabItems(props: SidePanelProps, stageParams: ReactNode): TabItem<Editor
 export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePanel(props, ref) {
   const { drawer } = props;
   const hidden = drawer !== null && !drawer.open;
+  const [stored, setStored] = useState({ session: props.session, open: true });
+  const paramsOpen = stored.session === props.session ? stored.open : true;
+  const paramsInStage = props.tab === "nodes" && props.nodes !== null;
   const params = (
     <ParamsPanel
+      disclosure={
+        paramsInStage
+          ? {
+              open: paramsOpen,
+              onOpenChange: (open) => setStored({ session: props.session, open }),
+            }
+          : undefined
+      }
       params={props.manifest.params}
       values={props.params}
       onChange={props.onParamChange}
       onReset={props.onParamsReset}
     />
   );
-  const paramsInStage = props.tab === "nodes" && props.nodes !== null;
   const items = tabItems(props, paramsInStage ? params : null);
 
   return (

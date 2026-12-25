@@ -222,6 +222,7 @@ export function Playground({ boot }: { boot: Boot }) {
       />
       <SidePanel
         ref={panel}
+        session={state.session}
         tab={activeTab}
         onTabChange={setTab}
         code={draft.code}
