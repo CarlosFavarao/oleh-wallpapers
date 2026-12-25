@@ -60,3 +60,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M3-02-graph-compiler](M3-02-graph-compiler.md) | engine-core | M3-01 | M3-03 | pendente |
 | [M3-03-node-editor](M3-03-node-editor.md) | ui | M3-01 | M3-02, M3-04 | pendente |
 | [M3-04-node-examples](M3-04-node-examples.md) | wallpapers | M3-02 | M3-03 | pendente |
+| [M3-05-playground-nodes](M3-05-playground-nodes.md) | web | M3-03, M3-04 | nenhum | pendente |
