@@ -18,6 +18,7 @@ export type CodeEditorProps = {
   markers: readonly EditorMarker[];
   revealLine?: RevealRequest | undefined;
   label: string;
+  readOnly?: boolean;
 };
 
 export function CodeEditor({
@@ -27,6 +28,7 @@ export function CodeEditor({
   markers,
   revealLine,
   label,
+  readOnly = false,
 }: CodeEditorProps) {
   const [handle, setHandle] = useState<EditorHandle | null>(null);
   const types = useRef<WallpaperTypes | null>(null);
@@ -60,6 +62,7 @@ export function CodeEditor({
       label={label}
       markers={markers}
       revealLine={revealLine}
+      readOnly={readOnly}
       onReady={setHandle}
     />
   );

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Boot } from "./boot";
 import { exportDraft } from "./export-draft";
+import { focusCodeEditor, focusNodeStage } from "./focus-targets";
 import { Gallery } from "./gallery";
 import { COMPACT_QUERY, useMediaQuery } from "./media-query";
 import { NewMenu } from "./new-menu";
@@ -35,7 +36,9 @@ export function Playground({ boot }: { boot: Boot }) {
   const fullscreen = useFullscreen(!libraryOpen && !menuOpen, fullscreenButton);
 
   const [playback, setPlayback] = useState<"playing" | "paused">("playing");
-  const [tab, setTab] = useState<EditorTab>("code");
+  const isNodeWallpaper = draft.graph !== null;
+  const [tab, setTab] = useState<EditorTab>(isNodeWallpaper ? "nodes" : "code");
+  const activeTab: EditorTab = tab === "nodes" && !isNodeWallpaper ? "code" : tab;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [reveal, setReveal] = useState<Reveal | undefined>(undefined);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -47,6 +50,14 @@ export function Playground({ boot }: { boot: Boot }) {
   useEffect(() => {
     document.title = `${manifest.name} · Oleh Wallpapers`;
   }, [manifest.name]);
+
+  const tabScope = `${state.openings}:${isNodeWallpaper}`;
+  const [seenTabScope, setSeenTabScope] = useState(tabScope);
+  if (seenTabScope !== tabScope) {
+    setSeenTabScope(tabScope);
+    if (isNodeWallpaper) setTab("nodes");
+    else if (tab === "nodes") setTab("code");
+  }
 
   useEffect(() => {
     if (!compact && drawerOpen) setDrawerOpen(false);
@@ -73,17 +84,11 @@ export function Playground({ boot }: { boot: Boot }) {
   };
 
   const focusEditor = useCallback(() => {
-    setTab("code");
+    setTab(isNodeWallpaper ? "nodes" : "code");
     setDrawerOpen(true);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const input = panel.current?.querySelector<HTMLElement>(
-          '[data-part="code-editor"] textarea, [data-part="code-editor-static"]',
-        );
-        (input ?? panel.current)?.focus();
-      }),
-    );
-  }, []);
+    if (isNodeWallpaper) focusNodeStage(panel.current);
+    else focusCodeEditor(panel.current);
+  }, [isNodeWallpaper]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -147,7 +152,7 @@ export function Playground({ boot }: { boot: Boot }) {
   };
 
   return (
-    <div className={styles.app}>
+    <div className={styles.app} data-wide={activeTab === "nodes"}>
       <a href="#editor" inert={layers.rail} className={styles.skip}>
         Skip to editor
       </a>
@@ -206,10 +211,20 @@ export function Playground({ boot }: { boot: Boot }) {
       />
       <SidePanel
         ref={panel}
-        tab={tab}
+        tab={activeTab}
         onTabChange={setTab}
         code={draft.code}
         onCodeChange={playground.editCode}
+        nodes={
+          draft.graph
+            ? {
+                graph: draft.graph,
+                errors: draft.graphErrors,
+                session: state.session,
+                onGraphChange: playground.editGraph,
+              }
+            : null
+        }
         manifest={manifest}
         manifestText={draft.manifestText}
         onManifestChange={playground.editManifest}

@@ -62,6 +62,10 @@
       visibility var(--motion-base);
   }
 
+  .panel[data-wide="true"] {
+    width: 100vw;
+  }
+
   .panel[data-open="false"] {
     visibility: hidden;
     transform: translateX(100%);

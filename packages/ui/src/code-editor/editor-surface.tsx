@@ -26,6 +26,7 @@ export type EditorSurfaceProps = {
   label: string;
   markers: readonly EditorMarker[];
   revealLine?: RevealRequest | undefined;
+  readOnly?: boolean;
   onReady?: ((handle: EditorHandle | null) => void) | undefined;
 };
 
@@ -56,6 +57,7 @@ export function EditorSurface({
   label,
   markers,
   revealLine,
+  readOnly = false,
   onReady,
 }: EditorSurfaceProps) {
   const theme = useTheme();
@@ -69,8 +71,8 @@ export function EditorSurface({
   const [runtime, setRuntime] = useState<MonacoRuntime | null>(null);
   const [handle, setHandle] = useState<EditorHandle | null>(null);
   const [painted, setPainted] = useState<EditorHandle | null>(null);
-  const latest = useRef({ value, onChange, onReady, theme, label });
-  latest.current = { value, onChange, onReady, theme, label };
+  const latest = useRef({ value, onChange, onReady, theme, label, readOnly });
+  latest.current = { value, onChange, onReady, theme, label, readOnly };
   const needed = intent || markers.length > 0 || revealLine !== undefined;
   const monacoShown = painted !== null && painted === handle;
   const hintId = useId();
@@ -102,6 +104,7 @@ export function EditorSurface({
       model,
       theme: monacoThemeId(initial.theme),
       ariaLabel: initial.label,
+      readOnly: initial.readOnly,
       fontFamily: initial.theme.fonts.mono,
       fontSize: FONT_SIZE,
       lineHeight: LINE_HEIGHT,
@@ -188,6 +191,10 @@ export function EditorSurface({
   useEffect(() => {
     handle?.editor.updateOptions({ ariaLabel: label });
   }, [handle, label]);
+
+  useEffect(() => {
+    handle?.editor.updateOptions({ readOnly });
+  }, [handle, readOnly]);
 
   useEffect(() => {
     if (!handle || handle.model.getValue() === value) return;

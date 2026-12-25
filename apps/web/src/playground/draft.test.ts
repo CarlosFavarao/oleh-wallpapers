@@ -513,4 +513,26 @@ describe("node graphs", () => {
     });
     expect(draftEntry(state.draft, 5).pkg.graph).toBe(graph);
   });
+
+  test("forking an example by editing its graph keeps the session", () => {
+    const start = initialState(nodesEntry("example", "example-nodes"));
+    const state = run(start, {
+      type: "edit-graph",
+      graph: withRemapMin(nodesGraph(), 2),
+      fork: fork(),
+    });
+    expect(state.draft.entry.id).not.toBe(start.draft.entry.id);
+    expect(state.session).toBe(start.session);
+    expect(state.openings).toBe(start.openings);
+  });
+
+  test("opening counts as an opening and a replace of the open entry does not", () => {
+    const start = initialState(nodesEntry("user", "first"));
+    const opened = run(start, { type: "open", entry: nodesEntry("user", "second") });
+    expect(opened.openings).toBe(1);
+    expect(opened.session).toBe(1);
+    const replaced = run(opened, { type: "replace", entry: nodesEntry("user", "second") });
+    expect(replaced.openings).toBe(1);
+    expect(replaced.session).toBe(2);
+  });
 });
