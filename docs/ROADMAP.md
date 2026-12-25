@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M3 · Nós (em andamento) |
-| **Último PR mergeado** | #35 · `feat(wallpapers): add the aquarium node example` |
-| **Em andamento** | M3-05 (playground com nós) e M3-06 (custo da consulta de sprite) em paralelo |
+| **Último PR mergeado** | #36 · `perf(engine): keep sprite lookups in bounds` |
+| **Em andamento** | M3-05 (playground com nós), terceira rodada de review |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
@@ -212,6 +212,7 @@ Como usar:
 ### Performance
 
 - [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
+- [ ] Código gerado do grafo calcula uma vez por frame o que só depende de `ctx` (tempo, grade), em vez de por célula. O Aquário está em ~6,2 ms em 1080p e ~25 ms em 4K depois do M3-06; o perfil aponta os `Math.sin` do tempo como o maior custo restante
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
 
@@ -341,6 +342,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3-06 integrado (#36): `glyphAt` só lê dentro dos limites. Aquário de 13,7 para 6,2 ms por frame em 1080p (55,7 para 24,9 ms em 4K), resultado idêntico célula a célula; script de medição em `packages/engine/scripts/measure-frames.mjs`. Próxima alavanca registrada no M4 (Performance). |
 | 2026-12-25 | M3-03 (#34) e M3-04 (#35) integrados. `NodeEditor` com React Flow 13, paleta, propriedades pelo teclado e atribuição visível; quatro rodadas de review, quase todas de foco e teclado. Aquário em nós (213 nós: peixes, cardume, algas, bolhas) e modelo de nós, com `main.js` gerado por `build:graphs` e conferido em teste. O review mediu o Aquário a ~13 ms por frame em 1080p, metade no `glyphAt` do compilador: aberto o M3-06. |
 | 2026-12-25 | M3-02 integrado (#33): `compileGraph` gera `main.js` em modo célula, determinístico, com só os helpers usados. O grafo do plasma desenha igual ao plasma à mão, célula a célula, no `WallpaperHost` real. Review pediu guarda de não finitos (spec atualizada: `ramp`, `sprite` e nós de cor leem `NaN` e infinito como 0), literais com tipo forçado e exaustividade checada pelo tipo. Decisão: a atribuição do React Flow fica visível e discreta, porque a biblioteca pede que só assinantes Pro a escondam. |
 | 2026-12-25 | M3-01 integrado (#32): catálogo de 37 nós, `parseGraph` na fronteira, `validateGraph` e `graph.json` no `.oleh`. Quatro rodadas de review: ordem dos erros, chaves extras em paradas de gradiente, nó `null` derrubando o `readPackage`. A spec passou a exigir caracteres desenháveis em `chars` e `art`. A revisão final passou 3282 JSONs mutados sem exceção. |

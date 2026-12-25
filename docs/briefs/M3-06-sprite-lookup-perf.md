@@ -9,7 +9,7 @@
 | Pode rodar junto com | M3-05 |
 | Modelo sugerido | Opus (perf) |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged |
 
 ## Objetivo
 
