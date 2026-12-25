@@ -11,6 +11,7 @@ test("the public api exposes exactly the runtime values the apps need", () => {
     "GlyphRenderer",
     "NODE_CATALOG",
     "WallpaperHost",
+    "compileGraph",
     "outputType",
     "paramsDeclaration",
     "parseGraph",

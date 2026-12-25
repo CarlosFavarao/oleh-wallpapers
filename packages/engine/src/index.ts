@@ -8,6 +8,7 @@ export type {
   ValueSpec,
 } from "./graph/catalog";
 export { NODE_CATALOG, outputType } from "./graph/catalog";
+export { compileGraph } from "./graph/compile-graph";
 export type {
   GradientStop,
   Graph,
