@@ -1,0 +1,245 @@
+import { hexColorToNumber } from "../color";
+import type { Manifest } from "../manifest/manifest";
+import { NODE_CATALOG, type NodeType } from "./catalog";
+import type { HelperName } from "./generated-helpers";
+import type { GradientStop, GraphNode } from "./graph";
+import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
+
+export type NodeCode = {
+  readonly statements: readonly string[];
+  readonly outputs: Readonly<Record<string, string>>;
+};
+
+export type EmitScope = {
+  readonly tables: string[];
+  readonly helpers: Set<HelperName>;
+};
+
+type Input = (name: string) => string;
+type MathRule = { readonly helper?: HelperName; readonly expression: (input: Input) => string };
+
+const SOURCE_AND_SPECIAL_TYPES = [
+  "cell",
+  "time",
+  "param",
+  "number",
+  "color",
+  "char",
+  "gradient",
+  "ramp",
+  "sprite",
+  "noise",
+  "output",
+] as const;
+
+type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number]>;
+
+const FINITE_GUARDED: ReadonlySet<NodeType> = new Set([
+  "ramp",
+  "sprite",
+  "hsl",
+  "rgb",
+  "mixColor",
+  "gradient",
+]);
+
+const MATH: Record<MathType, MathRule> = {
+  add: { expression: (i) => `${i("a")} + ${i("b")}` },
+  subtract: { expression: (i) => `${i("a")} - ${i("b")}` },
+  multiply: { expression: (i) => `${i("a")} * ${i("b")}` },
+  divide: { expression: (i) => `${i("b")} === 0 ? 0 : ${i("a")} / ${i("b")}` },
+  mod: {
+    expression: (i) =>
+      `${i("b")} === 0 ? 0 : ${i("a")} - ${i("b")} * Math.floor(${i("a")} / ${i("b")})`,
+  },
+  power: { helper: "power", expression: (i) => `power(${i("a")}, ${i("b")})` },
+  sqrt: { expression: (i) => `${i("x")} < 0 ? 0 : Math.sqrt(${i("x")})` },
+  sin: { expression: (i) => `Math.sin(${i("x")})` },
+  cos: { expression: (i) => `Math.cos(${i("x")})` },
+  abs: { expression: (i) => `Math.abs(${i("x")})` },
+  floor: { expression: (i) => `Math.floor(${i("x")})` },
+  fract: { expression: (i) => `${i("x")} - Math.floor(${i("x")})` },
+  min: { expression: (i) => `Math.min(${i("a")}, ${i("b")})` },
+  max: { expression: (i) => `Math.max(${i("a")}, ${i("b")})` },
+  clamp: { expression: (i) => `Math.min(Math.max(${i("x")}, ${i("min")}), ${i("max")})` },
+  mix: { expression: (i) => `${i("a")} + (${i("b")} - ${i("a")}) * ${i("t")}` },
+  step: { expression: (i) => `${i("x")} < ${i("edge")} ? 0 : 1` },
+  smoothstep: {
+    helper: "smoothstep",
+    expression: (i) => `smoothstep(${i("edge0")}, ${i("edge1")}, ${i("x")})`,
+  },
+  remap: {
+    helper: "remap",
+    expression: (i) =>
+      `remap(${i("x")}, ${i("inMin")}, ${i("inMax")}, ${i("outMin")}, ${i("outMax")})`,
+  },
+  distance: {
+    helper: "distance",
+    expression: (i) => `distance(${i("x1")}, ${i("y1")}, ${i("x2")}, ${i("y2")})`,
+  },
+  hsl: { expression: (i) => `ctx.hsl(${i("h")}, ${i("s")}, ${i("l")})` },
+  rgb: { expression: (i) => `ctx.rgb(${i("r")}, ${i("g")}, ${i("b")})` },
+  mixColor: {
+    helper: "mixColor",
+    expression: (i) => `mixColor(${i("a")}, ${i("b")}, ${i("t")})`,
+  },
+  switchNumber: { expression: switchExpression },
+  switchColor: { expression: switchExpression },
+  switchChar: { expression: switchExpression },
+};
+
+const CELL_ACCESSORS: Readonly<Record<string, string>> = {
+  x: "cell.x",
+  y: "cell.y",
+  u: "cell.u",
+  v: "cell.v",
+  cols: "ctx.cols",
+  rows: "ctx.rows",
+  aspect: "ctx.aspect",
+};
+
+const TIME_ACCESSORS: Readonly<Record<string, string>> = {
+  time: "ctx.time",
+  frame: "ctx.frame",
+};
+
+function switchExpression(i: Input): string {
+  return `${i("when")} >= 0.5 ? ${i("a")} : ${i("b")}`;
+}
+
+function textValue(node: GraphNode, name: string): string {
+  const value = node.values?.[name];
+  if (typeof value === "string") return value;
+  const spec = NODE_CATALOG[node.type].values.find((entry) => entry.name === name);
+  return spec && "default" in spec && typeof spec.default === "string" ? spec.default : "";
+}
+
+function stopsValue(node: GraphNode): readonly GradientStop[] {
+  const value = node.values?.stops;
+  if (Array.isArray(value)) return value;
+  const spec = NODE_CATALOG[node.type].values.find((entry) => entry.kind === "stops");
+  return spec?.kind === "stops" ? spec.default : [];
+}
+
+function numberValue(node: GraphNode, name: string): number {
+  const value = node.values?.[name];
+  if (typeof value === "number") return value;
+  const catalog = NODE_CATALOG[node.type];
+  const input = catalog.inputs.find((entry) => entry.name === name);
+  if (typeof input?.default === "number") return input.default;
+  const spec = catalog.values.find((entry) => entry.name === name);
+  return spec?.kind === "number" ? spec.default : 0;
+}
+
+function declare(name: string, expression: string): NodeCode {
+  return { statements: [`const ${name} = ${expression};`], outputs: { value: name } };
+}
+
+function paramCode(
+  node: GraphNode,
+  prefix: string,
+  manifest: Manifest,
+  scope: EmitScope,
+): NodeCode {
+  const name = textValue(node, "name");
+  const access = `ctx.params[${stringLiteral(name)}]`;
+  const spec = manifest.params[name];
+  if (spec?.type === "boolean") return declare(`${prefix}_value`, `${access} ? 1 : 0`);
+  if (spec?.type === "select") {
+    const options = `${prefix}_options`;
+    scope.tables.push(`const ${options} = ${arrayLiteral(spec.options.map(stringLiteral))};`);
+    return declare(`${prefix}_value`, `${options}.indexOf(${access})`);
+  }
+  return { statements: [], outputs: { value: access } };
+}
+
+function gradientCode(node: GraphNode, prefix: string, input: Input, scope: EmitScope): NodeCode {
+  const stops = stopsValue(node);
+  scope.tables.push(
+    `const ${prefix}_positions = ${arrayLiteral(stops.map((stop) => numberLiteral(stop.at)))};`,
+    `const ${prefix}_colors = ${arrayLiteral(stops.map((stop) => colorLiteral(hexColorToNumber(stop.color))))};`,
+  );
+  scope.helpers.add("gradient");
+  return declare(
+    `${prefix}_value`,
+    `gradient(${input("t")}, ${prefix}_positions, ${prefix}_colors)`,
+  );
+}
+
+function rampCode(node: GraphNode, prefix: string, input: Input, scope: EmitScope): NodeCode {
+  const glyphs = [...textValue(node, "chars")];
+  scope.tables.push(`const ${prefix}_chars = ${arrayLiteral(glyphs.map(stringLiteral))};`);
+  const index = `Math.round(Math.min(Math.max(${input("t")}, 0), 1) * ${glyphs.length - 1})`;
+  return declare(`${prefix}_value`, `${prefix}_chars[${index}]`);
+}
+
+export type NodeEmitInput = {
+  readonly node: GraphNode;
+  readonly index: number;
+  readonly manifest: Manifest;
+  readonly scope: EmitScope;
+  readonly input: Input;
+  readonly isWired: (name: string) => boolean;
+};
+
+function guardNumbers(
+  node: GraphNode,
+  input: Input,
+  isWired: (name: string) => boolean,
+  scope: EmitScope,
+): Input {
+  if (!FINITE_GUARDED.has(node.type)) return input;
+  const numbers = new Set(
+    NODE_CATALOG[node.type].inputs
+      .filter((spec) => spec.type === "number")
+      .map((spec) => spec.name),
+  );
+  return (name) => {
+    if (!numbers.has(name) || !isWired(name)) return input(name);
+    scope.helpers.add("finite");
+    return `finite(${input(name)})`;
+  };
+}
+
+export function emitNode({
+  node,
+  index,
+  manifest,
+  scope,
+  input: rawInput,
+  isWired,
+}: NodeEmitInput): NodeCode {
+  const prefix = `n${index}`;
+  const input = guardNumbers(node, rawInput, isWired, scope);
+  switch (node.type) {
+    case "cell":
+      return { statements: [], outputs: CELL_ACCESSORS };
+    case "time":
+      return { statements: [], outputs: TIME_ACCESSORS };
+    case "param":
+      return paramCode(node, prefix, manifest, scope);
+    case "number":
+      return { statements: [], outputs: { value: numberLiteral(numberValue(node, "value")) } };
+    case "color":
+      return {
+        statements: [],
+        outputs: { value: colorLiteral(hexColorToNumber(textValue(node, "value"))) },
+      };
+    case "char":
+      return { statements: [], outputs: { value: stringLiteral(textValue(node, "value")) } };
+    case "gradient":
+      return gradientCode(node, prefix, input, scope);
+    case "ramp":
+      return rampCode(node, prefix, input, scope);
+    case "sprite":
+    case "noise":
+      return { statements: [], outputs: {} };
+    case "output":
+      return { statements: [], outputs: {} };
+    default: {
+      const rule = MATH[node.type];
+      if (rule.helper) scope.helpers.add(rule.helper);
+      return declare(`${prefix}_value`, rule.expression(input));
+    }
+  }
+}
