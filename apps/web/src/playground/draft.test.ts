@@ -1,10 +1,17 @@
-import { type Manifest, parseManifest } from "@oleh-wallpapers/engine";
+import {
+  compileGraph,
+  type Graph,
+  type Manifest,
+  parseGraph,
+  parseManifest,
+} from "@oleh-wallpapers/engine";
 import {
   type LibraryEntry,
   type ManifestParse,
   newWallpaperId,
   type WallpaperId,
 } from "@oleh-wallpapers/ui";
+import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import { assert, describe, expect, test } from "vitest";
 import {
   draftEntry,
@@ -363,5 +370,147 @@ describe("saving", () => {
       edits: 1,
     });
     expect(state).toBe(start);
+  });
+});
+
+const NODES_MANIFEST_JSON = {
+  apiVersion: 1,
+  id: "untitled",
+  name: "Untitled",
+  version: "1.0.0",
+  author: "Me",
+  params: { speed: { type: "number", label: "Speed", min: 0.1, max: 4, step: 0.1, default: 1 } },
+};
+
+function nodesGraph(): Graph {
+  const parsed = parseGraph(nodesGraphJson);
+  assert(parsed.ok);
+  return parsed.value;
+}
+
+function nodesEntry(origin: LibraryEntry["origin"], id = "entry"): LibraryEntry {
+  const manifest = manifestFrom(NODES_MANIFEST_JSON);
+  const graph = nodesGraph();
+  const compiled = compileGraph(graph, manifest);
+  assert(compiled.ok);
+  return {
+    id: id as WallpaperId,
+    origin,
+    updatedAt: 10,
+    pkg: { manifest, code: compiled.value, graph },
+  };
+}
+
+function withUnknownParam(graph: Graph): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) =>
+      node.id === "speed" ? { ...node, values: { name: "missing" } } : node,
+    ),
+  };
+}
+
+function withRemapMin(graph: Graph, inMin: number): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) =>
+      node.id === "level" ? { ...node, values: { ...node.values, inMin } } : node,
+    ),
+  };
+}
+
+describe("node graphs", () => {
+  test("opening keeps the stored code and reports no errors for a valid graph", () => {
+    const entryWithGraph = nodesEntry("user");
+    const state = initialState(entryWithGraph);
+    expect(state.draft.graph).toEqual(entryWithGraph.pkg.graph);
+    expect(state.draft.graphErrors).toEqual([]);
+    expect(state.draft.code).toBe(entryWithGraph.pkg.code);
+  });
+
+  test("opening a package whose graph does not compile keeps the code and lists the errors", () => {
+    const broken = nodesEntry("user");
+    const entryWithBadGraph = {
+      ...broken,
+      pkg: { ...broken.pkg, graph: withUnknownParam(nodesGraph()) },
+    };
+    const { draft } = initialState(entryWithBadGraph);
+    expect(draft.code).toBe(broken.pkg.code);
+    expect(draft.graphErrors.length).toBeGreaterThan(0);
+  });
+
+  test("editing the graph compiles it and replaces the code", () => {
+    const start = initialState(nodesEntry("user"));
+    const graph = withRemapMin(nodesGraph(), 2);
+    const state = run(start, { type: "edit-graph", graph, fork: fork() });
+    const expected = compileGraph(graph, start.draft.manifest);
+    assert(expected.ok);
+    expect(state.draft.graph).toBe(graph);
+    expect(state.draft.code).toBe(expected.value);
+    expect(state.draft.graphErrors).toEqual([]);
+    expect(hasUnsavedEdits(state)).toBe(true);
+  });
+
+  test("a graph with errors keeps the last good code and reports the errors", () => {
+    const start = initialState(nodesEntry("user"));
+    const state = run(start, {
+      type: "edit-graph",
+      graph: withUnknownParam(nodesGraph()),
+      fork: fork(),
+    });
+    expect(state.draft.code).toBe(start.draft.code);
+    expect(state.draft.graphErrors.length).toBeGreaterThan(0);
+  });
+
+  test("fixing the graph clears the errors and compiles again", () => {
+    const state = run(
+      initialState(nodesEntry("user")),
+      { type: "edit-graph", graph: withUnknownParam(nodesGraph()), fork: fork() },
+      { type: "edit-graph", graph: withRemapMin(nodesGraph(), 3), fork: fork() },
+    );
+    expect(state.draft.graphErrors).toEqual([]);
+  });
+
+  test("editing the manifest recompiles the graph", () => {
+    const start = initialState(nodesEntry("user"));
+    const text = JSON.stringify({ ...NODES_MANIFEST_JSON, params: {} });
+    const state = run(start, {
+      type: "edit-manifest",
+      text,
+      parsed: parse(JSON.parse(text)),
+      fork: fork(),
+    });
+    expect(state.draft.graphErrors.length).toBeGreaterThan(0);
+    const restored = JSON.stringify(NODES_MANIFEST_JSON);
+    const fixed = run(state, {
+      type: "edit-manifest",
+      text: restored,
+      parsed: parse(JSON.parse(restored)),
+      fork: fork(),
+    });
+    expect(fixed.draft.graphErrors).toEqual([]);
+    expect(fixed.draft.code).toBe(start.draft.code);
+  });
+
+  test("the first graph edit of an example creates a user copy", () => {
+    const copyFork = fork();
+    const state = run(initialState(nodesEntry("example", "example-nodes")), {
+      type: "edit-graph",
+      graph: withRemapMin(nodesGraph(), 2),
+      fork: copyFork,
+    });
+    expect(state.draft.entry.origin).toBe("user");
+    expect(state.draft.entry.id).toBe(copyFork.id);
+    expect(state.forked).toBe(true);
+  });
+
+  test("the saved entry carries the graph", () => {
+    const graph = withRemapMin(nodesGraph(), 2);
+    const state = run(initialState(nodesEntry("user")), {
+      type: "edit-graph",
+      graph,
+      fork: fork(),
+    });
+    expect(draftEntry(state.draft, 5).pkg.graph).toBe(graph);
   });
 });

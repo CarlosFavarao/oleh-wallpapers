@@ -1,4 +1,4 @@
-import { type Manifest, parseManifest } from "@oleh-wallpapers/engine";
+import { type Graph, type Manifest, parseGraph, parseManifest } from "@oleh-wallpapers/engine";
 import {
   type LibraryEntry,
   type LibraryStoreError,
@@ -12,18 +12,20 @@ export type LibraryRecord = {
   readonly updatedAt: number;
   readonly manifest: Manifest;
   readonly code: string;
+  readonly graph?: Graph;
   readonly preview?: ArrayBuffer;
   readonly readme?: string;
 };
 
 export function toRecord(entry: LibraryEntry): LibraryRecord {
-  const { manifest, code, preview, readme } = entry.pkg;
+  const { manifest, code, graph, preview, readme } = entry.pkg;
   return {
     id: entry.id,
     origin: entry.origin,
     updatedAt: entry.updatedAt,
     manifest,
     code,
+    ...(graph && { graph }),
     ...(preview && {
       preview: preview.buffer.slice(preview.byteOffset, preview.byteOffset + preview.byteLength),
     }),
@@ -58,6 +60,8 @@ export function fromRecord(raw: unknown): LibraryStoreResult<LibraryEntry> {
   }
   const manifest = parseManifest(raw.manifest);
   if (!manifest.ok) return { ok: false, error: corrupt("manifest") };
+  const graph = raw.graph === undefined ? undefined : parseGraph(raw.graph);
+  if (graph && !graph.ok) return { ok: false, error: corrupt("graph") };
 
   return {
     ok: true,
@@ -68,6 +72,7 @@ export function fromRecord(raw: unknown): LibraryStoreResult<LibraryEntry> {
       pkg: {
         manifest: manifest.value,
         code: raw.code,
+        ...(graph && { graph: graph.value }),
         ...(raw.preview && { preview: new Uint8Array(raw.preview) }),
         ...(raw.readme !== undefined && { readme: raw.readme }),
       },

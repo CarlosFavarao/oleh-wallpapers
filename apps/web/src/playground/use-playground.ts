@@ -1,3 +1,4 @@
+import type { Graph } from "@oleh-wallpapers/engine";
 import {
   type LibraryEntry,
   type LibraryStoreError,
@@ -24,6 +25,7 @@ export type Playground = {
   bumpRevision: () => void;
   editCode: (code: string) => void;
   editManifest: (text: string, parsed: ManifestParse) => void;
+  editGraph: (graph: Graph) => void;
   setParam: (key: string, value: ParamInput) => void;
   resetParams: () => void;
 };
@@ -141,6 +143,7 @@ export function usePlayground(boot: Boot): Playground {
     editCode: (code) => dispatch({ type: "edit-code", code, fork: makeFork() }),
     editManifest: (text, parsed) =>
       dispatch({ type: "edit-manifest", text, parsed, fork: makeFork() }),
+    editGraph: (graph) => dispatch({ type: "edit-graph", graph, fork: makeFork() }),
     setParam: (key, value) => dispatch({ type: "set-param", key, value }),
     resetParams: () => dispatch({ type: "reset-params" }),
   };

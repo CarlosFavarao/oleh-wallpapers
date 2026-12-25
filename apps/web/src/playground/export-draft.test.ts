@@ -1,0 +1,46 @@
+import { type Graph, parseGraph, parseManifest, readPackage } from "@oleh-wallpapers/engine";
+import { type LibraryEntry, newWallpaperId } from "@oleh-wallpapers/ui";
+import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
+import nodesManifestJson from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
+import { assert, expect, test, vi } from "vitest";
+import { initialState, playgroundReducer } from "./draft";
+import { exportDraft } from "./export-draft";
+
+const downloads = vi.hoisted(() => ({ bytes: [] as Uint8Array[] }));
+
+vi.mock("@oleh-wallpapers/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@oleh-wallpapers/ui")>()),
+  downloadBytes: (bytes: Uint8Array) => downloads.bytes.push(bytes),
+}));
+
+test("exports the edited graph, not the one the wallpaper was opened with", () => {
+  const manifest = parseManifest(nodesManifestJson);
+  const opened = parseGraph(nodesGraphJson);
+  assert(manifest.ok && opened.ok);
+  const entry: LibraryEntry = {
+    id: newWallpaperId(),
+    origin: "user",
+    updatedAt: 1,
+    pkg: { manifest: manifest.value, code: "", graph: opened.value },
+  };
+  const edited: Graph = {
+    ...opened.value,
+    nodes: opened.value.nodes.map((node) =>
+      node.id === "level" ? { ...node, values: { ...node.values, inMin: -3 } } : node,
+    ),
+  };
+  const state = playgroundReducer(initialState(entry), {
+    type: "edit-graph",
+    graph: edited,
+    fork: { id: newWallpaperId(), takenIds: new Set(), now: 2 },
+  });
+
+  expect(exportDraft(state.draft)).toBeNull();
+
+  const written = downloads.bytes[0];
+  assert(written);
+  const read = readPackage(written);
+  assert(read.ok);
+  expect(read.value.graph).toEqual(edited);
+  expect(read.value.code).toBe(state.draft.code);
+});

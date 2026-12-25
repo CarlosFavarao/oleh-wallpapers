@@ -1,7 +1,8 @@
 import "fake-indexeddb/auto";
-import { parseManifest } from "@oleh-wallpapers/engine";
+import { parseGraph, parseManifest } from "@oleh-wallpapers/engine";
 import { type LibraryEntry, newWallpaperId } from "@oleh-wallpapers/ui/library-store";
 import { describeLibraryStoreContract } from "@oleh-wallpapers/ui/library-store/contract";
+import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import { afterEach, assert, expect, test, vi } from "vitest";
 import { createIndexedDbLibraryStore } from "./indexeddb-library-store";
 import { toRecord } from "./library-record";
@@ -159,5 +160,47 @@ test("a write commits its transaction explicitly", async () => {
   await store.list();
   expect(commit).toHaveBeenCalledOnce();
   vi.restoreAllMocks();
+  await deleteDatabase(dbName);
+});
+
+function entryWithGraph(updatedAt: number): LibraryEntry {
+  const graph = parseGraph(nodesGraphJson);
+  assert(graph.ok, "expected the fixture graph to be valid");
+  const base = entryAt(updatedAt);
+  return { ...base, pkg: { ...base.pkg, graph: graph.value } };
+}
+
+test("a graph goes into the database and comes back", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  const entry = entryWithGraph(1);
+  await store.put(entry);
+  const fetched = await store.get(entry.id);
+  assert(fetched.ok);
+  expect(fetched.value?.pkg.graph).toEqual(entry.pkg.graph);
+  await deleteDatabase(dbName);
+});
+
+test("an entry without a graph comes back without one", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  const entry = entryAt(1);
+  await store.put(entry);
+  const fetched = await store.get(entry.id);
+  assert(fetched.ok);
+  expect(fetched.value && "graph" in fetched.value.pkg).toBe(false);
+  await deleteDatabase(dbName);
+});
+
+test("a record with an invalid graph is corrupt", async () => {
+  const dbName = freshName();
+  const store = createIndexedDbLibraryStore({ dbName });
+  const bad = { ...toRecord(entryWithGraph(2)), graph: { graphVersion: 2, nodes: [], edges: [] } };
+  await writeRaw(dbName, bad);
+  const fetched = await store.get(bad.id as LibraryEntry["id"]);
+  expect(fetched).toMatchObject({ ok: false, error: { kind: "corrupt" } });
+  const listed = await store.list();
+  assert(listed.ok);
+  expect(listed.value).toEqual([]);
   await deleteDatabase(dbName);
 });
