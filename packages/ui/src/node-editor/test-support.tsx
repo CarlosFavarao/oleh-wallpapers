@@ -36,16 +36,18 @@ function Harness({
   initial,
   manifest,
   errors,
+  size,
   onChange,
 }: {
   initial: Graph;
   manifest: Manifest;
   errors: readonly GraphError[];
+  size: { width: number; height: number };
   onChange: (graph: Graph) => void;
 }) {
   const [graph, setGraph] = useState(initial);
   return (
-    <div data-part="editor-host" style={{ width: 960, height: 640 }}>
+    <div data-part="editor-host" style={size}>
       <NodeEditor
         graph={graph}
         manifest={manifest}
@@ -61,7 +63,11 @@ function Harness({
 
 export function mountEditor(
   initial: Graph,
-  options: { manifest?: Manifest; errors?: readonly GraphError[] } = {},
+  options: {
+    manifest?: Manifest;
+    errors?: readonly GraphError[];
+    size?: { width: number; height: number };
+  } = {},
 ) {
   const onChange = vi.fn<(graph: Graph) => void>();
   render(
@@ -70,6 +76,7 @@ export function mountEditor(
         initial={initial}
         manifest={options.manifest ?? manifestOf()}
         errors={options.errors ?? []}
+        size={options.size ?? { width: 960, height: 640 }}
         onChange={onChange}
       />
     </ThemeProvider>,

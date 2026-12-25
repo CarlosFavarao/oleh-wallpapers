@@ -1,10 +1,4 @@
-import {
-  type Graph,
-  NODE_CATALOG,
-  type NodeId,
-  type NodeSpec,
-  type NodeType,
-} from "@oleh-wallpapers/engine";
+import { type Graph, NODE_CATALOG, type NodeId, type NodeType } from "@oleh-wallpapers/engine";
 import {
   Background,
   BackgroundVariant,
@@ -27,6 +21,7 @@ import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } fr
 import styles from "./layout.module.css";
 import "./node-editor.css";
 import { NodeCard } from "./node-card";
+import { type PlacementBox, placeNode } from "./node-placement";
 import { Palette } from "./palette";
 import { Properties } from "./properties";
 import type { NodeEditorProps } from "./props";
@@ -40,33 +35,6 @@ const FIT_PADDING = {
 const PADDING_PX = { top: 72, right: 24, bottom: 24, left: 64 };
 const NODE_WIDTH = 184;
 const NODE_GAP = 16;
-
-function freePosition(
-  existing: readonly FlowNode[],
-  spec: NodeSpec,
-  center: { x: number; y: number },
-): { x: number; y: number } {
-  const height = estimateHeight(spec);
-  const position = { x: Math.round(center.x), y: Math.round(center.y - height / 2) };
-  const boxes = existing.map((node) => ({
-    x: node.position.x,
-    y: node.position.y,
-    width: node.measured?.width ?? NODE_WIDTH,
-    height: node.measured?.height ?? estimateHeight(node.data.spec),
-  }));
-  for (let attempt = 0; attempt < boxes.length + 1; attempt++) {
-    const hit = boxes.find(
-      (box) =>
-        position.x < box.x + box.width + NODE_GAP &&
-        position.x + NODE_WIDTH + NODE_GAP > box.x &&
-        position.y < box.y + box.height + NODE_GAP &&
-        position.y + height + NODE_GAP > box.y,
-    );
-    if (!hit) break;
-    position.y = Math.round(hit.y + hit.height + NODE_GAP);
-  }
-  return position;
-}
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -262,14 +230,38 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
 
   const addFromPalette = (type: NodeType) => {
     const bounds = stage.current?.getBoundingClientRect();
-    const center = screenToFlowPosition({
-      x: (bounds?.left ?? 0) + (bounds?.width ?? 0) / 2,
-      y: (bounds?.top ?? 0) + (bounds?.height ?? 0) / 2,
+    const left = bounds?.left ?? 0;
+    const top = bounds?.top ?? 0;
+    const width = bounds?.width ?? 0;
+    const height = bounds?.height ?? 0;
+    const center = screenToFlowPosition({ x: left + width / 2, y: top + height / 2 });
+    const topLeft = screenToFlowPosition({
+      x: left + PADDING_PX.left,
+      y: top + PADDING_PX.top,
     });
-    const position = freePosition(latest.current.nodes, NODE_CATALOG[type], {
-      x: center.x - NODE_WIDTH / 2,
-      y: center.y,
+    const bottomRight = screenToFlowPosition({
+      x: left + width - PADDING_PX.right,
+      y: top + height - PADDING_PX.bottom,
     });
+    const visible: PlacementBox = {
+      x: topLeft.x,
+      y: topLeft.y,
+      width: bottomRight.x - topLeft.x,
+      height: bottomRight.y - topLeft.y,
+    };
+    const taken: PlacementBox[] = latest.current.nodes.map((node) => ({
+      x: node.position.x,
+      y: node.position.y,
+      width: node.measured?.width ?? NODE_WIDTH,
+      height: node.measured?.height ?? estimateHeight(node.data.spec),
+    }));
+    const position = placeNode(
+      center,
+      { width: NODE_WIDTH, height: estimateHeight(NODE_CATALOG[type]) },
+      taken,
+      visible,
+      NODE_GAP,
+    );
     const next = addNode(latest.current.graph, type, position);
     const added = next.nodes.at(-1);
     pendingFocus.current = added?.id ?? null;

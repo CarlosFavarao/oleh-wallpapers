@@ -1,5 +1,6 @@
+import nodesTemplateJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import { screen, waitFor } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { graphOf, mountEditor } from "./test-support";
 
@@ -173,3 +174,76 @@ it("does not scroll the list when the mouse changes the active option", async ()
   expect(list.scrollTop).toBe(78);
   expect(clipped.getAttribute("aria-selected")).toBe("true");
 });
+
+function nodesTemplate() {
+  return graphOf(nodesTemplateJson);
+}
+
+function viewTransform(): string {
+  return document.querySelector<HTMLElement>(".react-flow__viewport")?.style.transform ?? "";
+}
+
+async function settledTransform(): Promise<string> {
+  let last = "";
+  let stable = 0;
+  await waitFor(
+    () => {
+      const current = viewTransform();
+      stable = current !== "" && current === last ? stable + 1 : 0;
+      last = current;
+      expect(stable).toBeGreaterThan(4);
+    },
+    { interval: 50 },
+  );
+  return last;
+}
+
+function insideStage(id: string): boolean {
+  const stage = document.querySelector('[data-part="node-editor"] > [tabindex="-1"]');
+  const node = document.querySelector(`.react-flow__node[data-id="${id}"]`);
+  if (!stage || !node) return false;
+  const area = stage.getBoundingClientRect();
+  const box = node.getBoundingClientRect();
+  return (
+    box.left >= area.left &&
+    box.right <= area.right &&
+    box.top >= area.top &&
+    box.bottom <= area.bottom
+  );
+}
+
+describe.each([
+  { width: 704, height: 640 },
+  { width: 960, height: 1000 },
+])("adding to the node model in a $width x $height editor", (size) => {
+  it("lands whole inside the stage without moving the view when picked with Enter", async () => {
+    const { lastGraph } = mountEditor(nodesTemplate(), { size });
+    const before = await settledTransform();
+    await userEvent.click(await screen.findByRole("button", { name: "Add node" }));
+    await userEvent.type(await screen.findByRole("combobox", { name: "Search nodes" }), "mix");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(lastGraph().nodes.at(-1)?.type).toBe("mix"));
+    const id = lastGraph().nodes.at(-1)?.id ?? "";
+    await waitFor(() => expect(insideStage(id)).toBe(true));
+    await frame();
+    expect(viewTransform()).toBe(before);
+  });
+
+  it("lands whole inside the stage without moving the view when clicked", async () => {
+    const { lastGraph } = mountEditor(nodesTemplate(), { size });
+    const before = await settledTransform();
+    await userEvent.click(await screen.findByRole("button", { name: "Add node" }));
+    await userEvent.type(await screen.findByRole("combobox", { name: "Search nodes" }), "mix");
+    const [first] = await screen.findAllByRole("option", { name: /^Mix\b/ });
+    if (!first) throw new Error("no option");
+    await userEvent.click(first);
+    await waitFor(() => expect(lastGraph().nodes.at(-1)?.type).toBe("mix"));
+    const id = lastGraph().nodes.at(-1)?.id ?? "";
+    await waitFor(() => expect(insideStage(id)).toBe(true));
+    await frame();
+    expect(viewTransform()).toBe(before);
+  });
+});
+
+const frame = () =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
