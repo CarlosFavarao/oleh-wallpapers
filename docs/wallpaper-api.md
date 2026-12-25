@@ -286,14 +286,14 @@ Nas tabelas, `entrada = padrão`. Toda saída `number` de um nó matemático se 
 | `hsl` | `h = 0`, `s = 1`, `l = 0.5` | `value` (`color`) | Igual a `ctx.hsl(h, s, l)` |
 | `rgb` | `r = 255`, `g = 255`, `b = 255` | `value` (`color`) | Igual a `ctx.rgb(r, g, b)` |
 | `mixColor` | `a = #000000`, `b = #ffffff` (`color`), `t = 0.5` | `value` (`color`) | Por canal: `round(a + (b - a) * clamp(t, 0, 1))` |
-| `gradient` | `t = 0`; valor `stops`: 2 a 8 de `{ at, color }`, `at` de 0 a 1 em ordem crescente, padrão preto em 0 e branco em 1 | `value` (`color`) | Antes do primeiro `at`, a primeira cor; depois do último, a última; entre dois, interpolação por canal como `mixColor` |
+| `gradient` | `t = 0`; valor `stops`: 2 a 8 de `{ at, color }`, `at` de 0 a 1 em ordem não decrescente, padrão preto em 0 e branco em 1 | `value` (`color`) | Antes do primeiro `at`, a primeira cor; depois do último, a última; entre dois, interpolação por canal como `mixColor` |
 
 **Caractere e composição**
 
 | Tipo | Entradas e valores | Saídas | Resultado |
 | --- | --- | --- | --- |
-| `ramp` | `t = 0`; valor `chars = " .:-=+*#%@"`, 1 a 64 code points | `value` (`char`) | `chars[round(clamp(t, 0, 1) * (n - 1))]`, com `n` code points |
-| `sprite` | `x = 0`, `y = 0`, `flip = 0`; valor `art`: 1 a 64 linhas separadas por `\n`, até 160 code points cada | `char` (`char`), `mask` (`number`) | Desenho com o canto superior esquerdo na célula `(floor(x), floor(y))`. Linhas curtas são completadas com espaço até a mais larga. Na célula coberta por um caractere que não é espaço: esse caractere e `mask = 1`. Fora do desenho ou em espaço: `" "` e `mask = 0`. Com `flip ≥ 0.5`, o desenho é espelhado na horizontal e os pares `()`, `[]`, `{}`, `<>`, `/\` trocam de lado |
+| `ramp` | `t = 0`; valor `chars = " .:-=+*#%@"`, 1 a 64 code points, cada um válido como `char` | `value` (`char`) | `chars[round(clamp(t, 0, 1) * (n - 1))]`, com `n` code points |
+| `sprite` | `x = 0`, `y = 0`, `flip = 0`; valor `art`: até 64 linhas separadas por `\n`, até 160 code points cada, cada um válido como `char` (`\r` é recusado) | `char` (`char`), `mask` (`number`) | Desenho com o canto superior esquerdo na célula `(floor(x), floor(y))`. Linhas curtas são completadas com espaço até a mais larga. Na célula coberta por um caractere que não é espaço: esse caractere e `mask = 1`. Fora do desenho ou em espaço: `" "` e `mask = 0`. Com `flip ≥ 0.5`, o desenho é espelhado na horizontal e os pares `()`, `[]`, `{}`, `<>`, `/\` trocam de lado |
 | `switchNumber` | `when = 0`, `a = 0`, `b = 0` | `value` (`number`) | `a` se `when ≥ 0.5`, senão `b` |
 | `switchColor` | `when = 0`, `a = #ffffff`, `b = #000000` | `value` (`color`) | Idem |
 | `switchChar` | `when = 0`, `a = "#"`, `b = " "` | `value` (`char`) | Idem |
