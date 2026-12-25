@@ -5,7 +5,7 @@ import nodesManifestJson from "@oleh-wallpapers/wallpapers/templates/nodes/manif
 import { render, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { SidePanel } from "./side-panel";
+import { type EditorTab, SidePanel } from "./side-panel";
 
 function parsedGraph(): Graph {
   const result = parseGraph(nodesGraphJson);
@@ -19,24 +19,24 @@ function parsedManifest() {
   return result.value;
 }
 
-function mountPanel(drawer: boolean) {
-  const manifest = parsedManifest();
-  render(
+function panelTree({ drawer, tab, session }: PanelOptions) {
+  return (
     <ThemeProvider theme={defaultTheme}>
       <div style={{ display: "grid", width: "100vw", height: "100vh" }}>
         <SidePanel
-          tab="nodes"
+          session={session}
+          tab={tab}
           onTabChange={vi.fn()}
           code=""
           onCodeChange={vi.fn()}
           nodes={{
             graph: parsedGraph(),
             errors: [],
-            session: 1,
+            session,
             onGraphChange: vi.fn(),
             onConvert: vi.fn(),
           }}
-          manifest={manifest}
+          manifest={parsedManifest()}
           manifestText=""
           onManifestChange={vi.fn()}
           markers={[]}
@@ -50,12 +50,22 @@ function mountPanel(drawer: boolean) {
           drawer={drawer ? { open: true, onClose: vi.fn() } : null}
         />
       </div>
-    </ThemeProvider>,
+    </ThemeProvider>
   );
 }
 
-function element(selector: string): HTMLElement {
-  const found = document.querySelector<HTMLElement>(selector);
+type PanelOptions = { drawer: boolean; tab: EditorTab; session: number };
+
+function mountPanel(options: Partial<PanelOptions> = {}) {
+  const base: PanelOptions = { drawer: false, tab: "nodes", session: 1, ...options };
+  const view = render(panelTree(base));
+  return {
+    update: (next: Partial<PanelOptions>) => view.rerender(panelTree({ ...base, ...next })),
+  };
+}
+
+function element<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
   if (!found) throw new Error(`missing ${selector}`);
   return found;
 }
@@ -67,7 +77,7 @@ it.each([
   "gives the node stage most of the panel at $width x $height",
   async ({ width, height, drawer }) => {
     await page.viewport(width, height);
-    mountPanel(drawer);
+    mountPanel({ drawer });
     await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
       timeout: 5000,
     });
@@ -78,9 +88,51 @@ it.each([
   },
 );
 
-it("keeps the stage the same size when a node is selected", async () => {
+function summary(): HTMLElement {
+  return element("details > summary");
+}
+
+it("collapses Parameters from the keyboard and keeps focus on the summary", async () => {
   await page.viewport(1280, 720);
-  mountPanel(false);
+  mountPanel();
+  await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
+    timeout: 5000,
+  });
+  const details = element<HTMLDetailsElement>("details");
+  expect(details.open).toBe(true);
+
+  summary().focus();
+  expect(document.activeElement).toBe(summary());
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() => expect(details.open).toBe(false));
+  expect(document.activeElement).toBe(summary());
+
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() => expect(details.open).toBe(true));
+  expect(document.activeElement).toBe(summary());
+});
+
+it("keeps Parameters collapsed across tab switches and opens it again in a new session", async () => {
+  await page.viewport(1280, 720);
+  const { update } = mountPanel();
+  await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
+    timeout: 5000,
+  });
+  await userEvent.click(summary());
+  await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
+
+  update({ tab: "manifest" });
+  expect(document.querySelector("details")).toBeNull();
+  update({ tab: "nodes" });
+  await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
+
+  update({ session: 2 });
+  await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(true));
+});
+
+it("keeps the stage the same size when a node is selected or Parameters collapses", async () => {
+  await page.viewport(1280, 720);
+  mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
     timeout: 5000,
   });
@@ -91,4 +143,23 @@ it("keeps the stage the same size when a node is selected", async () => {
   await userEvent.click(element('.react-flow__node[data-id="level"]'));
   await waitFor(() => expect(element('[data-part="properties-title"]')).toBeTruthy());
   expect(stageHeight()).toBe(before);
+
+  await userEvent.click(summary());
+  await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
+  expect(stageHeight()).toBe(before);
+});
+
+it("draws a chevron on the Parameters summary that turns when it opens or closes", async () => {
+  await page.viewport(1280, 720);
+  mountPanel();
+  await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
+    timeout: 5000,
+  });
+  const chevron = () => getComputedStyle(summary(), "::before").transform;
+  const open = chevron();
+  expect(summary().getBoundingClientRect().height).toBeGreaterThanOrEqual(32);
+
+  await userEvent.click(summary());
+  await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
+  await waitFor(() => expect(chevron()).not.toBe(open));
 });
