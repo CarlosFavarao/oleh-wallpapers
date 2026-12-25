@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     name: "wallpapers",
     environment: "node",
+    exclude: ["**/node_modules/**", "**/*.browser.test.ts"],
   },
 });

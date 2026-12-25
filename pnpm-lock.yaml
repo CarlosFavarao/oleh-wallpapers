@@ -375,6 +375,12 @@ importers:
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
+      '@vitest/browser-playwright':
+        specifier: ^5.1.2
+        version: 5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))(vitest@5.1.2)
+      playwright:
+        specifier: ^1.66.1
+        version: 1.66.1
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
