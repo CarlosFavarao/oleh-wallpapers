@@ -330,6 +330,7 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
           onConnect={onConnect}
           isValidConnection={isValidConnection}
           deleteKeyCode={null}
+          panActivationKeyCode={null}
           edgesReconnectable={false}
           minZoom={MIN_ZOOM}
           maxZoom={2}

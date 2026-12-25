@@ -186,3 +186,16 @@ it("draws the focus ring of the canvas above React Flow", async () => {
   const edge = document.elementFromPoint(box.left + 1, box.top + box.height / 2);
   expect(stage.contains(edge)).toBe(true);
 });
+
+it("leaves the Space key alone so controls outside the graph can use it", async () => {
+  mountEditor(graphOf(SPEC_EXAMPLE_GRAPH));
+  await screen.findByRole("button", { name: "Add node" });
+  const press = new KeyboardEvent("keydown", {
+    key: " ",
+    code: "Space",
+    bubbles: true,
+    cancelable: true,
+  });
+  document.body.dispatchEvent(press);
+  expect(press.defaultPrevented).toBe(false);
+});
