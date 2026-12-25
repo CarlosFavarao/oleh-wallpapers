@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M3 · Nós (em andamento) |
-| **Último PR mergeado** | #31 · `fix(ui): make the playground fully usable from the keyboard` |
-| **Em andamento** | M3-01: schema e catálogo do grafo |
+| **Último PR mergeado** | #32 · `feat(engine): add the node graph contract` |
+| **Em andamento** | M3-02 (compilador) e M3-03 (`NodeEditor`) em paralelo |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
@@ -166,8 +166,8 @@ Como usar:
 
 ### packages/engine
 
-- [ ] Schema e validação do `graph.json` (catálogo de nós, tipos de porta, ciclos, parâmetros), com erro por nó e porta
-- [ ] `readPackage` e `writePackage` com `graph.json` opcional
+- [x] Schema e validação do `graph.json` (catálogo de nós, tipos de porta, ciclos, parâmetros), com erro por nó e porta
+- [x] `readPackage` e `writePackage` com `graph.json` opcional
 - [ ] Compilador do grafo para `main.js` em modo célula, determinístico, com testes de injeção
 - [ ] Ruído e sprite iguais à spec, com testes de valores fixos
 
@@ -341,6 +341,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3-01 integrado (#32): catálogo de 37 nós, `parseGraph` na fronteira, `validateGraph` e `graph.json` no `.oleh`. Quatro rodadas de review: ordem dos erros, chaves extras em paradas de gradiente, nó `null` derrubando o `readPackage`. A spec passou a exigir caracteres desenháveis em `chars` e `art`. A revisão final passou 3282 JSONs mutados sem exceção. |
 | 2026-12-25 | M2 fechado: o operador rodou o roteiro de 14 passos no Windows e aprovou o GIF. A partir das observações de um colega, o operador aprovou um editor de nós como próximo marco: entra o M3 · Nós (ADR 0010, spec 1.1 com `graph.json`), e Vitrine, Desktop MVP, Desktop completo e Release passam a M4, M5, M6 e M7. Planos e briefs antigos usam a numeração anterior. Linux e motor em Rust registrados em Futuro. |
 | 2026-12-23 | M2-13 integrado (#31): teclado e foco no playground inteiro (Tab sai do editor com dica e Ctrl+M, painel e gaveta modais com `inert`, foco distinto e inteiro no trilho, foco devolvido em Reset e tela cheia, anúncios acessíveis). Três rodadas de review: a segunda introduziu foco no botão Fullscreen ao carregar, pego pelo revisor. Exceção do anel creme no trilho registrada em `design.md`. Incidente: um revisor criou cópias de pacotes dentro da worktree por um `ln -s` do Git Bash; removidas antes do merge. Roteiro do Windows do M2 escrito; GIF de rascunho em `Videos`. |
 | 2026-12-23 | Fechamento do M2, parte 1: erros conferidos no site publicado; GIF de rascunho gravado com Playwright. A passada final da `/web-design-guidelines` na interface inteira achou 7 problemas obrigatórios de teclado e foco (Tab preso no Monaco, painel e gaveta sem `inert`, foco cortado e ambíguo no trilho, Reset jogando o foco no `body`). Aberto o M2-13. |

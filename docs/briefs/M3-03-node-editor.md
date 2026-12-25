@@ -9,7 +9,7 @@
 | Pode rodar junto com | M3-02 |
 | Modelo sugerido | Sonnet |
 | Skills | `/frontend-design`, dentro de `docs/design.md` |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
