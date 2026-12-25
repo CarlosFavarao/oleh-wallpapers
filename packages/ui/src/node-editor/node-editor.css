@@ -296,12 +296,7 @@
 }
 
 [data-part="properties"] {
-  flex: 0 0 auto;
   box-sizing: border-box;
-  max-height: 45%;
-  min-height: 200px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   color: var(--color-text);

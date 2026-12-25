@@ -160,17 +160,20 @@ function stageHeight(): number {
   return stage().getBoundingClientRect().height;
 }
 
-it("keeps the view when a mouse click on a node makes the properties pane taller", async () => {
+it("keeps the stage size and the view when a mouse click on a node opens its properties", async () => {
   mountEditor(graphOf(SPEC_EXAMPLE_GRAPH));
   const before = await settledView();
   const heightBefore = stageHeight();
 
   await userEvent.click(document.querySelector('.react-flow__node[data-id="level"]') as Element);
-  await waitFor(() => expect(stageHeight()).not.toBe(heightBefore));
+  await waitFor(() =>
+    expect(document.querySelector('[data-part="properties-title"]')).not.toBeNull(),
+  );
   await frame();
   await frame();
   await frame();
 
+  expect(stageHeight()).toBe(heightBefore);
   expect(view()).toEqual(before);
 });
 

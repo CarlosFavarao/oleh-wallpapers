@@ -11,7 +11,7 @@
 .stage {
   position: relative;
   flex: 1 1 0;
-  min-height: 240px;
+  min-height: 0;
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-line);
 }
@@ -40,8 +40,14 @@
   font-size: var(--text-sm);
 }
 
+.lower {
+  flex: 0 0 40%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .propertiesSkeleton {
-  flex: 0 0 200px;
+  height: 120px;
 }
 
 .live {
@@ -58,4 +64,8 @@
   top: var(--space-3);
   left: var(--space-3);
   z-index: 5;
+}
+
+.footer {
+  padding: var(--space-3) var(--space-4);
 }
