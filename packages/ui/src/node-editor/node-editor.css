@@ -1,0 +1,217 @@
+[data-part="node-editor"] .react-flow {
+  --xy-background-color: var(--color-bg);
+  --xy-edge-stroke: var(--color-line-strong);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--color-accent);
+  --xy-connectionline-stroke: var(--color-accent);
+  --xy-connectionline-stroke-width: 1.5;
+  --xy-handle-background-color: var(--color-text-muted);
+  --xy-handle-border-color: var(--color-bg);
+  --xy-node-border-radius: var(--radius-panel);
+  --xy-controls-button-background-color: var(--color-raised);
+  --xy-controls-button-background-color-hover: var(--color-raised);
+  --xy-controls-button-color: var(--color-text);
+  --xy-controls-button-color-hover: var(--color-text);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-controls-box-shadow: none;
+  --xy-selection-background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --xy-attribution-background-color: var(--color-surface);
+  --xy-selection-border: 1px dotted var(--color-accent);
+  font-family: var(--font-body);
+}
+
+[data-part="node-editor"] .react-flow__attribution {
+  font-size: var(--text-xs);
+}
+
+[data-part="node-editor"] .react-flow__attribution a {
+  color: var(--color-text-muted);
+}
+
+[data-part="node-editor"] .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-accent);
+}
+
+[data-part="node-editor"] .react-flow__controls-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-line);
+}
+
+[data-part="node-editor"] .react-flow__controls-button + .react-flow__controls-button {
+  margin-top: -1px;
+}
+
+[data-part="node-editor"] .react-flow__controls-button:hover {
+  position: relative;
+  z-index: 1;
+  border-color: var(--color-line-strong);
+}
+
+[data-part="node-editor"] .react-flow__controls-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[data-part="node-editor"] .react-flow__node:focus {
+  outline: none;
+}
+
+[data-part="node"] {
+  box-sizing: border-box;
+  width: 184px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: var(--text-sm) / 1.4 var(--font-body);
+}
+
+[data-part="node"][data-selected] {
+  border-color: var(--color-accent);
+}
+
+[data-part="node"][data-invalid] {
+  border-color: var(--color-danger);
+}
+
+[data-part="node-editor"] .react-flow__node:focus-visible [data-part="node"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[data-part="node-title"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  font-weight: 500;
+}
+
+[data-part="node-name"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-part="node-id"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+}
+
+[data-part="node-dot"] {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+[data-part="node-ports"] {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+[data-part="node-inputs"],
+[data-part="node-outputs"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-part="node-outputs"] {
+  align-items: flex-end;
+}
+
+[data-part="port-row"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 var(--space-3);
+}
+
+[data-part="port-label"] {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+[data-part="node-values"] {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+[data-part="node-value"] {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--text-xs) / 1.5 var(--font-mono);
+}
+
+[data-part="node-value"] dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-part="node-value"] dt {
+  flex: 0 0 auto;
+}
+
+[data-part="port"].react-flow__handle {
+  width: 10px;
+  height: 10px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+[data-part="port"][data-connected] {
+  background: var(--color-text);
+}
+
+[data-part="port"][data-type="color"] {
+  border-radius: 1px;
+}
+
+[data-part="port"][data-type="char"] {
+  border-radius: 1px;
+  rotate: 45deg;
+}
+
+[data-part="port"][data-type="unknown"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-text-muted);
+}
+
+[data-part="port"]::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+[data-part="port"].connectingto:not(.valid) {
+  cursor: not-allowed;
+}
+
+[data-part="port"].valid {
+  background: var(--color-accent);
+}

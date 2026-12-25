@@ -1,0 +1,138 @@
+import {
+  type Graph,
+  type GraphEdge,
+  type GraphNode,
+  type GraphValue,
+  type Manifest,
+  NODE_CATALOG,
+  type NodeId,
+  type NodeSpec,
+  outputType,
+  type PortRef,
+  type PortType,
+} from "@oleh-wallpapers/engine";
+
+type Position = GraphNode["position"];
+
+export type Source = {
+  readonly ref: PortRef;
+  readonly label: string;
+};
+
+export function specOf(node: GraphNode): NodeSpec {
+  return NODE_CATALOG[node.type];
+}
+
+export function nextNodeId(graph: Graph, type: GraphNode["type"]): NodeId {
+  const taken = new Set(graph.nodes.map((node) => node.id));
+  if (!taken.has(type as NodeId)) return type as NodeId;
+  for (let n = 2; ; n++) {
+    const candidate = `${type}-${n}` as NodeId;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
+export function addNode(graph: Graph, type: GraphNode["type"], position: Position): Graph {
+  const node: GraphNode = { id: nextNodeId(graph, type), type, position };
+  return { ...graph, nodes: [...graph.nodes, node] };
+}
+
+export function removeNodes(graph: Graph, ids: ReadonlySet<string>): Graph {
+  const doomed = new Set(
+    graph.nodes.filter((node) => ids.has(node.id) && node.type !== "output").map((node) => node.id),
+  );
+  if (doomed.size === 0) return graph;
+  return {
+    ...graph,
+    nodes: graph.nodes.filter((node) => !doomed.has(node.id)),
+    edges: graph.edges.filter((edge) => !doomed.has(edge.from.node) && !doomed.has(edge.to.node)),
+  };
+}
+
+export function sameRef(a: PortRef, b: PortRef): boolean {
+  return a.node === b.node && a.port === b.port;
+}
+
+export function removeEdges(graph: Graph, doomed: readonly GraphEdge[]): Graph {
+  const edges = graph.edges.filter(
+    (edge) => !doomed.some((gone) => sameRef(gone.from, edge.from) && sameRef(gone.to, edge.to)),
+  );
+  return edges.length === graph.edges.length ? graph : { ...graph, edges };
+}
+
+export function moveNodes(graph: Graph, positions: ReadonlyMap<string, Position>): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) => {
+      const position = positions.get(node.id);
+      return position ? { ...node, position } : node;
+    }),
+  };
+}
+
+export function connect(graph: Graph, from: PortRef, to: PortRef): Graph {
+  const kept = graph.edges.filter((edge) => !sameRef(edge.to, to));
+  return { ...graph, edges: [...kept, { from, to }] };
+}
+
+export function disconnect(graph: Graph, to: PortRef): Graph {
+  return { ...graph, edges: graph.edges.filter((edge) => !sameRef(edge.to, to)) };
+}
+
+export function setValue(
+  graph: Graph,
+  id: NodeId,
+  name: string,
+  value: GraphValue | undefined,
+): Graph {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) => {
+      if (node.id !== id) return node;
+      const { [name]: _dropped, ...rest } = node.values ?? {};
+      const values = value === undefined ? rest : { ...rest, [name]: value };
+      const { values: _old, ...bare } = node;
+      return Object.keys(values).length === 0 ? bare : { ...bare, values };
+    }),
+  };
+}
+
+export function inputTypeOf(node: GraphNode, port: string): PortType | null {
+  return specOf(node).inputs.find((input) => input.name === port)?.type ?? null;
+}
+
+export function canConnect(graph: Graph, manifest: Manifest, from: PortRef, to: PortRef): boolean {
+  if (from.node === to.node) return false;
+  const source = graph.nodes.find((node) => node.id === from.node);
+  const target = graph.nodes.find((node) => node.id === to.node);
+  if (!source || !target) return false;
+  const sourceType = outputType(source, from.port, manifest);
+  const targetType = inputTypeOf(target, to.port);
+  return sourceType !== null && sourceType === targetType;
+}
+
+export function compatibleSources(
+  graph: Graph,
+  manifest: Manifest,
+  target: GraphNode,
+  port: string,
+): readonly Source[] {
+  const sources: Source[] = [];
+  for (const node of graph.nodes) {
+    for (const out of specOf(node).outputs) {
+      const ref = { node: node.id, port: out.name };
+      if (canConnect(graph, manifest, ref, { node: target.id, port })) {
+        sources.push({ ref, label: `${node.id} · ${out.label}` });
+      }
+    }
+  }
+  return sources;
+}
+
+export function sourceOf(graph: Graph, to: PortRef): PortRef | null {
+  return graph.edges.find((edge) => sameRef(edge.to, to))?.from ?? null;
+}
+
+export function connectedInputs(graph: Graph, id: NodeId): number {
+  return graph.edges.filter((edge) => edge.to.node === id).length;
+}
