@@ -57,7 +57,7 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M2-12-lighthouse](M2-12-lighthouse.md) | web | M2-11 | nenhum | merged |
 | [M2-13-keyboard-a11y](M2-13-keyboard-a11y.md) | ui | M2-12 | nenhum | merged |
 | [M3-01-graph-contract](M3-01-graph-contract.md) | engine-core | nada | nenhum | merged |
-| [M3-02-graph-compiler](M3-02-graph-compiler.md) | engine-core | M3-01 | M3-03 | em andamento |
+| [M3-02-graph-compiler](M3-02-graph-compiler.md) | engine-core | M3-01 | M3-03 | merged |
 | [M3-03-node-editor](M3-03-node-editor.md) | ui | M3-01 | M3-02, M3-04 | em andamento |
-| [M3-04-node-examples](M3-04-node-examples.md) | wallpapers | M3-02 | M3-03 | pendente |
+| [M3-04-node-examples](M3-04-node-examples.md) | wallpapers | M3-02 | M3-03 | em andamento |
 | [M3-05-playground-nodes](M3-05-playground-nodes.md) | web | M3-03, M3-04 | nenhum | pendente |
