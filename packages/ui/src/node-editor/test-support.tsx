@@ -45,7 +45,7 @@ function Harness({
 }) {
   const [graph, setGraph] = useState(initial);
   return (
-    <div style={{ width: 960, height: 640 }}>
+    <div data-part="editor-host" style={{ width: 960, height: 640 }}>
       <NodeEditor
         graph={graph}
         manifest={manifest}
