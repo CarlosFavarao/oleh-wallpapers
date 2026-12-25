@@ -12,7 +12,7 @@ import {
   type TabItem,
   Tabs,
 } from "@oleh-wallpapers/ui";
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { NoticeList, type PlaygroundNotice } from "./notice-list";
 import styles from "./side-panel.module.css";
 import { UndoBar } from "./undo-bar";
@@ -47,7 +47,7 @@ export type SidePanelProps = {
   drawer: { open: boolean; onClose: () => void } | null;
 };
 
-function tabItems(props: SidePanelProps): TabItem<EditorTab>[] {
+function tabItems(props: SidePanelProps, stageParams: ReactNode): TabItem<EditorTab>[] {
   const { nodes } = props;
   const nodesTab: TabItem<EditorTab>[] = nodes
     ? [
@@ -62,6 +62,7 @@ function tabItems(props: SidePanelProps): TabItem<EditorTab>[] {
                 manifest={props.manifest}
                 errors={nodes.errors}
                 onChange={nodes.onGraphChange}
+                footer={stageParams}
               />
             </div>
           ),
@@ -125,7 +126,16 @@ function tabItems(props: SidePanelProps): TabItem<EditorTab>[] {
 export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePanel(props, ref) {
   const { drawer } = props;
   const hidden = drawer !== null && !drawer.open;
-  const items = tabItems(props);
+  const params = (
+    <ParamsPanel
+      params={props.manifest.params}
+      values={props.params}
+      onChange={props.onParamChange}
+      onReset={props.onParamsReset}
+    />
+  );
+  const paramsInStage = props.tab === "nodes" && props.nodes !== null;
+  const items = tabItems(props, paramsInStage ? params : null);
 
   return (
     <aside
@@ -159,14 +169,7 @@ export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePa
       <div className={styles.tabs}>
         <Tabs label="Source" value={props.tab} onChange={props.onTabChange} items={items} />
       </div>
-      <div className={styles.params}>
-        <ParamsPanel
-          params={props.manifest.params}
-          values={props.params}
-          onChange={props.onParamChange}
-          onReset={props.onParamsReset}
-        />
-      </div>
+      {paramsInStage ? null : <div className={styles.params}>{params}</div>}
     </aside>
   );
 });

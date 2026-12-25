@@ -14,7 +14,9 @@ function Skeleton() {
           Loading node editor…
         </span>
       </div>
-      <div className={styles.propertiesSkeleton} />
+      <div className={styles.lower}>
+        <div className={styles.propertiesSkeleton} />
+      </div>
     </div>
   );
 }

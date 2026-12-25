@@ -84,7 +84,7 @@ it("still opens with Shift+A after clicking the empty canvas", async () => {
   await screen.findByRole("group", { name: "Sin node, 0 inputs connected" });
   const pane = document.querySelector<HTMLElement>(".react-flow__pane");
   if (!pane) throw new Error("no pane");
-  await userEvent.click(pane, { position: { x: 20, y: 300 } });
+  await userEvent.click(pane, { position: { x: 20, y: 200 } });
   await userEvent.keyboard("{Shift>}a{/Shift}");
   expect(await screen.findByRole("dialog", { name: "Add node" })).toBeTruthy();
 });

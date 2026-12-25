@@ -73,7 +73,7 @@ function isEditable(target: EventTarget | null): boolean {
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
-function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
+function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProps) {
   const [nodes, setNodes] = useState<FlowNode[]>(() => buildNodes(graph, manifest, errors, []));
   const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, []));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
@@ -374,15 +374,18 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
         </ReactFlow>
         {paletteOpen ? <Palette onAdd={addFromPalette} onClose={closePalette} /> : null}
       </div>
-      <Properties
-        key={selectedNode?.id ?? "none"}
-        graph={graph}
-        manifest={manifest}
-        errors={errors}
-        node={selectedNode}
-        onEdit={commit}
-        onDeleted={() => stage.current?.focus(KEEP_SCROLL)}
-      />
+      <div className={styles.lower}>
+        <Properties
+          key={selectedNode?.id ?? "none"}
+          graph={graph}
+          manifest={manifest}
+          errors={errors}
+          node={selectedNode}
+          onEdit={commit}
+          onDeleted={() => stage.current?.focus(KEEP_SCROLL)}
+        />
+        {footer ? <div className={styles.footer}>{footer}</div> : null}
+      </div>
       <div className={styles.live} role="status" aria-live="polite">
         <span key={announcement.count}>{announcement.text}</span>
       </div>
