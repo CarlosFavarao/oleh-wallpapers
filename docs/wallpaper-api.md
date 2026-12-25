@@ -12,8 +12,9 @@ Um wallpaper é uma pasta (ou um zip `.oleh`) com:
 | `main.js` | sim | Módulo ES com o código do wallpaper |
 | `preview.webp` | não | Miniatura 16:9 para a biblioteca (até 512 KB) |
 | `README.md` | não | Descrição longa, créditos |
+| `graph.json` | não | Grafo de nós que gera o `main.js` (API 1.1, ver [graph.json](#graphjson-api-11)) |
 
-Nenhum outro arquivo é aceito na v1.
+Nenhum outro arquivo é aceito.
 
 O runtime desenha uma **grade** de `cols × rows` células. Cada célula tem um caractere, uma cor de frente (`fg`) e uma cor de fundo (`bg`). O wallpaper preenche a grade a cada frame em um de dois modos:
 
@@ -122,7 +123,7 @@ Objeto recriado a cada frame. Somente leitura.
 | `random` | `() => number` | Gerador pseudoaleatório em `[0, 1)`, com semente fixa reiniciada a cada `setup` |
 | `rgb` | `(r, g, b) => number` | Componentes de 0 a 255 para `0xRRGGBB`. Valores são arredondados e limitados ao intervalo. |
 | `hsl` | `(h, s, l) => number` | `h` em graus (qualquer valor, é normalizado), `s` e `l` de 0 a 1, para `0xRRGGBB` |
-| `input` | `object` | Reservado para a API 1.1 (mouse e áudio). Na 1.0 é `{}`. Ver [Planejado](#planejado-api-11). |
+| `input` | `object` | Reservado para a API 1.2 (mouse e áudio). Hoje é `{}`. Ver [Planejado](#planejado-api-12). |
 
 Use `ctx.random` em vez de `Math.random` quando quiser que o wallpaper se repita igual a cada execução. `Math.random` continua disponível.
 
@@ -184,6 +185,149 @@ Qualquer caractere do Plano Multilíngue Básico funciona. O runtime rasteriza c
 ## Pacote .oleh
 
 Zip com os arquivos da [Visão geral](#visão-geral) na raiz (sem pasta intermediária). Caminhos com `..`, absolutos ou fora da lista são recusados. A importação valida o manifest antes de instalar. Exportar gera o mesmo formato.
+
+## graph.json (API 1.1)
+
+Opcional. Descreve o wallpaper como um grafo de nós em vez de código (ADR 0010). Quando existe, ele é a fonte da verdade: o editor gera o `main.js` a partir dele, em modo célula, e o pacote leva os dois. Quem roda o wallpaper só lê o `main.js`.
+
+```json
+{
+  "graphVersion": 1,
+  "nodes": [
+    { "id": "cell", "type": "cell", "position": { "x": 0, "y": 0 } },
+    { "id": "time", "type": "time", "position": { "x": 0, "y": 160 } },
+    { "id": "wave", "type": "add", "position": { "x": 240, "y": 80 } },
+    { "id": "sin", "type": "sin", "position": { "x": 440, "y": 80 } },
+    { "id": "level", "type": "remap", "position": { "x": 640, "y": 80 }, "values": { "inMin": -1, "inMax": 1 } },
+    { "id": "ramp", "type": "ramp", "position": { "x": 840, "y": 40 }, "values": { "chars": " .:-=+*#%@" } },
+    { "id": "tint", "type": "gradient", "position": { "x": 840, "y": 160 }, "values": { "stops": [{ "at": 0, "color": "#13304a" }, { "at": 1, "color": "#7fd4ff" }] } },
+    { "id": "out", "type": "output", "position": { "x": 1080, "y": 80 } }
+  ],
+  "edges": [
+    { "from": { "node": "cell", "port": "u" }, "to": { "node": "wave", "port": "a" } },
+    { "from": { "node": "time", "port": "time" }, "to": { "node": "wave", "port": "b" } },
+    { "from": { "node": "wave", "port": "value" }, "to": { "node": "sin", "port": "x" } },
+    { "from": { "node": "sin", "port": "value" }, "to": { "node": "level", "port": "x" } },
+    { "from": { "node": "level", "port": "value" }, "to": { "node": "ramp", "port": "t" } },
+    { "from": { "node": "level", "port": "value" }, "to": { "node": "tint", "port": "t" } },
+    { "from": { "node": "ramp", "port": "value" }, "to": { "node": "out", "port": "char" } },
+    { "from": { "node": "tint", "port": "value" }, "to": { "node": "out", "port": "fg" } }
+  ]
+}
+```
+
+### Regras do grafo
+
+| Campo | Regra |
+| --- | --- |
+| `graphVersion` | Obrigatório. `1` nesta versão. |
+| `nodes` | 1 a 256 nós. Exatamente um do tipo `output`. |
+| `nodes[].id` | `^[A-Za-z0-9_-]{1,32}$`, único no grafo. |
+| `nodes[].type` | Um tipo do [catálogo](#catálogo-de-nós). |
+| `nodes[].position` | `{ x, y }` finitos, em pixels do editor. Não afeta o resultado. |
+| `nodes[].values` | Opcional. Chaves são entradas ou valores do nó, do tipo certo. Chave desconhecida é erro. |
+| `edges` | 0 a 1024. `from.port` é uma saída de `from.node`, `to.port` é uma entrada de `to.node`, e os dois têm o mesmo tipo. |
+
+- Cada entrada recebe no máximo uma ligação. Ciclos são erro.
+- O valor de uma entrada é, nesta ordem: a ligação, o `values` do nó, o padrão do catálogo.
+- Erros de validação dizem o nó e a porta. O grafo inteiro é validado, inclusive nós soltos; o código gerado só inclui o que chega ao `output`.
+- Gerar o código é determinístico: o mesmo grafo e o mesmo manifest dão o mesmo `main.js`, byte a byte.
+
+### Tipos de porta
+
+| Tipo | Valor | Em `values` |
+| --- | --- | --- |
+| `number` | `number` finito | número |
+| `color` | `0xRRGGBB` | string `#rgb` ou `#rrggbb` |
+| `char` | Um code point do Plano Multilíngue Básico, sem caracteres largos | string com um code point |
+
+### Catálogo de nós
+
+Nas tabelas, `entrada = padrão`. Toda saída `number` de um nó matemático se chama `value`.
+
+**Fontes**
+
+| Tipo | Entradas e valores | Saídas | Resultado |
+| --- | --- | --- | --- |
+| `cell` | nenhum | `x`, `y`, `u`, `v`, `cols`, `rows`, `aspect` (`number`) | Os campos de `cell` e de `ctx` com o mesmo nome |
+| `time` | nenhum | `time`, `frame` (`number`) | `ctx.time` e `ctx.frame` |
+| `param` | valor `name`: chave de um parâmetro do manifest, obrigatório | `value` | `number` → `number`; `boolean` → `number` 1 ou 0; `color` → `color`; `select` → `number` com o índice da opção. Parâmetro inexistente é erro |
+| `number` | valor `value = 0` | `value` (`number`) | O valor |
+| `color` | valor `value = #ffffff` | `value` (`color`) | O valor |
+| `char` | valor `value = "#"` | `value` (`char`) | O valor |
+
+**Matemática** (entradas e saída `number`)
+
+| Tipo | Entradas | Resultado |
+| --- | --- | --- |
+| `add` | `a = 0`, `b = 0` | `a + b` |
+| `subtract` | `a = 0`, `b = 0` | `a - b` |
+| `multiply` | `a = 1`, `b = 1` | `a * b` |
+| `divide` | `a = 0`, `b = 1` | `a / b`; `0` se `b` é `0` |
+| `mod` | `a = 0`, `b = 1` | `a - b * floor(a / b)`; `0` se `b` é `0` |
+| `power` | `a = 0`, `b = 1` | `a ** b`; `0` se o resultado não é finito |
+| `sqrt` | `x = 0` | `√x`; `0` se `x < 0` |
+| `sin`, `cos` | `x = 0` | Seno e cosseno, em radianos |
+| `abs`, `floor` | `x = 0` | Valor absoluto, piso |
+| `fract` | `x = 0` | `x - floor(x)` |
+| `min`, `max` | `a = 0`, `b = 0` | Menor, maior |
+| `clamp` | `x = 0`, `min = 0`, `max = 1` | `min(max(x, min), max)` |
+| `mix` | `a = 0`, `b = 1`, `t = 0.5` | `a + (b - a) * t` |
+| `step` | `edge = 0.5`, `x = 0` | `0` se `x < edge`, senão `1` |
+| `smoothstep` | `edge0 = 0`, `edge1 = 1`, `x = 0` | `t = clamp((x - edge0) / (edge1 - edge0), 0, 1)`, resultado `t * t * (3 - 2 * t)`; se `edge0 = edge1`, igual a `step(edge0, x)` |
+| `remap` | `x = 0`, `inMin = 0`, `inMax = 1`, `outMin = 0`, `outMax = 1` | `outMin + (x - inMin) * (outMax - outMin) / (inMax - inMin)`, sem limitar; `outMin` se `inMin = inMax` |
+| `distance` | `x1 = 0`, `y1 = 0`, `x2 = 0`, `y2 = 0` | `√((x2 - x1)² + (y2 - y1)²)` |
+| `noise` | `x = 0`, `y = 0`, `z = 0` | Ruído de valor 3D em `[0, 1)`, definido abaixo |
+
+**Cor**
+
+| Tipo | Entradas e valores | Saída | Resultado |
+| --- | --- | --- | --- |
+| `hsl` | `h = 0`, `s = 1`, `l = 0.5` | `value` (`color`) | Igual a `ctx.hsl(h, s, l)` |
+| `rgb` | `r = 255`, `g = 255`, `b = 255` | `value` (`color`) | Igual a `ctx.rgb(r, g, b)` |
+| `mixColor` | `a = #000000`, `b = #ffffff` (`color`), `t = 0.5` | `value` (`color`) | Por canal: `round(a + (b - a) * clamp(t, 0, 1))` |
+| `gradient` | `t = 0`; valor `stops`: 2 a 8 de `{ at, color }`, `at` de 0 a 1 em ordem crescente, padrão preto em 0 e branco em 1 | `value` (`color`) | Antes do primeiro `at`, a primeira cor; depois do último, a última; entre dois, interpolação por canal como `mixColor` |
+
+**Caractere e composição**
+
+| Tipo | Entradas e valores | Saídas | Resultado |
+| --- | --- | --- | --- |
+| `ramp` | `t = 0`; valor `chars = " .:-=+*#%@"`, 1 a 64 code points | `value` (`char`) | `chars[round(clamp(t, 0, 1) * (n - 1))]`, com `n` code points |
+| `sprite` | `x = 0`, `y = 0`, `flip = 0`; valor `art`: 1 a 64 linhas separadas por `\n`, até 160 code points cada | `char` (`char`), `mask` (`number`) | Desenho com o canto superior esquerdo na célula `(floor(x), floor(y))`. Linhas curtas são completadas com espaço até a mais larga. Na célula coberta por um caractere que não é espaço: esse caractere e `mask = 1`. Fora do desenho ou em espaço: `" "` e `mask = 0`. Com `flip ≥ 0.5`, o desenho é espelhado na horizontal e os pares `()`, `[]`, `{}`, `<>`, `/\` trocam de lado |
+| `switchNumber` | `when = 0`, `a = 0`, `b = 0` | `value` (`number`) | `a` se `when ≥ 0.5`, senão `b` |
+| `switchColor` | `when = 0`, `a = #ffffff`, `b = #000000` | `value` (`color`) | Idem |
+| `switchChar` | `when = 0`, `a = "#"`, `b = " "` | `value` (`char`) | Idem |
+| `output` | `char = " "`, `fg`, `bg` (`color`) | nenhuma | O `CellValue` da célula. `fg` e `bg` sem ligação nem valor usam as cores padrão do manifest |
+
+Os valores `art` e `x`, `y` por célula permitem desenhos que ondulam: ligue em `x` uma conta que depende de `cell.y` e cada linha do sprite anda de um jeito.
+
+### Ruído
+
+`noise(x, y, z)` é ruído de valor com interpolação suave, igual em qualquer implementação:
+
+```text
+hash(i, j, k):
+  h = (imul(i, 374761393) + imul(j, 668265263) + imul(k, 1274126177)) | 0
+  h = imul(h ^ (h >>> 13), 1103515245)
+  h = h ^ (h >>> 16)
+  return (h >>> 0) / 4294967296
+
+noise(x, y, z):
+  i, j, k = floor(x), floor(y), floor(z), convertidos com ToInt32
+  fx, fy, fz = x - floor(x), y - floor(y), z - floor(z)
+  sx, sy, sz = f * f * (3 - 2 * f) para cada eixo
+  interpolação trilinear de hash nos 8 cantos (i..i+1, j..j+1, k..k+1) com sx, sy, sz
+```
+
+`imul` é a multiplicação inteira de 32 bits com sinal (`Math.imul`), e `>>>` é o deslocamento sem sinal de 32 bits.
+
+### Limites
+
+| Situação | Comportamento |
+| --- | --- |
+| `graph.json` acima de 256 KB | Recusado na importação |
+| Schema inválido | Recusado na importação, com o caminho do campo |
+| Tipo de porta errado, ciclo, parâmetro inexistente | O pacote é aceito; o editor mostra o erro no nó e o `main.js` do pacote continua rodando |
 
 ## Exemplos
 
@@ -279,7 +423,7 @@ export function frame(ctx, state, grid) {
 - Adições compatíveis (campo novo em `ctx`, tipo novo de parâmetro) são versões menores da spec: 1.1, 1.2. O manifest continua com `apiVersion: 1`. O wallpaper que usa algo novo deve checar se existe antes de usar.
 - Cada versão menor ganha uma linha no [Histórico](#histórico).
 
-## Planejado (API 1.1)
+## Planejado (API 1.2)
 
 Ainda não implementado. Está aqui para que o design da 1.0 não feche a porta.
 
@@ -298,3 +442,4 @@ ctx.noise?: { perlin2(x: number, y: number): number; perlin3(x: number, y: numbe
 | Versão | Mudança |
 | --- | --- |
 | 1.0 | Versão inicial |
+| 1.1 | `graph.json` opcional: wallpaper como grafo de nós, compilado para `main.js` em modo célula (ADR 0010) |

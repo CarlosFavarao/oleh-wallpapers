@@ -9,7 +9,7 @@ O Windows não tem API oficial para wallpaper animado. Lively e Wallpaper Engine
 
 ## Decisão
 
-Começar com `tauri-plugin-desktop-underlay`. O marco M4 abre com um spike que roda no Windows do operador. Se o plugin falhar, implementar o módulo `underlay` com o crate `windows`, cobrindo a hierarquia antiga e a do 24H2.
+Começar com `tauri-plugin-desktop-underlay`. O marco M5 abre com um spike que roda no Windows do operador. Se o plugin falhar, implementar o módulo `underlay` com o crate `windows`, cobrindo a hierarquia antiga e a do 24H2.
 
 ## Alternativas consideradas
 
@@ -20,4 +20,4 @@ Começar com `tauri-plugin-desktop-underlay`. O marco M4 abre com um spike que r
 
 - O spike decide o caminho com evidência, no hardware real.
 - Reiniciar o Explorer derruba o underlay; o app precisa detectar e reanexar.
-- A janela atrás dos ícones não recebe mouse: interação (API 1.1) vem de polling do cursor no Rust.
+- A janela atrás dos ícones não recebe mouse: interação (API 1.2) vem de polling do cursor no Rust.
