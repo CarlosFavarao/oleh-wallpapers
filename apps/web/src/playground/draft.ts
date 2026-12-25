@@ -1,8 +1,12 @@
 import {
+  compileGraph,
+  type Graph,
+  type GraphError,
   type Manifest,
   type ManifestError,
   type ParamValues,
   resolveParams,
+  type WallpaperPackage,
 } from "@oleh-wallpapers/engine";
 import {
   defaultParamInputs,
@@ -17,6 +21,8 @@ import {
 export type Draft = {
   readonly entry: LibraryEntry;
   readonly code: string;
+  readonly graph: Graph | null;
+  readonly graphErrors: readonly GraphError[];
   readonly manifestText: string;
   readonly manifest: Manifest;
   readonly manifestErrors: readonly ManifestError[];
@@ -44,6 +50,7 @@ export type PlaygroundAction =
   | { type: "replace"; entry: LibraryEntry }
   | { type: "edit-code"; code: string; fork: Fork }
   | { type: "edit-manifest"; text: string; parsed: ManifestParse; fork: Fork }
+  | { type: "edit-graph"; graph: Graph; fork: Fork }
   | { type: "set-param"; key: string; value: ParamInput }
   | { type: "reset-params" }
   | { type: "saved"; id: WallpaperId; session: number; updatedAt: number; edits: number };
@@ -52,11 +59,19 @@ export function formatManifest(manifest: Manifest): string {
   return JSON.stringify(manifest, null, 2);
 }
 
+function graphProblems(graph: Graph | null, manifest: Manifest): readonly GraphError[] {
+  if (!graph) return [];
+  const compiled = compileGraph(graph, manifest);
+  return compiled.ok ? [] : compiled.error;
+}
+
 export function draftFromEntry(entry: LibraryEntry): Draft {
-  const { manifest, code } = entry.pkg;
+  const { manifest, code, graph = null } = entry.pkg;
   return {
     entry,
     code,
+    graph,
+    graphErrors: graphProblems(graph, manifest),
     manifestText: formatManifest(manifest),
     manifest,
     manifestErrors: [],
@@ -84,12 +99,21 @@ export function hasUnsavedEdits(state: PlaygroundState): boolean {
   return state.edits !== state.savedEdits;
 }
 
+function packageOf(draft: Draft): WallpaperPackage {
+  const { graph: _previous, ...rest } = draft.entry.pkg;
+  const pkg = { ...rest, manifest: draft.manifest, code: draft.code };
+  return draft.graph ? { ...pkg, graph: draft.graph } : pkg;
+}
+
 export function draftEntry(draft: Draft, updatedAt: number): LibraryEntry {
-  return {
-    ...draft.entry,
-    updatedAt,
-    pkg: { ...draft.entry.pkg, manifest: draft.manifest, code: draft.code },
-  };
+  return { ...draft.entry, updatedAt, pkg: packageOf(draft) };
+}
+
+function recompiled(draft: Draft): Draft {
+  if (!draft.graph) return draft;
+  const compiled = compileGraph(draft.graph, draft.manifest);
+  if (!compiled.ok) return { ...draft, graphErrors: compiled.error };
+  return { ...draft, code: compiled.value, graphErrors: [] };
 }
 
 function carryParams(previous: ParamInputs, manifest: Manifest): ParamInputs {
@@ -167,12 +191,24 @@ function editManifest(
     manifestErrors: [],
     params: carryParams(draft.params, parsed.value),
   };
+  const compiled = recompiled(typed);
   const outcome = { forked: forking, identityPending: false };
-  if (forking) return afterEdit(state, forkDraft(typed, parsed.value, fork), outcome);
+  if (forking) return afterEdit(state, forkDraft(compiled, parsed.value, fork), outcome);
   if (state.identityPending && fork.takenIds.has(parsed.value.id)) {
-    return afterEdit(state, withCopyIdentity(typed, parsed.value, fork), outcome);
+    return afterEdit(state, withCopyIdentity(compiled, parsed.value, fork), outcome);
   }
-  return afterEdit(state, typed, outcome);
+  return afterEdit(state, compiled, outcome);
+}
+
+function editGraph(state: PlaygroundState, graph: Graph, fork: Fork): PlaygroundState {
+  const { draft } = state;
+  if (graph === draft.graph) return state;
+  const forking = draft.entry.origin === "example";
+  const base = forking ? forkDraft(draft, draft.manifest, fork) : draft;
+  return afterEdit(state, recompiled({ ...base, graph }), {
+    forked: forking,
+    identityPending: state.identityPending,
+  });
 }
 
 export function playgroundReducer(
@@ -189,6 +225,8 @@ export function playgroundReducer(
       return editCode(state, action.code, action.fork);
     case "edit-manifest":
       return editManifest(state, action.text, action.parsed, action.fork);
+    case "edit-graph":
+      return editGraph(state, action.graph, action.fork);
     case "set-param":
       return {
         ...state,
