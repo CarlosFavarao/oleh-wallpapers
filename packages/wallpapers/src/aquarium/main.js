@@ -72,10 +72,10 @@ function gradient(t, positions, colors) {
 }
 
 function glyphAt(rows, column, row) {
+  if (row !== (row | 0) || row < 0 || row >= rows.length) return " ";
   const line = rows[row];
-  if (line === undefined) return " ";
-  const glyph = line[column];
-  return glyph === undefined ? " " : glyph;
+  if (column !== (column | 0) || column < 0 || column >= line.length) return " ";
+  return line[column];
 }
 
 const n16_chars = [" ", ".", "·", "~", "≈"];
