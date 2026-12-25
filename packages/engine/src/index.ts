@@ -1,3 +1,23 @@
+export type {
+  InputSpec,
+  NodeCategory,
+  NodeSpec,
+  NodeType,
+  OutputSpec,
+  PortType,
+  ValueSpec,
+} from "./graph/catalog";
+export { NODE_CATALOG, outputType } from "./graph/catalog";
+export type {
+  GradientStop,
+  Graph,
+  GraphEdge,
+  GraphError,
+  GraphNode,
+  GraphValue,
+  NodeId,
+  PortRef,
+} from "./graph/graph";
 export type { GridBuffers, GridSize } from "./grid-buffers";
 export type {
   Manifest,
