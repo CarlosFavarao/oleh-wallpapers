@@ -5,8 +5,8 @@
       "id": "cell",
       "type": "cell",
       "position": {
-        "x": 240,
-        "y": 0
+        "x": 224,
+        "y": 104
       }
     },
     {
@@ -32,15 +32,15 @@
       "id": "pace",
       "type": "multiply",
       "position": {
-        "x": 240,
-        "y": 204
+        "x": 224,
+        "y": 0
       }
     },
     {
       "id": "wave",
       "type": "add",
       "position": {
-        "x": 480,
+        "x": 448,
         "y": 0
       }
     },
@@ -48,7 +48,7 @@
       "id": "sin",
       "type": "sin",
       "position": {
-        "x": 720,
+        "x": 672,
         "y": 0
       }
     },
@@ -56,8 +56,8 @@
       "id": "level",
       "type": "remap",
       "position": {
-        "x": 960,
-        "y": 0
+        "x": 224,
+        "y": 332
       },
       "values": {
         "inMin": -1,
@@ -68,8 +68,8 @@
       "id": "ramp",
       "type": "ramp",
       "position": {
-        "x": 1200,
-        "y": 0
+        "x": 448,
+        "y": 332
       },
       "values": {
         "chars": " .:-=+*#%@"
@@ -79,8 +79,8 @@
       "id": "tint",
       "type": "gradient",
       "position": {
-        "x": 1200,
-        "y": 100
+        "x": 448,
+        "y": 432
       },
       "values": {
         "stops": [
@@ -99,8 +99,8 @@
       "id": "out",
       "type": "output",
       "position": {
-        "x": 1440,
-        "y": 0
+        "x": 672,
+        "y": 332
       }
     }
   ],
