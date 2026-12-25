@@ -1,4 +1,5 @@
 import {
+  compileGraph,
   type PackageError,
   readPackage,
   type WallpaperPackage,
@@ -35,6 +36,12 @@ export type Library = {
   remove: (entry: LibraryEntry) => Promise<void>;
   undoRemove: () => Promise<void>;
 };
+
+function withCompiledGraph(pkg: WallpaperPackage): WallpaperPackage {
+  if (!pkg.graph) return pkg;
+  const compiled = compileGraph(pkg.graph, pkg.manifest);
+  return compiled.ok ? { ...pkg, code: compiled.value } : pkg;
+}
 
 function packageNotices(title: string, errors: readonly PackageError[]): LibraryNotice[] {
   return errors.map((error) => ({
@@ -149,20 +156,19 @@ export function useLibrary(store: LibraryStore, revision: number, onChange: () =
           setActionNotices([{ title, message: `${file.name}: ${detail}` }]);
           return;
         }
-        const parsed = readPackage(bytes);
-        if (!parsed.ok) {
-          setActionNotices(packageNotices(title, parsed.error));
+        const read = readPackage(bytes);
+        if (!read.ok) {
+          setActionNotices(packageNotices(title, read.error));
           return;
         }
+        const pkg = withCompiledGraph(read.value);
         const listed = await store.list();
         if (!listed.ok) return fail(listed);
-        const sameId = listed.value.filter(
-          (entry) => entry.pkg.manifest.id === parsed.value.manifest.id,
-        );
+        const sameId = listed.value.filter((entry) => entry.pkg.manifest.id === pkg.manifest.id);
         const userEntry = sameId.find((entry) => entry.origin === "user");
-        if (userEntry) setCollision({ pkg: parsed.value, existing: userEntry });
-        else if (sameId.length > 0) await saveWithFreeIdentity(parsed.value, "numbered");
-        else await saveAsNew(parsed.value);
+        if (userEntry) setCollision({ pkg, existing: userEntry });
+        else if (sameId.length > 0) await saveWithFreeIdentity(pkg, "numbered");
+        else await saveAsNew(pkg);
       }),
     [enqueue, store, fail, setCollision, saveAsNew, saveWithFreeIdentity],
   );

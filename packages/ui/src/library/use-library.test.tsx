@@ -1,4 +1,13 @@
-import { type Manifest, parseManifest, writePackage } from "@oleh-wallpapers/engine";
+import {
+  compileGraph,
+  type Graph,
+  type Manifest,
+  parseGraph,
+  parseManifest,
+  writePackage,
+} from "@oleh-wallpapers/engine";
+import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
+import nodesManifestJson from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, assert, beforeEach, expect, test, vi } from "vitest";
 import {
@@ -335,4 +344,38 @@ test("a second import while a collision is pending leaves the first one alone", 
   const names = result.current.entries.map((entry) => entry.pkg.manifest.name).sort();
   expect(names).toEqual(["Plasma", "Rain v2"]);
   expect(await storedIds(store)).toEqual(["plasma", "rain"]);
+});
+
+function nodesPackage(): { manifest: Manifest; graph: Graph } {
+  const manifest = parseManifest(nodesManifestJson);
+  const graph = parseGraph(nodesGraphJson);
+  assert(manifest.ok && graph.ok, "expected the nodes template to be valid");
+  return { manifest: manifest.value, graph: graph.value };
+}
+
+function ohFile(pkg: Parameters<typeof writePackage>[0]): File {
+  const written = writePackage(pkg);
+  assert(written.ok, "expected the package to be written");
+  return new File([written.value], "nodes.oleh");
+}
+
+test("importing a graph package replaces the code with the compiled graph", async () => {
+  const { manifest, graph } = nodesPackage();
+  const compiled = compileGraph(graph, manifest);
+  assert(compiled.ok, "expected the graph to compile");
+  const { result } = await setup([]);
+  await act(() => result.current.importFile(ohFile({ manifest, graph, code: "stale" })));
+  expect(result.current.entries[0]?.pkg.code).toBe(compiled.value);
+  expect(result.current.entries[0]?.pkg.graph).toEqual(graph);
+});
+
+test("importing a graph that does not compile keeps the package as it came", async () => {
+  const { manifest, graph } = nodesPackage();
+  const withoutParams = { ...manifest, params: {} };
+  const { result } = await setup([]);
+  await act(() =>
+    result.current.importFile(ohFile({ manifest: withoutParams, graph, code: "stale" })),
+  );
+  expect(result.current.entries[0]?.pkg.code).toBe("stale");
+  expect(result.current.entries[0]?.pkg.graph).toEqual(graph);
 });
