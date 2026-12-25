@@ -8,6 +8,7 @@
     "./theme": "./src/theme/index.ts",
     "./theme/scale.css": "./src/theme/scale.css",
     "./primitives": "./src/primitives/index.ts",
+    "./node-editor": "./src/node-editor/index.ts",
     "./library-store": "./src/library-store/index.ts",
     "./library-store/contract": "./src/library-store/contract.ts"
   },
