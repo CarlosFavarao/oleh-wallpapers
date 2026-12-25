@@ -62,3 +62,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M3-04-node-examples](M3-04-node-examples.md) | wallpapers | M3-02 | M3-03 | merged |
 | [M3-05-playground-nodes](M3-05-playground-nodes.md) | web | M3-03, M3-04 | nenhum | em andamento |
 | [M3-06-sprite-lookup-perf](M3-06-sprite-lookup-perf.md) | engine-core | M3-04 | M3-05 | merged |
+| [M3-07-node-stage-height](M3-07-node-stage-height.md) | web | M3-05 | nenhum | planejado |

@@ -147,7 +147,7 @@ Abaixo de 1100px de largura, o painel vira uma gaveta sobre a galeria. A tela ch
 
 Entra no M3 (ADR 0010). Segue os tokens e componentes acima; o que é próprio dele está aqui.
 
-**Lugar no layout.** Um wallpaper de nós ganha a aba Nodes no painel, antes de Code e Manifest. Com Nodes ativa, o painel alarga para `clamp(480px, 55vw, 960px)` com `--motion-base`, e a moldura encolhe mas continua ao vivo. Dentro do painel, de cima para baixo: a tela de nós, que ocupa o espaço livre; as propriedades do nó selecionado; os parâmetros. Abaixo de 1100px a gaveta ocupa a largura toda. A aba Code de um wallpaper de nós mostra o código gerado, só leitura, com a ação "Convert to code".
+**Lugar no layout.** Um wallpaper de nós ganha a aba Nodes no painel, antes de Code e Manifest. Com Nodes ativa, o painel alarga para `clamp(480px, 55vw, 960px)` com `--motion-base`, e a moldura encolhe mas continua ao vivo. Dentro do painel, de cima para baixo: a tela de nós, com no mínimo 60% da altura útil do painel e todo o espaço que sobrar; abaixo dela, numa área com rolagem própria, as propriedades do nó selecionado e os parâmetros, em seção recolhível aberta por padrão. Abaixo de 1100px a gaveta ocupa a largura toda. A aba Code de um wallpaper de nós mostra o código gerado, só leitura, com a ação "Convert to code".
 
 | Peça | Como é |
 | --- | --- |
