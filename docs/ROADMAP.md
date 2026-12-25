@@ -12,13 +12,13 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M2 · Playground (em andamento) |
+| **Marco** | M3 · Nós (em andamento) |
 | **Último PR mergeado** | #31 · `fix(ui): make the playground fully usable from the keyboard` |
-| **Em andamento** | Fechamento do M2: aguardando o operador rodar o roteiro de `docs/plans/M2.md` |
+| **Em andamento** | M3-01: schema e catálogo do grafo |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Seguir `docs/plans/M2.md` |
+| **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-23 |
+| **Atualizado em** | 2026-12-25 |
 
 ## Visão dos marcos
 
@@ -27,10 +27,11 @@ Como usar:
 | M0 · Fundação | Monorepo, tooling, CI, hooks | não |
 | M1 · Engine | Formato, runtime em Worker, renderer WebGL2 | não |
 | M2 · Playground | Editor web com preview, parâmetros, import/export, online | **sim**, primeiro post |
-| M3 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
-| M4 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
-| M5 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
-| M6 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
+| M3 · Nós | Editor de nós no playground: wallpaper sem escrever código, com sprites | **sim** |
+| M4 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
+| M5 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
+| M6 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
+| M7 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
 | Futuro | Mouse, áudio, TS, galeria, conversor de vídeo | conforme sair |
 
 ---
@@ -150,16 +151,52 @@ Como usar:
 
 ### Verificação
 
-- [ ] Operador cria um wallpaper do zero no site publicado, exporta, apaga e importa de volta
-- [ ] Caracteres de desenho de caixa (`─│┌`) emendam entre células, conferido pelo operador (veio do M1)
+- [x] Operador cria um wallpaper do zero no site publicado, exporta, apaga e importa de volta (roteiro do M2, 2026-12-25)
+- [x] Caracteres de desenho de caixa (`─│┌`) emendam entre células, conferido pelo operador (veio do M1; roteiro do M2, 2026-12-25, inclusive em 125 %)
 - [x] Erro de sintaxe e exceção em runtime mostram mensagem e linha sem quebrar o editor (site publicado, 2026-12-23: sintaxe com mensagem no preview e marcador do Monaco na linha; runtime com "Go to line")
 - [x] Todo brief de UI passou por `/web-design-guidelines` no review, com os achados tratados ou descartados com motivo (passada final na interface inteira em 2026-12-23; achados corrigidos no M2-13, os descartados estão em "Fora do escopo" do brief e nas dívidas do plano)
 - [x] Lighthouse de performance ≥ 90 na página inicial (site publicado, 2026-12-23: mobile 99, desktop 100)
-- [~] GIF de 10 s do playground gravado para o post (rascunho gravado pelo orquestrador; o operador aprova ou regrava)
+- [x] GIF de 10 s do playground gravado para o post (rascunho do orquestrador aprovado pelo operador em 2026-12-25)
 
 ---
 
-## M3 · Vitrine
+## M3 · Nós
+
+**Objetivo:** quem não programa monta um wallpaper ligando nós no playground, vê ao vivo e exporta. O código continua como modo avançado (ADR 0010).
+
+### packages/engine
+
+- [ ] Schema e validação do `graph.json` (catálogo de nós, tipos de porta, ciclos, parâmetros), com erro por nó e porta
+- [ ] `readPackage` e `writePackage` com `graph.json` opcional
+- [ ] Compilador do grafo para `main.js` em modo célula, determinístico, com testes de injeção
+- [ ] Ruído e sprite iguais à spec, com testes de valores fixos
+
+### packages/ui
+
+- [ ] `NodeEditor` com React Flow, carregado sob demanda, no tema Galeria
+- [ ] Paleta para adicionar nós, com busca
+- [ ] Painel de propriedades que edita valores e faz ligações pelo teclado
+- [ ] Erro de validação marcado no nó
+
+### apps/web
+
+- [ ] Wallpaper de nós no playground: abas Nós e Código, código gerado só leitura, preview ao vivo
+- [ ] "+" com modelo de nós
+- [ ] Exportar e importar com `graph.json`; na importação, `main.js` regerado do grafo
+- [ ] "Converter para código", com desfazer
+- [ ] Exemplo de nós com sprites (aquário: água, peixes e algas)
+
+### Verificação
+
+- [ ] O compilador gera, a partir de um grafo, um wallpaper que desenha igual ao código escrito à mão (teste no navegador)
+- [ ] Lighthouse de performance ≥ 90 na página inicial continua valendo
+- [ ] Todo brief de UI passou por `/web-design-guidelines` no review
+- [ ] Operador monta um wallpaper só com nós no site publicado, sem tocar em código, exporta e importa de volta
+- [ ] Operador liga nós só com o teclado
+
+---
+
+## M4 · Vitrine
 
 **Objetivo:** wallpapers que dão vontade de usar e provam que a API aguenta cenas complexas.
 
@@ -186,7 +223,7 @@ Como usar:
 
 ---
 
-## M4 · Desktop MVP
+## M5 · Desktop MVP
 
 **Objetivo:** o operador usa o Oleh Wallpapers como wallpaper de verdade no próprio PC.
 
@@ -218,7 +255,7 @@ Como usar:
 
 ---
 
-## M5 · Desktop completo
+## M6 · Desktop completo
 
 **Objetivo:** o app se comporta como um app de wallpaper maduro.
 
@@ -238,7 +275,7 @@ Como usar:
 
 ---
 
-## M6 · Release 1.0
+## M7 · Release 1.0
 
 - [ ] `docs/authoring.md`: guia de criação de wallpapers com tutorial passo a passo
 - [ ] README em inglês com GIFs, link do playground e download do instalador
@@ -257,13 +294,13 @@ Como usar:
 
 Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quando começar, com ADR quando mexer na spec.
 
-### Interação (API 1.1)
+### Interação (API 1.2)
 
 - [ ] **Mouse:** `ctx.input.mouse` conforme a seção Planejado da spec. Web: eventos do canvas. Desktop: polling de `GetCursorPos` no Rust no ritmo do fps, enviado à janela de wallpaper só quando o manifest declara `"inputs": ["mouse"]`
 - [ ] **Clique:** `mouse.down` no desktop via polling do estado do botão, sem hook global
 - [ ] Wallpaper de exemplo que reage ao mouse (ex.: partículas que fogem do cursor)
 
-### Áudio (API 1.1)
+### Áudio (API 1.2)
 
 - [ ] **Captura:** loopback WASAPI do áudio do sistema no Rust (`cpal`), só quando o manifest declara `"inputs": ["audio"]`
 - [ ] **Análise:** FFT (`realfft`), 32 bandas logarítmicas, nível e detecção de batida, enviados por evento a 30–60 Hz
@@ -293,7 +330,8 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 - [ ] Dados do sistema em `ctx.input` (hora local, CPU, RAM)
 - [ ] Modo protetor de tela
 - [ ] Export para pacote do Lively Wallpaper
-- [ ] Suporte a macOS e Linux
+- [ ] Suporte a macOS e Linux. Linux: X11 é viável; no Wayland só onde há `wlr-layer-shell` (KDE, Hyprland, Sway), o GNOME não tem jeito oficial de pôr janela atrás dos ícones
+- [ ] Motor em Rust que roda o `graph.json` sem WebView, para gastar menos memória por monitor (sugestão de um colega do operador). Reavaliar com a memória medida no M5. Só cobre wallpapers de nós; código JS continua precisando de WebView
 
 ---
 
@@ -303,6 +341,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M2 fechado: o operador rodou o roteiro de 14 passos no Windows e aprovou o GIF. A partir das observações de um colega, o operador aprovou um editor de nós como próximo marco: entra o M3 · Nós (ADR 0010, spec 1.1 com `graph.json`), e Vitrine, Desktop MVP, Desktop completo e Release passam a M4, M5, M6 e M7. Planos e briefs antigos usam a numeração anterior. Linux e motor em Rust registrados em Futuro. |
 | 2026-12-23 | M2-13 integrado (#31): teclado e foco no playground inteiro (Tab sai do editor com dica e Ctrl+M, painel e gaveta modais com `inert`, foco distinto e inteiro no trilho, foco devolvido em Reset e tela cheia, anúncios acessíveis). Três rodadas de review: a segunda introduziu foco no botão Fullscreen ao carregar, pego pelo revisor. Exceção do anel creme no trilho registrada em `design.md`. Incidente: um revisor criou cópias de pacotes dentro da worktree por um `ln -s` do Git Bash; removidas antes do merge. Roteiro do Windows do M2 escrito; GIF de rascunho em `Videos`. |
 | 2026-12-23 | Fechamento do M2, parte 1: erros conferidos no site publicado; GIF de rascunho gravado com Playwright. A passada final da `/web-design-guidelines` na interface inteira achou 7 problemas obrigatórios de teclado e foco (Tab preso no Monaco, painel e gaveta sem `inert`, foco cortado e ambíguo no trilho, Reset jogando o foco no `body`). Aberto o M2-13. |
 | 2026-12-23 | M2-12 integrado (#30): o editor mostra uma superfície estática até a intenção de editar (Monaco carrega no hover, foco, clique, "Go to line" ou marcador; teclas digitadas antes são reaplicadas) e a GPU é aquecida num worker antes do preview montar. O perfil mostrou que o custo era subir o processo de GPU no primeiro `getContext`, não compilar shaders. Duas rodadas de review (teclas perdidas na troca). Lighthouse no site publicado: mobile 99, desktop 100, TBT 0–10 ms. |
@@ -313,7 +352,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 | 2026-12-22 | M2-04 integrado (#20): sistema de temas com a Galeria, escala, oito primitivos, contrato do `LibraryStore` com suíte reusável e página de amostras. Duas rodadas de review (alvos de 32px, painéis de abas montados). Lote M2-05 a M2-09 disparado em paralelo. |
 | 2026-12-22 | Direção visual escolhida pelo operador: Galeria, como tema principal de um sistema de temas (ADR 0009), inspirado no `react-desk` de um colega. Fósforo e Papel ficam em Futuro. `docs/design.md` escrito (M2-01). Repositório público. O operador autorizou o deploy no GitHub Pages a cada merge em `main` (M2-11). |
 | 2026-12-21 | M1 fechado: o operador rodou os 8 passos do roteiro no Windows, inclusive o reinício do driver de vídeo, e tudo passou. |
-| 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M4. |
+| 2026-12-20 | M1 implementado e integrado em 7 PRs (#11 a #17), com review independente nos PRs #12 a #17. Falta o operador rodar o roteiro de `docs/plans/M1.md`. O review do M1-05 levou três rodadas: inundação de `reportError`, rejeições de promise e `console.log` chegavam a 8–14 GB. O Worker agora corta o console em 200 mensagens e copia o texto por um buffer fixo, e o Host para no 40º aviso. O leitor de `.oleh` descompacta em pedaços com prazo de 3 s, depois de o review achar um zip de 300 KB que virava 300 MB. Decisões novas estão na tabela "Pontos que a spec não cobre" do plano. Pendências do engine anotadas no M2 e no M5. |
 | 2026-12-19 | M0 fechado: o operador conferiu o web e o desktop no Windows. `check:rust` usa `--locked` (PR #9). Com cache, o job `desktop` caiu de 481 s para 160 s; por decisão do operador, o build completo roda só na `main` e o PR roda só `check:rust`, em 95 s (PR #10). PR que só mexe em `packages/` não dispara o job. Custo aceito: quebra só do build de produção aparece depois do merge. |
 | 2026-12-19 | M0 implementado e integrado em 8 PRs, com CI verde em `main`. Falta o operador conferir as duas telas. Decisões: versões novas ficaram como o pnpm resolveu (TypeScript 7.1.2, lefthook 2.3.3); `packages/ui` exige `react` `^19.0.0`; `.gitignore` passou a cobrir `gen/schemas/` em subpastas; `CLAUDE.md` mudou por PR, porque commit direto em `main` é só para `docs/`. O job `desktop` levou 8 min com cache frio. |
 | 2026-12-19 | Modo de orquestração trocado para automático: subagentes `implementer` (Sonnet) e `reviewer` (Opus) em `.claude/agents/`, worktrees em `.worktrees/`, integração por PR com `gh`, permissões em `.claude/settings.json` e regra de perguntas só críticas. Plano e briefs do M0 já existiam (planejador no T3). |

@@ -6,12 +6,14 @@ Como as peças do Oleh Wallpapers se encaixam. O contrato com os wallpapers est�
 
 ```
 ┌──────────────────────── apps/web (playground) ───────────────────────┐
-│  packages/ui: Editor (Monaco) · ParamsPanel · Library · Preview      │
+│  packages/ui: Editor (Monaco) · NodeEditor · ParamsPanel · Library   │
+│               · Preview                                              │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │ usa
 ┌───────────────────────────────▼──────── packages/engine ─────────────┐
 │  manifest/   parse + validação (zod)                                  │
 │  package/    leitura e escrita de .oleh (zip)                     │
+│  graph/      grafo de nós: validação + compilador para main.js       │
 │  runtime/    Host (thread principal)  ⇄  Worker (código do usuário)   │
 │  renderer/   WebGL2: atlas de glyphs + texturas de dados              │
 └───────────────────────────────▲──────────────────────────────────────┘
@@ -40,6 +42,13 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 - `writePackage(pkg): Result<Uint8Array, PackageError[]>` faz o caminho inverso e recusa o que passa dos limites da spec, com as mesmas mensagens da leitura.
 - A leitura descompacta em pedaços e conta os bytes que saem, sem confiar no tamanho declarado no zip. Desiste depois de 3 s. Lê só os cabeçalhos locais e não confere o CRC, porque um arquivo corrompido falha no parse do manifest ou roda com outro conteúdo, sem risco para o app.
 - A mesma função serve o playground (upload no navegador) e o desktop (o Rust entrega os bytes).
+
+### graph/
+
+- `parseGraph(json: unknown): Result<Graph, GraphError[]>` valida o schema do `graph.json` na entrada (zod), como o manifest.
+- `NODE_CATALOG` descreve cada tipo de nó como dado: entradas, valores, saídas, tipos e padrões. O editor e o compilador leem dele, e a spec é a fonte das fórmulas.
+- `validateGraph(graph, manifest)` confere o que o schema não vê: tipos das ligações, ciclos, parâmetros, um `output`. Cada erro diz o nó e a porta.
+- `compileGraph(graph, manifest): Result<string, GraphError[]>` gera o `main.js` em modo célula. É puro e determinístico. Strings entram só por `JSON.stringify` e ids de nó não viram identificadores (ADR 0010).
 
 ### runtime/
 
@@ -84,6 +93,7 @@ Componentes React compartilhados pelo playground e pelo app desktop.
 
 - `Preview`: canvas + `WallpaperHost` + `GlyphRenderer`, com overlay de erro.
 - `CodeEditor`: Monaco com os tipos da API (`.d.ts` gerado a partir de `packages/engine`) para autocomplete.
+- `NodeEditor`: React Flow sobre o `NODE_CATALOG`, carregado sob demanda. Paleta para adicionar nós e painel de propriedades que faz pelo teclado tudo o que se faz arrastando. Recebe o `Graph` e devolve o grafo editado; não compila nem roda nada.
 - `ParamsPanel`: gerado do `params` do manifest. Um controle por tipo.
 - `Library`: grade de cards com preview, importar, exportar, duplicar, remover.
 - Persistência fica fora: os componentes recebem um adaptador (`LibraryStore`) que o web implementa com IndexedDB e o desktop com comandos Tauri.
@@ -105,7 +115,7 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| `underlay` | Prende uma janela atrás dos ícones. Começa com `tauri-plugin-desktop-underlay`; se o spike do M4 falhar no Windows do operador, implementação própria com o crate `windows` (mensagem `0x052C` para `Progman`, localizar a `WorkerW`, `SetParent`). |
+| `underlay` | Prende uma janela atrás dos ícones. Começa com `tauri-plugin-desktop-underlay`; se o spike do M5 falhar no Windows do operador, implementação própria com o crate `windows` (mensagem `0x052C` para `Progman`, localizar a `WorkerW`, `SetParent`). |
 | `monitors` | Lista monitores, cria e posiciona uma janela de wallpaper por monitor, reage a mudanças de tela. |
 | `library` | Pasta `%APPDATA%\oleh-wallpapers\wallpapers\<id>\`. Importa (`.oleh` → bytes para o frontend validar → grava), exporta, lista, remove. Faz as checagens de segurança do zip (caminhos, tamanhos) antes de entregar bytes. |
 | `power` | Detecta app em tela cheia (`SHQueryUserNotificationState`) e bateria (`GetSystemPowerStatus`); emite eventos de pausa e retomada. |

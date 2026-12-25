@@ -143,6 +143,25 @@ Abaixo de 1100px de largura, o painel vira uma gaveta sobre a galeria. A tela ch
 | Campo de texto | Fundo `raised`, borda `line-strong`, `radius-panel` |
 | Foco | `outline: 2px solid var(--color-accent)`, `outline-offset: 2px`, só em `:focus-visible`. Exceção: onde o acento já marca o item ativo (miniaturas do trilho), o foco usa `--color-text`, para ativo e focado nunca se confundirem; ativo e focado juntos mostram o acento por dentro e o creme por fora (M2-13) |
 
+## Editor de nós
+
+Entra no M3 (ADR 0010). Segue os tokens e componentes acima; o que é próprio dele está aqui.
+
+**Lugar no layout.** Um wallpaper de nós ganha a aba Nodes no painel, antes de Code e Manifest. Com Nodes ativa, o painel alarga para `clamp(480px, 55vw, 960px)` com `--motion-base`, e a moldura encolhe mas continua ao vivo. Dentro do painel, de cima para baixo: a tela de nós, que ocupa o espaço livre; as propriedades do nó selecionado; os parâmetros. Abaixo de 1100px a gaveta ocupa a largura toda. A aba Code de um wallpaper de nós mostra o código gerado, só leitura, com a ação "Convert to code".
+
+| Peça | Como é |
+| --- | --- |
+| Tela | Fundo `bg` com grade de pontos em `line` a cada 24px. Sem minimapa. Zoom de 25% a 200% |
+| Nó | Card em `raised`, borda `line`, `radius-panel`, largura de 184px. Título em `text-sm` peso 500, fonte do corpo. Valores sem ligação aparecem dentro do nó em mono `text-muted` |
+| Nó selecionado | Borda do acento |
+| Nó com erro | Borda `danger` e um ponto `danger` no título; a mensagem aparece nas propriedades e no `title` do nó |
+| Porta | 10px, preenchida em `text-muted`, em `text` quando ligada. A forma diz o tipo, para não depender de cor: `number` círculo, `color` quadrado, `char` losango. O rótulo da porta fica ao lado, em `text-xs` |
+| Ligação | Curva de 1,5px em `line-strong`; selecionada, no acento |
+| Paleta | Botão "Add node" no canto da tela e `Shift+A` com a tela focada. Abre uma lista com busca, agrupada por Fontes, Matemática, Cor, Caractere. Enter adiciona no centro da vista |
+| Propriedades | Lista compacta das entradas do nó selecionado. Cada entrada tem o valor (campo do tipo certo) e um seletor "Connect from…" com as saídas compatíveis do grafo. É o caminho do teclado para ligar nós |
+
+O `output` não pode ser apagado. Apagar um nó com `Delete` ou `Backspace` vale só com a tela focada.
+
 ## Texto
 
 Os textos da interface ficam em inglês, como o código e a API, porque o site é público e serve de portfólio. A capitalização é só a primeira letra maiúscula: "New wallpaper", "Go to line 12". O tom é direto e na segunda pessoa. Mensagens de erro dizem o que aconteceu e o que fazer.
