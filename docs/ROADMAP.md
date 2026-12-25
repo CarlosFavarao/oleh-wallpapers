@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M3 · Nós (em andamento) |
-| **Último PR mergeado** | #36 · `perf(engine): keep sprite lookups in bounds` |
-| **Em andamento** | M3-05 (playground com nós), terceira rodada de review |
+| **Último PR mergeado** | #37 · `feat(web): build node wallpapers in the playground` |
+| **Em andamento** | M3-07 (tela de nós com altura de verdade) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
@@ -180,16 +180,16 @@ Como usar:
 
 ### apps/web
 
-- [ ] Wallpaper de nós no playground: abas Nós e Código, código gerado só leitura, preview ao vivo
-- [ ] "+" com modelo de nós
-- [ ] Exportar e importar com `graph.json`; na importação, `main.js` regerado do grafo
-- [ ] "Converter para código", com desfazer
-- [ ] Exemplo de nós com sprites (aquário: água, peixes e algas)
+- [x] Wallpaper de nós no playground: abas Nós e Código, código gerado só leitura, preview ao vivo
+- [x] "+" com modelo de nós
+- [x] Exportar e importar com `graph.json`; na importação, `main.js` regerado do grafo
+- [x] "Converter para código", com desfazer
+- [x] Exemplo de nós com sprites (aquário: água, peixes e algas)
 
 ### Verificação
 
 - [x] O compilador gera, a partir de um grafo, um wallpaper que desenha igual ao código escrito à mão (teste no navegador)
-- [ ] Lighthouse de performance ≥ 90 na página inicial continua valendo
+- [x] Lighthouse de performance ≥ 90 na página inicial continua valendo
 - [ ] Todo brief de UI passou por `/web-design-guidelines` no review
 - [ ] Operador monta um wallpaper só com nós no site publicado, sem tocar em código, exporta e importa de volta
 - [ ] Operador liga nós só com o teclado
@@ -342,6 +342,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3-05 integrado (#37): wallpaper de nós no playground (aba Nodes, código gerado só leitura, "Convert to code" com desfazer, modelo de nós no "+", Aquário semeado, `graph.json` em rascunhos, biblioteca e importação). Seis rodadas de review, quase todas sobre o enquadramento inicial: o editor enquadra sozinho (grafo inteiro se couber em zoom ≥ 25%, senão 50% ao redor do `output`), reenquadra ao redimensionar até o usuário tocar na vista, e o foco espera a gaveta abrir. Modelo de nós refeito em 4 colunas. Escopo alargado e aceito: `packages/ui/src/node-editor`, o modelo de nós e um timeout de teste do engine. Lighthouse 0,99. Aberto o M3-07: a tela de nós fica com 241 a 387 px em notebook, e a paleta põe nó novo fora da vista. Sugestões não bloqueantes registradas: teste para a limpeza de foco pendente no `touchView`. |
 | 2026-12-25 | M3-06 integrado (#36): `glyphAt` só lê dentro dos limites. Aquário de 13,7 para 6,2 ms por frame em 1080p (55,7 para 24,9 ms em 4K), resultado idêntico célula a célula; script de medição em `packages/engine/scripts/measure-frames.mjs`. Próxima alavanca registrada no M4 (Performance). |
 | 2026-12-25 | M3-03 (#34) e M3-04 (#35) integrados. `NodeEditor` com React Flow 13, paleta, propriedades pelo teclado e atribuição visível; quatro rodadas de review, quase todas de foco e teclado. Aquário em nós (213 nós: peixes, cardume, algas, bolhas) e modelo de nós, com `main.js` gerado por `build:graphs` e conferido em teste. O review mediu o Aquário a ~13 ms por frame em 1080p, metade no `glyphAt` do compilador: aberto o M3-06. |
 | 2026-12-25 | M3-02 integrado (#33): `compileGraph` gera `main.js` em modo célula, determinístico, com só os helpers usados. O grafo do plasma desenha igual ao plasma à mão, célula a célula, no `WallpaperHost` real. Review pediu guarda de não finitos (spec atualizada: `ramp`, `sprite` e nós de cor leem `NaN` e infinito como 0), literais com tipo forçado e exaustividade checada pelo tipo. Decisão: a atribuição do React Flow fica visível e discreta, porque a biblioteca pede que só assinantes Pro a escondam. |
