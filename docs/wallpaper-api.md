@@ -299,6 +299,8 @@ Nas tabelas, `entrada = padrão`. Toda saída `number` de um nó matemático se 
 | `switchChar` | `when = 0`, `a = "#"`, `b = " "` | `value` (`char`) | Idem |
 | `output` | `char = " "`, `fg`, `bg` (`color`) | nenhuma | O `CellValue` da célula. `fg` e `bg` sem ligação nem valor usam as cores padrão do manifest |
 
+Somas e produtos muito grandes podem estourar para infinito, e daí virar `NaN`. Por isso os nós que transformam número em caractere ou cor (`ramp`, `sprite`, `hsl`, `rgb`, `mixColor`, `gradient`) leem toda entrada `number` não finita como `0`. Os outros nós seguem a fórmula sem esse cuidado.
+
 Os valores `art` e `x`, `y` por célula permitem desenhos que ondulam: ligue em `x` uma conta que depende de `cell.y` e cada linha do sprite anda de um jeito.
 
 ### Ruído
@@ -316,7 +318,8 @@ noise(x, y, z):
   i, j, k = floor(x), floor(y), floor(z), convertidos com ToInt32
   fx, fy, fz = x - floor(x), y - floor(y), z - floor(z)
   sx, sy, sz = f * f * (3 - 2 * f) para cada eixo
-  interpolação trilinear de hash nos 8 cantos (i..i+1, j..j+1, k..k+1) com sx, sy, sz
+  interpolação trilinear de hash nos 8 cantos (i..i+1, j..j+1, k..k+1) com sx, sy, sz:
+  primeiro ao longo de x, depois de y, depois de z, cada passo como a + (b - a) * s
 ```
 
 `imul` é a multiplicação inteira de 32 bits com sinal (`Math.imul`), e `>>>` é o deslocamento sem sinal de 32 bits.
