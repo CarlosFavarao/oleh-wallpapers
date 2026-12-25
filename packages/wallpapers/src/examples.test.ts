@@ -34,6 +34,7 @@ describe.each(folders)("%s", (folder) => {
 describe.each([
   ["cell", "main"],
   ["grid", "frame"],
+  ["nodes", "main"],
 ])("%s template", (folder, exportName) => {
   const directory = join(SRC, "templates", folder);
 
