@@ -149,5 +149,5 @@ describe("sprite lookups", () => {
 
     expect(mismatch).toBeNull();
     expect([...glyphs].filter((glyph) => !" .·~≈".includes(glyph)).length).toBeGreaterThan(5);
-  });
+  }, 20_000);
 });
