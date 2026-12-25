@@ -22,6 +22,12 @@ Regras de código, commits, branches e PRs. O que dá para checar por máquina �
 - `Result<T, E>` do próprio engine (`{ ok: true, value } | { ok: false, error }`). Sem biblioteca para isso.
 - React: componentes funcionais, props tipadas, sem estado global. Estado do app em hooks locais ou num reducer explícito.
 
+### Wallpapers de nós
+
+- O `graph.json` é a fonte. O `main.js` ao lado é gerado por `pnpm --filter @oleh-wallpapers/wallpapers build:graphs` e nunca é editado à mão; um teste confere que está em dia.
+- O `main.js` gerado não segue o formatador do Biome. Todo exemplo de nós novo entra na lista de exclusões de `packages/wallpapers/biome.json`.
+- Posições dos nós sem sobreposição no editor e com as ligações da esquerda para a direita; o teste de layout de `packages/wallpapers` confere todo `graph.json`.
+
 ### Rust
 
 - `cargo fmt` e `cargo clippy --all-targets -- -D warnings` limpos.

@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M3 · Nós (em andamento) |
-| **Último PR mergeado** | #33 · `feat(engine): compile node graphs to main.js` |
-| **Em andamento** | M3-03 (`NodeEditor`, segunda rodada de review) e M3-04 (Aquário) |
+| **Último PR mergeado** | #35 · `feat(wallpapers): add the aquarium node example` |
+| **Em andamento** | M3-05 (playground com nós) e M3-06 (custo da consulta de sprite) em paralelo |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
@@ -173,10 +173,10 @@ Como usar:
 
 ### packages/ui
 
-- [ ] `NodeEditor` com React Flow, carregado sob demanda, no tema Galeria
-- [ ] Paleta para adicionar nós, com busca
-- [ ] Painel de propriedades que edita valores e faz ligações pelo teclado
-- [ ] Erro de validação marcado no nó
+- [x] `NodeEditor` com React Flow, carregado sob demanda, no tema Galeria
+- [x] Paleta para adicionar nós, com busca
+- [x] Painel de propriedades que edita valores e faz ligações pelo teclado
+- [x] Erro de validação marcado no nó
 
 ### apps/web
 
@@ -341,6 +341,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3-03 (#34) e M3-04 (#35) integrados. `NodeEditor` com React Flow 13, paleta, propriedades pelo teclado e atribuição visível; quatro rodadas de review, quase todas de foco e teclado. Aquário em nós (213 nós: peixes, cardume, algas, bolhas) e modelo de nós, com `main.js` gerado por `build:graphs` e conferido em teste. O review mediu o Aquário a ~13 ms por frame em 1080p, metade no `glyphAt` do compilador: aberto o M3-06. |
 | 2026-12-25 | M3-02 integrado (#33): `compileGraph` gera `main.js` em modo célula, determinístico, com só os helpers usados. O grafo do plasma desenha igual ao plasma à mão, célula a célula, no `WallpaperHost` real. Review pediu guarda de não finitos (spec atualizada: `ramp`, `sprite` e nós de cor leem `NaN` e infinito como 0), literais com tipo forçado e exaustividade checada pelo tipo. Decisão: a atribuição do React Flow fica visível e discreta, porque a biblioteca pede que só assinantes Pro a escondam. |
 | 2026-12-25 | M3-01 integrado (#32): catálogo de 37 nós, `parseGraph` na fronteira, `validateGraph` e `graph.json` no `.oleh`. Quatro rodadas de review: ordem dos erros, chaves extras em paradas de gradiente, nó `null` derrubando o `readPackage`. A spec passou a exigir caracteres desenháveis em `chars` e `art`. A revisão final passou 3282 JSONs mutados sem exceção. |
 | 2026-12-25 | M2 fechado: o operador rodou o roteiro de 14 passos no Windows e aprovou o GIF. A partir das observações de um colega, o operador aprovou um editor de nós como próximo marco: entra o M3 · Nós (ADR 0010, spec 1.1 com `graph.json`), e Vitrine, Desktop MVP, Desktop completo e Release passam a M4, M5, M6 e M7. Planos e briefs antigos usam a numeração anterior. Linux e motor em Rust registrados em Futuro. |
