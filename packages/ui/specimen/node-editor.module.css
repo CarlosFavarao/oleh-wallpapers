@@ -1,0 +1,27 @@
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100vh;
+  padding: var(--space-6);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.errors {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-xs) / 1.4 var(--font-mono);
+}
