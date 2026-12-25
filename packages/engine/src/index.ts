@@ -19,6 +19,7 @@ export type {
   PortRef,
 } from "./graph/graph";
 export { parseGraph } from "./graph/graph";
+export { validateGraph } from "./graph/validate";
 export type { GridBuffers, GridSize } from "./grid-buffers";
 export type {
   Manifest,

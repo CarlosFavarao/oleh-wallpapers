@@ -17,6 +17,7 @@ test("the public api exposes exactly the runtime values the apps need", () => {
     "parseManifest",
     "readPackage",
     "resolveParams",
+    "validateGraph",
     "writePackage",
   ]);
 });
