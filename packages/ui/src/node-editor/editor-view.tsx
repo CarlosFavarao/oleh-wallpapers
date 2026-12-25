@@ -26,6 +26,7 @@ import styles from "./layout.module.css";
 import "./node-editor.css";
 import { NodeCard } from "./node-card";
 import { Palette } from "./palette";
+import { Properties } from "./properties";
 import type { NodeEditorProps } from "./props";
 
 const NODE_TYPES = { oleh: NodeCard };
@@ -79,6 +80,11 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
   const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, []));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const selected = nodes.filter((node) => node.selected);
+  const selectedNode =
+    selected.length === 1
+      ? (graph.nodes.find((node) => node.id === selected[0]?.id) ?? null)
+      : null;
   const latest = useRef({ graph, manifest, nodes });
   latest.current = { graph, manifest, nodes };
   const pendingFocus = useRef<string | null>(null);
@@ -292,6 +298,15 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
         </ReactFlow>
         {paletteOpen ? <Palette onAdd={addFromPalette} onClose={closePalette} /> : null}
       </div>
+      <Properties
+        key={selectedNode?.id ?? "none"}
+        graph={graph}
+        manifest={manifest}
+        errors={errors}
+        node={selectedNode}
+        onEdit={commit}
+        onDeleted={() => stage.current?.focus(KEEP_SCROLL)}
+      />
       <div className={styles.live} role="status" aria-live="polite">
         <span key={announcement.count}>{announcement.text}</span>
       </div>
