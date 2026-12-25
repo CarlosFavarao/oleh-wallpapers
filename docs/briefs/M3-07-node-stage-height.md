@@ -28,7 +28,7 @@ O review do M3-05 mediu a tela de nós com 241 a 387 px de altura em janelas com
 **Pode editar:**
 
 - `apps/web/src/playground/`
-- `packages/ui/src/node-editor/` (só layout e o que o enquadramento precisar)
+- `packages/ui/src/node-editor/` (layout, enquadramento e posição de nós novos da paleta)
 - `packages/ui/src/primitives/`, se um componente de seção recolhível fizer falta e servir a outros lugares
 
 **Não pode editar:** `docs/`, `packages/engine`, `packages/wallpapers` e qualquer coisa fora da lista acima. Se precisar, pare e reporte `BLOCKED` com a mudança proposta.
@@ -41,6 +41,7 @@ O review do M3-05 mediu a tela de nós com 241 a 387 px de altura em janelas com
 - O enquadramento inicial (`initialFrame`) continua certo com a tela nova: o modelo de nós abre inteiro em 1280×720 e 900×800, e o Aquário abre em zoom 0,5 com o `output` visível.
 - Abaixo de 1100 px (gaveta) vale a mesma regra.
 - Teclado e leitor de tela: o `summary` é alcançável, tem rótulo, e o foco não se perde ao recolher.
+- Nó novo da paleta no centro visível. O review do M3-05 achou que `freePosition` (`packages/ui/src/node-editor/editor-view.tsx`) empurra o nó para baixo de cada nó que ele sobrepõe, sem limite pela vista: em 1280×720 o nó cai na borda de baixo ou fora da tela e o React Flow move a vista uns 164 px. Procure espaço livre perto do centro e dentro da área visível (em espiral ou para os lados) antes de empurrar para fora; só saia da vista se não houver espaço, e então a vista acompanha.
 
 ## Fora do escopo
 
@@ -52,10 +53,12 @@ O review do M3-05 mediu a tela de nós com 241 a 387 px de altura em janelas com
 
 1. `feat(web): give the node stage the free height of the panel`
 2. `feat(web): collapse parameters on the nodes tab`
+3. `fix(ui): place palette nodes inside the visible stage`
 
 ## Verificação
 
 - `pnpm check:js` e `pnpm test` passam, inclusive os projetos de navegador de `apps/web` e `packages/ui`.
+- Teste de navegador: nó adicionado pela paleta (clique e Enter) com o modelo de nós enquadrado fica inteiro dentro da tela, sem mover a vista, em 1280×720 e 1920×1080.
 - Teste de navegador: com a aba Nodes, a altura da tela é pelo menos 60% da altura útil do painel em 1280×720 e 900×800.
 - No navegador (build de Pages): altura da tela, zoom e nós visíveis do modelo de nós e do Aquário em 1280×720, 1280×800, 900×800 e 1920×1080; recolher e abrir Parameters pelo teclado.
 - Lighthouse do preview sem regressão (performance e acessibilidade).
