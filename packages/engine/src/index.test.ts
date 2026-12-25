@@ -9,7 +9,9 @@ test("the public api exposes exactly the runtime values the apps need", () => {
   expect(Object.keys(engine).sort()).toEqual([
     "API_VERSION",
     "GlyphRenderer",
+    "NODE_CATALOG",
     "WallpaperHost",
+    "outputType",
     "paramsDeclaration",
     "parseManifest",
     "readPackage",
