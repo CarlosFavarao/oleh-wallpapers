@@ -7,5 +7,13 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts", "csp.ts", "csp.test.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.dom.config.ts",
+    "vitest.browser.config.ts",
+    "csp.ts",
+    "csp.test.ts"
+  ]
 }

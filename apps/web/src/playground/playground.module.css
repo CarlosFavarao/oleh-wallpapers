@@ -1,8 +1,14 @@
 .app {
+  --panel-width: 480px;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 480px;
+  grid-template-columns: 72px minmax(0, 1fr) var(--panel-width);
   height: 100dvh;
   overflow: hidden;
+  transition: grid-template-columns var(--motion-base) var(--ease);
+}
+
+.app[data-wide="true"] {
+  --panel-width: clamp(480px, 55vw, 960px);
 }
 
 .rail {
@@ -28,7 +34,7 @@
 
 .library {
   position: fixed;
-  inset: 0 480px 0 72px;
+  inset: 0 var(--panel-width) 0 72px;
   z-index: 10;
   background: var(--color-surface);
 }

@@ -1,26 +1,36 @@
-import type { Manifest } from "@oleh-wallpapers/engine";
+import type { Graph, GraphError, Manifest } from "@oleh-wallpapers/engine";
 import {
   Button,
   CodeEditor,
   type EditorMarker,
   ManifestEditor,
   type ManifestParse,
+  NodeEditor,
   type ParamInput,
   type ParamInputs,
   ParamsPanel,
+  type TabItem,
   Tabs,
 } from "@oleh-wallpapers/ui";
 import { forwardRef } from "react";
 import { NoticeList, type PlaygroundNotice } from "./notice-list";
 import styles from "./side-panel.module.css";
 
-export type EditorTab = "code" | "manifest";
+export type EditorTab = "nodes" | "code" | "manifest";
+
+export type NodeWallpaper = {
+  graph: Graph;
+  errors: readonly GraphError[];
+  session: number;
+  onGraphChange: (graph: Graph) => void;
+};
 
 export type SidePanelProps = {
   tab: EditorTab;
   onTabChange: (tab: EditorTab) => void;
   code: string;
   onCodeChange: (code: string) => void;
+  nodes: NodeWallpaper | null;
   manifest: Manifest;
   manifestText: string;
   onManifestChange: (text: string, parsed: ManifestParse) => void;
@@ -34,9 +44,66 @@ export type SidePanelProps = {
   drawer: { open: boolean; onClose: () => void } | null;
 };
 
+function tabItems(props: SidePanelProps): TabItem<EditorTab>[] {
+  const { nodes } = props;
+  const nodesTab: TabItem<EditorTab>[] = nodes
+    ? [
+        {
+          value: "nodes",
+          label: "Nodes",
+          panel: (
+            <div className={styles.editor}>
+              <NodeEditor
+                key={nodes.session}
+                graph={nodes.graph}
+                manifest={props.manifest}
+                errors={nodes.errors}
+                onChange={nodes.onGraphChange}
+              />
+            </div>
+          ),
+        },
+      ]
+    : [];
+  return [
+    ...nodesTab,
+    {
+      value: "code",
+      label: "Code",
+      panel: (
+        <div className={styles.editor}>
+          <CodeEditor
+            label={nodes ? "Generated wallpaper code" : "Wallpaper code"}
+            value={props.code}
+            onChange={props.onCodeChange}
+            manifest={props.manifest}
+            markers={props.markers}
+            revealLine={props.revealLine}
+            readOnly={nodes !== null}
+          />
+        </div>
+      ),
+    },
+    {
+      value: "manifest",
+      label: "Manifest",
+      panel: (
+        <div className={styles.editor}>
+          <ManifestEditor
+            label="Wallpaper manifest"
+            value={props.manifestText}
+            onChange={props.onManifestChange}
+          />
+        </div>
+      ),
+    },
+  ];
+}
+
 export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePanel(props, ref) {
   const { drawer } = props;
   const hidden = drawer !== null && !drawer.open;
+  const items = tabItems(props);
 
   return (
     <aside
@@ -46,6 +113,7 @@ export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePa
       aria-label="Editor"
       data-part="side-panel"
       data-drawer={drawer !== null}
+      data-wide={props.tab === "nodes"}
       data-open={drawer?.open ?? true}
       inert={hidden || props.blocked}
       className={styles.panel}
@@ -60,42 +128,7 @@ export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePa
       ) : null}
       <NoticeList notices={props.notices} />
       <div className={styles.tabs}>
-        <Tabs
-          label="Source"
-          value={props.tab}
-          onChange={props.onTabChange}
-          items={[
-            {
-              value: "code",
-              label: "Code",
-              panel: (
-                <div className={styles.editor}>
-                  <CodeEditor
-                    label="Wallpaper code"
-                    value={props.code}
-                    onChange={props.onCodeChange}
-                    manifest={props.manifest}
-                    markers={props.markers}
-                    revealLine={props.revealLine}
-                  />
-                </div>
-              ),
-            },
-            {
-              value: "manifest",
-              label: "Manifest",
-              panel: (
-                <div className={styles.editor}>
-                  <ManifestEditor
-                    label="Wallpaper manifest"
-                    value={props.manifestText}
-                    onChange={props.onManifestChange}
-                  />
-                </div>
-              ),
-            },
-          ]}
-        />
+        <Tabs label="Source" value={props.tab} onChange={props.onTabChange} items={items} />
       </div>
       <div className={styles.params}>
         <ParamsPanel

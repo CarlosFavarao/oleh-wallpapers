@@ -127,3 +127,27 @@ it("outlines the editor while Monaco has focus", async () => {
   expect(ring.borderTopWidth).toBe("2px");
   expect(ring.zIndex).toBe("3");
 });
+
+it("ignores typing when the editor is read-only", async () => {
+  const onChange = vi.fn();
+  render(
+    <ThemeProvider theme={defaultTheme}>
+      <button type="button">Before</button>
+      <div style={{ width: 600, height: 300 }}>
+        <CodeEditor
+          label="Wallpaper code"
+          value={CODE}
+          onChange={onChange}
+          manifest={null}
+          markers={[]}
+          readOnly
+        />
+      </div>
+    </ThemeProvider>,
+  );
+  await enterEditorByKeyboard();
+
+  await userEvent.keyboard("abc{Enter}");
+
+  expect(onChange).not.toHaveBeenCalled();
+});

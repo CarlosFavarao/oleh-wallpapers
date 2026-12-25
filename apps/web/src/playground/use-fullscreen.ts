@@ -114,7 +114,7 @@ export function useFullscreen(
         target: target && {
           tagName: target.tagName,
           isContentEditable: target.isContentEditable,
-          isTextbox: target.closest('[role="textbox"]') !== null,
+          isTextbox: target.closest('[role="textbox"], [data-part="node-editor"]') !== null,
         },
       };
       if (event.defaultPrevented || !isFullscreenShortcut(press)) return;

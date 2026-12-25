@@ -32,6 +32,7 @@ export type Draft = {
 export type PlaygroundState = {
   readonly draft: Draft;
   readonly session: number;
+  readonly openings: number;
   readonly forked: boolean;
   readonly persisted: boolean;
   readonly identityPending: boolean;
@@ -80,13 +81,14 @@ export function draftFromEntry(entry: LibraryEntry): Draft {
 }
 
 export function initialState(entry: LibraryEntry): PlaygroundState {
-  return openedState(entry, 0);
+  return openedState(entry, 0, 0);
 }
 
-function openedState(entry: LibraryEntry, session: number): PlaygroundState {
+function openedState(entry: LibraryEntry, session: number, openings: number): PlaygroundState {
   return {
     draft: draftFromEntry(entry),
     session,
+    openings,
     forked: false,
     persisted: true,
     identityPending: false,
@@ -218,9 +220,9 @@ export function playgroundReducer(
   switch (action.type) {
     case "open":
       if (action.entry.id === state.draft.entry.id) return state;
-      return openedState(action.entry, state.session + 1);
+      return openedState(action.entry, state.session + 1, state.openings + 1);
     case "replace":
-      return openedState(action.entry, state.session + 1);
+      return openedState(action.entry, state.session + 1, state.openings);
     case "edit-code":
       return editCode(state, action.code, action.fork);
     case "edit-manifest":
