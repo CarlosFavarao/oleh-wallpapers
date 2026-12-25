@@ -4,6 +4,7 @@ import {
   type LibraryStore,
   type LibraryStoreResult,
 } from "@oleh-wallpapers/ui";
+import { EXAMPLE_PACKAGES } from "../store/bundled-wallpapers";
 import { createIndexedDbLibraryStore } from "../store/indexeddb-library-store";
 import { seedExamples } from "../store/seed";
 
@@ -21,8 +22,14 @@ async function openStore(
   return store.list();
 }
 
+const FIRST_EXAMPLE_ID = `example-${EXAMPLE_PACKAGES[0]?.manifest.id}`;
+
 function entryToOpen(entries: readonly LibraryEntry[]): LibraryEntry | undefined {
-  return entries.find((entry) => entry.origin === "user") ?? entries[0];
+  return (
+    entries.find((entry) => entry.origin === "user") ??
+    entries.find((entry) => entry.id === FIRST_EXAMPLE_ID) ??
+    entries[0]
+  );
 }
 
 export async function bootPlayground(

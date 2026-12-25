@@ -33,3 +33,15 @@ test("a gap in the numbering is filled", () => {
 test("every new entry gets a distinct wallpaper id", () => {
   expect(newEntryFromTemplate("cell", []).id).not.toBe(newEntryFromTemplate("cell", []).id);
 });
+
+test("the nodes template carries its graph and the code compiled from it", () => {
+  const entry = newEntryFromTemplate("nodes", []);
+  expect(entry.pkg.graph?.nodes.length).toBeGreaterThan(0);
+  expect(entry.pkg.code).toContain("export function main");
+  expect(entry.pkg.manifest.id).toBe("untitled");
+});
+
+test("the other templates have no graph", () => {
+  expect(newEntryFromTemplate("cell", []).pkg.graph).toBeUndefined();
+  expect(newEntryFromTemplate("grid", []).pkg.graph).toBeUndefined();
+});
