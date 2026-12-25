@@ -71,3 +71,32 @@
     transform: translateX(100%);
   }
 }
+
+.generated {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+}
+
+.generatedBar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.generatedText {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.generatedEditor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}

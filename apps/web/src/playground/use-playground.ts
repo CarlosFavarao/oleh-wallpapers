@@ -26,6 +26,9 @@ export type Playground = {
   editCode: (code: string) => void;
   editManifest: (text: string, parsed: ManifestParse) => void;
   editGraph: (graph: Graph) => void;
+  convertToCode: () => void;
+  undoConvert: () => void;
+  dismissConvertUndo: () => void;
   setParam: (key: string, value: ParamInput) => void;
   resetParams: () => void;
 };
@@ -144,6 +147,9 @@ export function usePlayground(boot: Boot): Playground {
     editManifest: (text, parsed) =>
       dispatch({ type: "edit-manifest", text, parsed, fork: makeFork() }),
     editGraph: (graph) => dispatch({ type: "edit-graph", graph, fork: makeFork() }),
+    convertToCode: () => dispatch({ type: "convert-to-code", fork: makeFork() }),
+    undoConvert: () => dispatch({ type: "undo-convert" }),
+    dismissConvertUndo: () => dispatch({ type: "dismiss-convert-undo" }),
     setParam: (key, value) => dispatch({ type: "set-param", key, value }),
     resetParams: () => dispatch({ type: "reset-params" }),
   };

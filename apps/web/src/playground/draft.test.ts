@@ -514,6 +514,32 @@ describe("node graphs", () => {
     expect(draftEntry(state.draft, 5).pkg.graph).toBe(graph);
   });
 
+  test("converting drops the graph, keeps the code and offers undo", () => {
+    const start = initialState(nodesEntry("user"));
+    const state = run(start, { type: "convert-to-code", fork: fork() });
+    expect(state.draft.graph).toBeNull();
+    expect(state.draft.code).toBe(start.draft.code);
+    expect(state.convertedGraph).toBe(start.draft.graph);
+    expect("graph" in draftEntry(state.draft, 5).pkg).toBe(false);
+  });
+
+  test("undo gives the graph back and clears the undo offer", () => {
+    const start = initialState(nodesEntry("user"));
+    const state = run(start, { type: "convert-to-code", fork: fork() }, { type: "undo-convert" });
+    expect(state.draft.graph).toEqual(start.draft.graph);
+    expect(state.convertedGraph).toBeNull();
+    expect(draftEntry(state.draft, 5).pkg.graph).toEqual(start.draft.graph);
+  });
+
+  test("editing code after converting ends the undo offer", () => {
+    const state = run(
+      initialState(nodesEntry("user")),
+      { type: "convert-to-code", fork: fork() },
+      { type: "edit-code", code: "export function main() {}", fork: fork() },
+    );
+    expect(state.convertedGraph).toBeNull();
+  });
+
   test("forking an example by editing its graph keeps the session", () => {
     const start = initialState(nodesEntry("example", "example-nodes"));
     const state = run(start, {
@@ -534,5 +560,14 @@ describe("node graphs", () => {
     const replaced = run(opened, { type: "replace", entry: nodesEntry("user", "second") });
     expect(replaced.openings).toBe(1);
     expect(replaced.session).toBe(2);
+  });
+
+  test("converting an example creates a user copy", () => {
+    const state = run(initialState(nodesEntry("example", "example-nodes")), {
+      type: "convert-to-code",
+      fork: fork(),
+    });
+    expect(state.draft.entry.origin).toBe("user");
+    expect(state.forked).toBe(true);
   });
 });
