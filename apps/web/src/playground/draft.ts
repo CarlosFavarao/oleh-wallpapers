@@ -36,6 +36,7 @@ export type PlaygroundState = {
   readonly forked: boolean;
   readonly persisted: boolean;
   readonly identityPending: boolean;
+  readonly convertedGraph: Graph | null;
   readonly edits: number;
   readonly savedEdits: number;
 };
@@ -52,6 +53,9 @@ export type PlaygroundAction =
   | { type: "edit-code"; code: string; fork: Fork }
   | { type: "edit-manifest"; text: string; parsed: ManifestParse; fork: Fork }
   | { type: "edit-graph"; graph: Graph; fork: Fork }
+  | { type: "convert-to-code"; fork: Fork }
+  | { type: "undo-convert" }
+  | { type: "dismiss-convert-undo" }
   | { type: "set-param"; key: string; value: ParamInput }
   | { type: "reset-params" }
   | { type: "saved"; id: WallpaperId; session: number; updatedAt: number; edits: number };
@@ -92,6 +96,7 @@ function openedState(entry: LibraryEntry, session: number, openings: number): Pl
     forked: false,
     persisted: true,
     identityPending: false,
+    convertedGraph: null,
     edits: 0,
     savedEdits: 0,
   };
@@ -154,6 +159,7 @@ function afterEdit(
     forked: state.forked || forked,
     persisted: forked ? false : state.persisted,
     identityPending,
+    convertedGraph: null,
     edits: state.edits + 1,
   };
 }
@@ -213,6 +219,28 @@ function editGraph(state: PlaygroundState, graph: Graph, fork: Fork): Playground
   });
 }
 
+function convertToCode(state: PlaygroundState, fork: Fork): PlaygroundState {
+  const { draft } = state;
+  if (!draft.graph) return state;
+  const forking = draft.entry.origin === "example";
+  const base = forking ? forkDraft(draft, draft.manifest, fork) : draft;
+  const converted = afterEdit(
+    state,
+    { ...base, graph: null, graphErrors: [] },
+    { forked: forking, identityPending: state.identityPending },
+  );
+  return { ...converted, convertedGraph: draft.graph };
+}
+
+function undoConvert(state: PlaygroundState): PlaygroundState {
+  const { convertedGraph, draft } = state;
+  if (!convertedGraph) return state;
+  return afterEdit(state, recompiled({ ...draft, graph: convertedGraph }), {
+    forked: false,
+    identityPending: state.identityPending,
+  });
+}
+
 export function playgroundReducer(
   state: PlaygroundState,
   action: PlaygroundAction,
@@ -229,6 +257,12 @@ export function playgroundReducer(
       return editManifest(state, action.text, action.parsed, action.fork);
     case "edit-graph":
       return editGraph(state, action.graph, action.fork);
+    case "convert-to-code":
+      return convertToCode(state, action.fork);
+    case "undo-convert":
+      return undoConvert(state);
+    case "dismiss-convert-undo":
+      return state.convertedGraph ? { ...state, convertedGraph: null } : state;
     case "set-param":
       return {
         ...state,

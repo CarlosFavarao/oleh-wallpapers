@@ -15,6 +15,7 @@ import {
 import { forwardRef } from "react";
 import { NoticeList, type PlaygroundNotice } from "./notice-list";
 import styles from "./side-panel.module.css";
+import { UndoBar } from "./undo-bar";
 
 export type EditorTab = "nodes" | "code" | "manifest";
 
@@ -23,6 +24,7 @@ export type NodeWallpaper = {
   errors: readonly GraphError[];
   session: number;
   onGraphChange: (graph: Graph) => void;
+  onConvert: () => void;
 };
 
 export type SidePanelProps = {
@@ -40,6 +42,7 @@ export type SidePanelProps = {
   onParamChange: (key: string, value: ParamInput) => void;
   onParamsReset: () => void;
   notices: readonly PlaygroundNotice[];
+  convertUndo: { onUndo: () => void; onDismiss: (hadFocus: boolean) => void } | null;
   blocked: boolean;
   drawer: { open: boolean; onClose: () => void } | null;
 };
@@ -72,15 +75,34 @@ function tabItems(props: SidePanelProps): TabItem<EditorTab>[] {
       label: "Code",
       panel: (
         <div className={styles.editor}>
-          <CodeEditor
-            label={nodes ? "Generated wallpaper code" : "Wallpaper code"}
-            value={props.code}
-            onChange={props.onCodeChange}
-            manifest={props.manifest}
-            markers={props.markers}
-            revealLine={props.revealLine}
-            readOnly={nodes !== null}
-          />
+          {nodes ? (
+            <div className={styles.generated}>
+              <div className={styles.generatedBar}>
+                <p className={styles.generatedText}>Generated from the node graph. Read only.</p>
+                <Button onClick={nodes.onConvert}>Convert to code</Button>
+              </div>
+              <div className={styles.generatedEditor}>
+                <CodeEditor
+                  label="Generated wallpaper code"
+                  value={props.code}
+                  onChange={props.onCodeChange}
+                  manifest={props.manifest}
+                  markers={props.markers}
+                  revealLine={props.revealLine}
+                  readOnly
+                />
+              </div>
+            </div>
+          ) : (
+            <CodeEditor
+              label="Wallpaper code"
+              value={props.code}
+              onChange={props.onCodeChange}
+              manifest={props.manifest}
+              markers={props.markers}
+              revealLine={props.revealLine}
+            />
+          )}
         </div>
       ),
     },
@@ -127,6 +149,13 @@ export const SidePanel = forwardRef<HTMLElement, SidePanelProps>(function SidePa
         </div>
       ) : null}
       <NoticeList notices={props.notices} />
+      {props.convertUndo ? (
+        <UndoBar
+          message="Converted to code. The node graph is gone."
+          onUndo={props.convertUndo.onUndo}
+          onDismiss={props.convertUndo.onDismiss}
+        />
+      ) : null}
       <div className={styles.tabs}>
         <Tabs label="Source" value={props.tab} onChange={props.onTabChange} items={items} />
       </div>

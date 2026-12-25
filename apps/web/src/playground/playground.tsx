@@ -100,6 +100,16 @@ export function Playground({ boot }: { boot: Boot }) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [focusEditor]);
 
+  const undoConvert = () => {
+    playground.undoConvert();
+    focusNodeStage(panel.current);
+  };
+
+  const dismissConvertUndo = (hadFocus: boolean) => {
+    playground.dismissConvertUndo();
+    if (hadFocus) focusCodeEditor(panel.current);
+  };
+
   const closeDrawer = () => {
     flushSync(() => setDrawerOpen(false));
     editButton.current?.focus();
@@ -222,6 +232,7 @@ export function Playground({ boot }: { boot: Boot }) {
                 errors: draft.graphErrors,
                 session: state.session,
                 onGraphChange: playground.editGraph,
+                onConvert: playground.convertToCode,
               }
             : null
         }
@@ -234,6 +245,9 @@ export function Playground({ boot }: { boot: Boot }) {
         onParamChange={playground.setParam}
         onParamsReset={playground.resetParams}
         notices={notices}
+        convertUndo={
+          state.convertedGraph ? { onUndo: undoConvert, onDismiss: dismissConvertUndo } : null
+        }
         blocked={layers.side}
         drawer={compact ? { open: drawerOpen, onClose: closeDrawer } : null}
       />
