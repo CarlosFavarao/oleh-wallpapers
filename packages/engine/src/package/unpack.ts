@@ -17,6 +17,7 @@ const DEFLATE = 8;
 const FILE_LIMITS = {
   "manifest.json": MAX_UNPACKED_BYTES,
   "main.js": MB,
+  "graph.json": 256 * KB,
   "preview.webp": 512 * KB,
   "README.md": MAX_UNPACKED_BYTES,
 };

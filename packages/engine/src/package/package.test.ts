@@ -1,5 +1,7 @@
 import { deflateSync, strToU8, zipSync } from "fflate";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
+import { type Graph, parseGraph } from "../graph/graph";
+import { SPEC_EXAMPLE_GRAPH } from "../graph/spec-example.fixture";
 import { readPackage, type WallpaperPackage, writePackage } from "./package";
 import { packageLimitMessage } from "./unpack";
 
@@ -264,6 +266,62 @@ describe("readPackage", () => {
     expect(errors.some((e) => e.message.startsWith("render.fps: "))).toBe(true);
   });
 
+  it("reads graph.json and parses it", () => {
+    const result = readPackage(zip(valid({ "graph.json": JSON.stringify(SPEC_EXAMPLE_GRAPH) })));
+    assert(result.ok);
+    expect(result.value.graph?.nodes).toHaveLength(8);
+  });
+
+  it("leaves graph out of a package without graph.json", () => {
+    const result = readPackage(zip(valid()));
+    assert(result.ok);
+    expect("graph" in result.value).toBe(false);
+  });
+
+  it("rejects graph.json above 256 KB and accepts exactly 256 KB", () => {
+    const json = JSON.stringify(SPEC_EXAMPLE_GRAPH);
+    const padded = (size: number) => json + " ".repeat(size - json.length);
+    const tooLarge = rejection(zip(valid({ "graph.json": padded(256 * 1024 + 1) })));
+    expect(tooLarge).toEqual([{ file: "graph.json", message: "is larger than the 256 KB limit" }]);
+    const exact = readPackage(zip(valid({ "graph.json": padded(256 * 1024) })));
+    expect(exact.ok).toBe(true);
+  });
+
+  it("accepts a graph with a wiring error, as the spec says", () => {
+    const wrongType = structuredClone(SPEC_EXAMPLE_GRAPH);
+    wrongType.edges.push({ from: { node: "cell", port: "x" }, to: { node: "out", port: "bg" } });
+    const result = readPackage(zip(valid({ "graph.json": JSON.stringify(wrongType) })));
+    assert(result.ok);
+    expect(result.value.graph?.edges).toHaveLength(9);
+  });
+
+  it("rejects a graph with a null node", () => {
+    const errors = rejection(
+      zip(valid({ "graph.json": '{"graphVersion":1,"nodes":[null],"edges":[]}' })),
+    );
+    expect(errors.every((e) => e.file === "graph.json")).toBe(true);
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  it("rejects invalid JSON in graph.json", () => {
+    const errors = rejection(zip(valid({ "graph.json": "{nope" })));
+    expect(errors[0]?.file).toBe("graph.json");
+    expect(errors[0]?.message).toContain("is not valid JSON");
+  });
+
+  it("rejects an invalid graph with the file and the field path", () => {
+    const bad = { ...SPEC_EXAMPLE_GRAPH, graphVersion: 2 };
+    const errors = rejection(zip(valid({ "graph.json": JSON.stringify(bad) })));
+    expect(errors).toEqual([{ file: "graph.json", message: "graphVersion: must be 1" }]);
+  });
+
+  it("reports manifest and graph errors together", () => {
+    const errors = rejection(
+      zip(valid({ "manifest.json": JSON.stringify({ ...manifest, id: "X" }), "graph.json": "[]" })),
+    );
+    expect(errors.map((e) => e.file).sort()).toEqual(["graph.json", "manifest.json"]);
+  });
+
   it("rejects invalid UTF-8 in text files", () => {
     const invalid = new Uint8Array([0xff, 0xfe, 0x41]);
     const errors = rejection(zip(valid({ "main.js": invalid, "README.md": invalid })));
@@ -296,6 +354,34 @@ describe("writePackage", () => {
     const result = readPackage(written(original));
     assert(result.ok);
     expect(result.value).toEqual(original);
+  });
+
+  it("round-trips the graph", () => {
+    const parsed = parseGraph(SPEC_EXAMPLE_GRAPH);
+    assert(parsed.ok);
+    const original: WallpaperPackage = {
+      manifest: readManifest(),
+      code: "export const x = 1;",
+      graph: parsed.value,
+    };
+    const result = readPackage(written(original));
+    assert(result.ok);
+    expect(result.value.graph).toEqual(parsed.value);
+    expect(result.value).toEqual(original);
+  });
+
+  it("refuses a graph above 256 KB with the message readPackage gives", () => {
+    const huge = {
+      ...SPEC_EXAMPLE_GRAPH,
+      nodes: [
+        { id: "a", type: "char", position: { x: 0, y: 0 }, values: { value: "x".repeat(300_000) } },
+      ],
+    } as unknown as Graph;
+    const result = writePackage({ manifest: readManifest(), code: "", graph: huge });
+    assert(!result.ok);
+    expect(result.error).toEqual([
+      { file: "graph.json", message: "is larger than the 256 KB limit" },
+    ]);
   });
 
   it("round-trips with optional files", () => {
