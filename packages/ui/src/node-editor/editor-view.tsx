@@ -1,4 +1,10 @@
-import type { Graph, NodeId } from "@oleh-wallpapers/engine";
+import {
+  type Graph,
+  NODE_CATALOG,
+  type NodeId,
+  type NodeSpec,
+  type NodeType,
+} from "@oleh-wallpapers/engine";
 import {
   Background,
   BackgroundVariant,
@@ -9,14 +15,17 @@ import {
   type NodeChangeset,
   ReactFlow,
   ReactFlowProvider,
+  useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../primitives";
 import { buildEdges, buildNodes, edgeId, type FlowNode } from "./flow-model";
-import { canConnect, connect, moveNodes, removeEdges, removeNodes } from "./graph-ops";
+import { addNode, canConnect, connect, moveNodes, removeEdges, removeNodes } from "./graph-ops";
 import styles from "./layout.module.css";
 import "./node-editor.css";
 import { NodeCard } from "./node-card";
+import { Palette } from "./palette";
 import type { NodeEditorProps } from "./props";
 
 const NODE_TYPES = { oleh: NodeCard };
@@ -24,6 +33,41 @@ const KEEP_SCROLL = { preventScroll: true };
 const FIT_PADDING = {
   padding: { top: "72px", right: "24px", bottom: "24px", left: "64px" },
 } as const;
+
+const NODE_WIDTH = 184;
+const NODE_GAP = 16;
+
+function estimateHeight(spec: NodeSpec): number {
+  const rows = Math.max(spec.inputs.length, spec.outputs.length);
+  return 40 + rows * 16 + 12 + (spec.inputs.length + spec.values.length) * 18;
+}
+
+function freePosition(
+  existing: readonly FlowNode[],
+  spec: NodeSpec,
+  center: { x: number; y: number },
+): { x: number; y: number } {
+  const height = estimateHeight(spec);
+  const position = { x: Math.round(center.x), y: Math.round(center.y - height / 2) };
+  const boxes = existing.map((node) => ({
+    x: node.position.x,
+    y: node.position.y,
+    width: node.measured?.width ?? NODE_WIDTH,
+    height: node.measured?.height ?? estimateHeight(node.data.spec),
+  }));
+  for (let attempt = 0; attempt < boxes.length + 1; attempt++) {
+    const hit = boxes.find(
+      (box) =>
+        position.x < box.x + box.width + NODE_GAP &&
+        position.x + NODE_WIDTH + NODE_GAP > box.x &&
+        position.y < box.y + box.height + NODE_GAP &&
+        position.y + height + NODE_GAP > box.y,
+    );
+    if (!hit) break;
+    position.y = Math.round(hit.y + hit.height + NODE_GAP);
+  }
+  return position;
+}
 
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -34,13 +78,36 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
   const [nodes, setNodes] = useState<FlowNode[]>(() => buildNodes(graph, manifest, errors, []));
   const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, []));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const latest = useRef({ graph, manifest, nodes });
   latest.current = { graph, manifest, nodes };
+  const pendingFocus = useRef<string | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const { screenToFlowPosition } = useReactFlow();
 
   useEffect(() => {
-    setNodes((previous) => buildNodes(graph, manifest, errors, previous));
+    if (pendingFocus.current && !graph.nodes.some((node) => node.id === pendingFocus.current)) {
+      pendingFocus.current = null;
+    }
+    const focusId = pendingFocus.current;
+    setNodes((previous) => {
+      const built = buildNodes(graph, manifest, errors, previous);
+      return focusId ? built.map((node) => ({ ...node, selected: node.id === focusId })) : built;
+    });
     setEdges((previous) => buildEdges(graph, previous));
   }, [graph, manifest, errors]);
+
+  useEffect(() => {
+    const focusId = pendingFocus.current;
+    if (!focusId) return;
+    const element = stage.current?.querySelector<HTMLElement>(
+      `.react-flow__node[data-id="${CSS.escape(focusId)}"]`,
+    );
+    if (!element) return;
+    pendingFocus.current = null;
+    element.focus(KEEP_SCROLL);
+  });
 
   const announce = useCallback((text: string) => {
     setAnnouncement((current) => ({ text, count: current.count + 1 }));
@@ -132,10 +199,31 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
     commit(next, `Deleted ${parts.join(" and ")}`);
   }, [edges, commit, announce]);
 
-  const stage = useRef<HTMLDivElement>(null);
+  const addFromPalette = (type: NodeType) => {
+    const bounds = stage.current?.getBoundingClientRect();
+    const center = screenToFlowPosition({
+      x: (bounds?.left ?? 0) + (bounds?.width ?? 0) / 2,
+      y: (bounds?.top ?? 0) + (bounds?.height ?? 0) / 2,
+    });
+    const position = freePosition(latest.current.nodes, NODE_CATALOG[type], {
+      x: center.x - NODE_WIDTH / 2,
+      y: center.y,
+    });
+    const next = addNode(latest.current.graph, type, position);
+    const added = next.nodes.at(-1);
+    pendingFocus.current = added?.id ?? null;
+    setPaletteOpen(false);
+    commit(next, `Added ${NODE_CATALOG[type].label} node ${added?.id}`);
+  };
+
   const focusStageUnlessInside = () => {
     const element = stage.current;
     if (element && !element.contains(document.activeElement)) element.focus(KEEP_SCROLL);
+  };
+
+  const closePalette = () => {
+    setPaletteOpen(false);
+    addButton.current?.focus(KEEP_SCROLL);
   };
 
   const onStageKey = useRef((_event: KeyboardEvent) => {});
@@ -146,6 +234,10 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
       target === stage.current ||
       (target instanceof HTMLElement && target.closest(".react-flow__node") !== null);
     if (onCanvas && (event.key === "Delete" || event.key === "Backspace")) deleteSelection();
+    if (event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      setPaletteOpen(true);
+    }
   };
 
   useEffect(() => {
@@ -159,6 +251,11 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
   return (
     <div data-part="node-editor" data-state="ready" className={styles.root}>
       <div ref={stage} tabIndex={-1} className={styles.stage}>
+        <div className={styles.addNode}>
+          <Button ref={addButton} onClick={() => setPaletteOpen(true)}>
+            Add node
+          </Button>
+        </div>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -175,8 +272,14 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
           edgesFocusable={false}
           fitViewOptions={FIT_PADDING}
           attributionPosition="bottom-right"
-          onPaneClick={() => stage.current?.focus(KEEP_SCROLL)}
-          onNodeClick={focusStageUnlessInside}
+          onPaneClick={() => {
+            setPaletteOpen(false);
+            stage.current?.focus(KEEP_SCROLL);
+          }}
+          onNodeClick={() => {
+            setPaletteOpen(false);
+            focusStageUnlessInside();
+          }}
           aria-label="Node graph"
         >
           <Background
@@ -187,6 +290,7 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
           />
           <Controls showInteractive={false} />
         </ReactFlow>
+        {paletteOpen ? <Palette onAdd={addFromPalette} onClose={closePalette} /> : null}
       </div>
       <div className={styles.live} role="status" aria-live="polite">
         <span key={announcement.count}>{announcement.text}</span>
