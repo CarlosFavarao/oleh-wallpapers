@@ -52,3 +52,10 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.addNode {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 5;
+}
