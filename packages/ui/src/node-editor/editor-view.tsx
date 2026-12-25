@@ -15,6 +15,7 @@ import {
   type NodeChangeset,
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
   useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -22,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../primitives";
 import { buildEdges, buildNodes, edgeId, type FlowNode } from "./flow-model";
 import { addNode, canConnect, connect, moveNodes, removeEdges, removeNodes } from "./graph-ops";
+import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } from "./initial-view";
 import styles from "./layout.module.css";
 import "./node-editor.css";
 import { NodeCard } from "./node-card";
@@ -35,13 +37,9 @@ const FIT_PADDING = {
   padding: { top: "72px", right: "24px", bottom: "24px", left: "64px" },
 } as const;
 
+const PADDING_PX = { top: 72, right: 24, bottom: 24, left: 64 };
 const NODE_WIDTH = 184;
 const NODE_GAP = 16;
-
-function estimateHeight(spec: NodeSpec): number {
-  const rows = Math.max(spec.inputs.length, spec.outputs.length);
-  return 40 + rows * 16 + 12 + (spec.inputs.length + spec.values.length) * 18;
-}
 
 function freePosition(
   existing: readonly FlowNode[],
@@ -88,9 +86,66 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
   const latest = useRef({ graph, manifest, nodes });
   latest.current = { graph, manifest, nodes };
   const pendingFocus = useRef<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
-  const { screenToFlowPosition } = useReactFlow();
+  const flow = useReactFlow<FlowNode>();
+  const { screenToFlowPosition } = flow;
+  const nodesReady = useNodesInitialized();
+  const viewTouched = useRef(false);
+  const touchView = useCallback(() => {
+    viewTouched.current = true;
+    pendingFocus.current = null;
+  }, []);
+  const frameView = useRef(() => {});
+  frameView.current = () => {
+    const element = stage.current;
+    if (viewTouched.current || !nodesReady || !element) return;
+    const { clientWidth: width, clientHeight: height } = element;
+    if (width === 0 || height === 0) return;
+    const nodes = flow.getNodes();
+    const boxes: FrameBox[] = nodes.map((node) => ({
+      id: node.id,
+      isOutput: node.data.node.type === "output",
+      x: node.position.x,
+      y: node.position.y,
+      width: node.measured?.width ?? NODE_WIDTH,
+      height: node.measured?.height ?? estimateHeight(node.data.spec),
+    }));
+    const subset = initialFrame(boxes, { width, height }, PADDING_PX);
+    void flow.fitView(
+      subset
+        ? {
+            padding: FIT_PADDING.padding,
+            nodes: subset.map((id) => ({ id })),
+            minZoom: SUBSET_ZOOM,
+            maxZoom: SUBSET_ZOOM,
+          }
+        : FIT_PADDING,
+    );
+  };
+
+  const framedOnce = useRef(false);
+  useEffect(() => {
+    if (!nodesReady || framedOnce.current) return;
+    framedOnce.current = true;
+    frameView.current();
+  }, [nodesReady]);
+
+  useEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => frameView.current());
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     if (pendingFocus.current && !graph.nodes.some((node) => node.id === pendingFocus.current)) {
@@ -255,7 +310,7 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
   }, []);
 
   return (
-    <div data-part="node-editor" data-state="ready" className={styles.root}>
+    <div ref={root} data-part="node-editor" data-state="ready" className={styles.root}>
       <div
         ref={stage}
         tabIndex={-1}
@@ -264,7 +319,9 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
           const target = event.target;
           if (!(target instanceof HTMLElement)) return;
           const node = target.closest<HTMLElement>(".react-flow__node");
-          if (node && node.dataset.id !== pendingFocus.current) pendingFocus.current = null;
+          if (!node) return;
+          if (node.dataset.id !== pendingFocus.current) pendingFocus.current = null;
+          if (target.matches(":focus-visible")) touchView();
         }}
       >
         <div className={styles.addNode}>
@@ -282,11 +339,13 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
           isValidConnection={isValidConnection}
           deleteKeyCode={null}
           edgesReconnectable={false}
-          minZoom={0.25}
+          minZoom={MIN_ZOOM}
           maxZoom={2}
-          fitView
+          onMoveStart={(event) => {
+            if (event) touchView();
+          }}
+          onNodeDragStart={touchView}
           edgesFocusable={false}
-          fitViewOptions={FIT_PADDING}
           attributionPosition="bottom-right"
           onPaneClick={() => {
             setPaletteOpen(false);
@@ -305,7 +364,13 @@ function Workspace({ graph, manifest, errors, onChange }: NodeEditorProps) {
             size={1.5}
             color="var(--color-line)"
           />
-          <Controls showInteractive={false} />
+          <Controls
+            showInteractive={false}
+            fitViewOptions={FIT_PADDING}
+            onZoomIn={touchView}
+            onZoomOut={touchView}
+            onFitView={touchView}
+          />
         </ReactFlow>
         {paletteOpen ? <Palette onAdd={addFromPalette} onClose={closePalette} /> : null}
       </div>
