@@ -1,5 +1,13 @@
 export type HelperName =
-  "finite" | "power" | "smoothstep" | "remap" | "distance" | "mixColor" | "gradient";
+  | "finite"
+  | "power"
+  | "smoothstep"
+  | "remap"
+  | "distance"
+  | "noise"
+  | "mixColor"
+  | "gradient"
+  | "glyphAt";
 
 type Helper = { readonly requires: readonly HelperName[]; readonly source: string };
 
@@ -40,6 +48,42 @@ const HELPERS: { readonly [N in HelperName]: Helper } = {
   return Math.sqrt(dx * dx + dy * dy);
 }`,
   },
+  noise: {
+    requires: [],
+    source: `function hash(i, j, k) {
+  let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  h = h ^ (h >>> 16);
+  return (h >>> 0) / 4294967296;
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function noise(x, y, z) {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const fz0 = Math.floor(z);
+  const i = fx0 | 0;
+  const j = fy0 | 0;
+  const k = fz0 | 0;
+  const fx = x - fx0;
+  const fy = y - fy0;
+  const fz = z - fz0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const sz = fz * fz * (3 - 2 * fz);
+  const i1 = i + 1;
+  const j1 = j + 1;
+  const k1 = k + 1;
+  return lerp(
+    lerp(lerp(hash(i, j, k), hash(i1, j, k), sx), lerp(hash(i, j1, k), hash(i1, j1, k), sx), sy),
+    lerp(lerp(hash(i, j, k1), hash(i1, j, k1), sx), lerp(hash(i, j1, k1), hash(i1, j1, k1), sx), sy),
+    sz,
+  );
+}`,
+  },
   mixColor: {
     requires: [],
     source: `function mixColor(a, b, t) {
@@ -68,6 +112,15 @@ const HELPERS: { readonly [N in HelperName]: Helper } = {
   return colors[last];
 }`,
   },
+  glyphAt: {
+    requires: [],
+    source: `function glyphAt(rows, column, row) {
+  const line = rows[row];
+  if (line === undefined) return " ";
+  const glyph = line[column];
+  return glyph === undefined ? " " : glyph;
+}`,
+  },
 };
 
 const HELPER_ORDER: readonly HelperName[] = [
@@ -76,8 +129,10 @@ const HELPER_ORDER: readonly HelperName[] = [
   "smoothstep",
   "remap",
   "distance",
+  "noise",
   "mixColor",
   "gradient",
+  "glyphAt",
 ];
 
 export function renderHelpers(used: ReadonlySet<HelperName>): string[] {

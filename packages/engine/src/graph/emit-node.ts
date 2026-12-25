@@ -4,6 +4,7 @@ import { NODE_CATALOG, type NodeType } from "./catalog";
 import type { HelperName } from "./generated-helpers";
 import type { GradientStop, GraphNode } from "./graph";
 import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
+import { spriteTables } from "./sprite-art";
 
 export type NodeCode = {
   readonly statements: readonly string[];
@@ -28,7 +29,6 @@ const SOURCE_AND_SPECIAL_TYPES = [
   "gradient",
   "ramp",
   "sprite",
-  "noise",
   "output",
 ] as const;
 
@@ -77,6 +77,7 @@ const MATH: Record<MathType, MathRule> = {
     helper: "distance",
     expression: (i) => `distance(${i("x1")}, ${i("y1")}, ${i("x2")}, ${i("y2")})`,
   },
+  noise: { helper: "noise", expression: (i) => `noise(${i("x")}, ${i("y")}, ${i("z")})` },
   hsl: { expression: (i) => `ctx.hsl(${i("h")}, ${i("s")}, ${i("l")})` },
   rgb: { expression: (i) => `ctx.rgb(${i("r")}, ${i("g")}, ${i("b")})` },
   mixColor: {
@@ -151,6 +152,37 @@ function paramCode(
     return declare(`${prefix}_value`, `${options}.indexOf(${access})`);
   }
   return { statements: [], outputs: { value: access } };
+}
+
+function glyphTable(rows: readonly (readonly string[])[]): string {
+  return arrayLiteral(rows.map((row) => arrayLiteral(row.map(stringLiteral))));
+}
+
+function spriteCode(
+  node: GraphNode,
+  prefix: string,
+  input: Input,
+  flipWired: boolean,
+  scope: EmitScope,
+): NodeCode {
+  const { rows, mirrored } = spriteTables(textValue(node, "art"));
+  const mirroredNow = numberValue(node, "flip") >= 0.5;
+  const normalName = `${prefix}_rows`;
+  const mirroredName = `${prefix}_mirrored`;
+  if (flipWired || !mirroredNow) scope.tables.push(`const ${normalName} = ${glyphTable(rows)};`);
+  if (flipWired || mirroredNow)
+    scope.tables.push(`const ${mirroredName} = ${glyphTable(mirrored)};`);
+  scope.helpers.add("glyphAt");
+  let source = mirroredNow ? mirroredName : normalName;
+  if (flipWired) source = `${input("flip")} >= 0.5 ? ${mirroredName} : ${normalName}`;
+  const char = `${prefix}_char`;
+  return {
+    statements: [
+      `const ${char} = glyphAt(${source}, cell.x - Math.floor(${input("x")}), cell.y - Math.floor(${input("y")}));`,
+      `const ${prefix}_mask = ${char} === " " ? 0 : 1;`,
+    ],
+    outputs: { char, mask: `${prefix}_mask` },
+  };
 }
 
 function gradientCode(node: GraphNode, prefix: string, input: Input, scope: EmitScope): NodeCode {
@@ -232,8 +264,7 @@ export function emitNode({
     case "ramp":
       return rampCode(node, prefix, input, scope);
     case "sprite":
-    case "noise":
-      return { statements: [], outputs: {} };
+      return spriteCode(node, prefix, input, isWired("flip"), scope);
     case "output":
       return { statements: [], outputs: {} };
     default: {
