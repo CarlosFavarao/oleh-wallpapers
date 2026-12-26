@@ -384,7 +384,7 @@ noise(x, y, z):
 
 Um grafo com `graphVersion: 2` pode terminar em `scene` em vez de `output`. Ele gera um `main.js` em modo grade: a cada frame a grade é limpa com as cores padrão, e as camadas ligadas em `scene` são desenhadas da `layer1` (fundo) à `layer8` (frente). Os nós da 1.1 valem nas duas versões do grafo.
 
-**Taxa.** Todo valor `number`, `color` ou `char` é por frame ou por célula. São por célula as saídas `x`, `y`, `u` e `v` do nó `cell` e tudo o que depende delas por ligação. O resto, inclusive `cols`, `rows` e `aspect`, é por frame. Uma entrada marcada como "por frame" no catálogo recusa valor por célula, com o erro `depends on the cell` na porta. Valores por frame são calculados uma vez por frame. Num grafo que termina em `output`, a taxa não muda o resultado.
+**Taxa.** Todo valor `number`, `color` ou `char` é por frame ou por célula. São por célula as saídas `x`, `y`, `u` e `v` do nó `cell`, as saídas `char` e `mask` do nó `sprite` (que consulta a célula), e tudo o que depende delas por ligação. O resto, inclusive `cols`, `rows` e `aspect`, é por frame. Portas `layer` não têm taxa. Uma entrada marcada como "por frame" no catálogo recusa valor por célula, com o erro `depends on the cell` na porta. Valores por frame são calculados uma vez por frame. Num grafo que termina em `output`, a taxa não muda o resultado.
 
 **Camadas** (saída `layer`)
 
