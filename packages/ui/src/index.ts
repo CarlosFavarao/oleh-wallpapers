@@ -7,4 +7,5 @@ export * from "./node-editor";
 export * from "./params-panel";
 export * from "./preview";
 export * from "./primitives";
+export * from "./sprites";
 export * from "./theme";
