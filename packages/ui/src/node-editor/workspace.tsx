@@ -35,7 +35,15 @@ import {
 } from "./graph-ops";
 import { createGroup } from "./group-ops";
 import type { EditGroups } from "./group-ports";
-import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } from "./initial-view";
+import {
+  estimateHeight,
+  type FrameBox,
+  initialFrame,
+  isInView,
+  MIN_ZOOM,
+  SUBSET_ZOOM,
+  type View,
+} from "./initial-view";
 import styles from "./layout.module.css";
 import { findGroup, type ScopedGraph } from "./node-spec";
 import { usableGroups as listUsableGroups } from "./scope";
@@ -66,13 +74,14 @@ type WorkspaceProps = Pick<NodeEditorProps, "manifest" | "errors" | "footer"> & 
   readonly sprites: readonly Sprite[];
   readonly trail: readonly TrailItem[];
   readonly initialFocus: string | null;
+  readonly restoreView: View | null;
   readonly canUndo: boolean;
   readonly commit: (graph: Graph, message: string) => void;
   readonly commitGroups: EditGroups;
   readonly announce: (text: string) => void;
   readonly undo: () => void;
   readonly undoTarget: () => Graph | null;
-  readonly onEnter: (via: NodeId, group: GroupId) => void;
+  readonly onEnter: (via: NodeId, group: GroupId, view: View) => void;
   readonly onLeaveTo: (depth: number) => void;
 };
 
@@ -84,6 +93,7 @@ export function Workspace({
   footer,
   trail,
   initialFocus,
+  restoreView,
   canUndo,
   commit,
   commitGroups,
@@ -152,8 +162,8 @@ export function Workspace({
     }
     undo();
   }, [undo, undoTarget]);
-  const frameView = useRef(() => {});
-  frameView.current = () => {
+  const frameView = useRef(async () => {});
+  frameView.current = async () => {
     const element = stage.current;
     if (viewTouched.current || !nodesReady || !element) return;
     const { clientWidth: width, clientHeight: height } = element;
@@ -170,7 +180,7 @@ export function Workspace({
     const padding = framePadding();
     const smallestWholeZoom = graph.graphVersion === 2 ? SUBSET_ZOOM : MIN_ZOOM;
     const subset = initialFrame(boxes, { width, height }, padding, smallestWholeZoom);
-    void flow.fitView(
+    await flow.fitView(
       subset
         ? {
             padding: fitPadding(),
@@ -182,11 +192,35 @@ export function Workspace({
     );
   };
 
+  const arriveView = useRef(async () => {});
+  arriveView.current = async () => {
+    if (restoreView) {
+      await flow.setViewport(restoreView);
+      viewTouched.current = true;
+    } else {
+      await frameView.current();
+    }
+    const element = stage.current;
+    const arrival = initialFocus ? flow.getNode(initialFocus) : null;
+    if (!element || !arrival || element.clientWidth === 0) return;
+    const box = {
+      x: arrival.position.x,
+      y: arrival.position.y,
+      width: arrival.measured?.width ?? NODE_WIDTH,
+      height: arrival.measured?.height ?? estimateHeight(arrival.data.spec),
+    };
+    const view = flow.getViewport();
+    const size = { width: element.clientWidth, height: element.clientHeight };
+    if (isInView(box, view, size, framePadding())) return;
+    viewTouched.current = true;
+    await flow.setCenter(box.x + box.width / 2, box.y + box.height / 2, { zoom: view.zoom });
+  };
+
   const framedOnce = useRef(false);
   useEffect(() => {
     if (!nodesReady || framedOnce.current) return;
     framedOnce.current = true;
-    frameView.current();
+    void arriveView.current();
   }, [nodesReady]);
 
   useEffect(() => {
@@ -231,9 +265,9 @@ export function Workspace({
     (id: string) => {
       const node = latest.current.graph.nodes.find((item) => item.id === id);
       const group = findGroup(latest.current.graph, node?.values?.group);
-      if (node?.type === "group" && group) onEnter(node.id, group.id);
+      if (node?.type === "group" && group) onEnter(node.id, group.id, flow.getViewport());
     },
-    [onEnter],
+    [onEnter, flow],
   );
 
   const [refusal, setRefusal] = useState<{ text: string; selection: string } | null>(null);
@@ -481,6 +515,7 @@ export function Workspace({
           panActivationKeyCode={null}
           edgesReconnectable={false}
           minZoom={MIN_ZOOM}
+          {...(restoreView ? { defaultViewport: restoreView } : {})}
           maxZoom={2}
           onMoveStart={(event) => {
             if (event) touchView();
