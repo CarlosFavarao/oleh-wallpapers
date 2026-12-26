@@ -1,6 +1,7 @@
 import type { GridBuffers } from "../grid-buffers";
 import type { Manifest } from "../manifest/manifest";
 import { measureFontMetrics } from "./font-metrics";
+import { GlowPass } from "./glow-pass";
 import { GlyphAtlas } from "./glyph-atlas";
 import { computeGridLayout, type FontMetrics, type GridLayout } from "./grid-layout";
 import { GridPipeline } from "./grid-pipeline";
@@ -10,6 +11,10 @@ export type ResizeInput = {
   height: number;
   devicePixelRatio: number;
   render: Manifest["render"];
+};
+
+export type GlyphRendererOptions = {
+  disableGlow?: boolean;
 };
 
 type ContextRecord = {
@@ -41,6 +46,8 @@ function releaseIfUnclaimed(event: Event) {
 export class GlyphRenderer {
   private gl: WebGL2RenderingContext;
   private pipeline: GridPipeline | null = null;
+  private glowPass: GlowPass | null = null;
+  private glow = 0;
   private record: ContextRecord;
   private metrics: FontMetrics = measureFontMetrics();
   private layout: GridLayout | null = null;
@@ -48,7 +55,10 @@ export class GlyphRenderer {
   private lastBuffers: GridBuffers | null = null;
   private slots = new Uint16Array(0);
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private options: GlyphRendererOptions = {},
+  ) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
     if (!gl) throw new Error("WebGL2 is not available in this browser");
     this.gl = gl;
@@ -71,6 +81,8 @@ export class GlyphRenderer {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     this.layout = layout;
+    this.glow = this.options.disableGlow ? 0 : (size.render.glow ?? 0);
+    if (this.glow === 0) this.releaseGlow();
     this.atlas = this.pipeline ? this.atlasFor(layout, this.pipeline) : null;
     if (this.lastBuffers) this.draw(this.lastBuffers);
     return layout;
@@ -88,6 +100,8 @@ export class GlyphRenderer {
     }
     if (atlas.takeChanges()) pipeline.uploadAtlas(atlas.canvas);
 
+    const canvasSize = { width: this.canvas.width, height: this.canvas.height };
+    const glow = this.glow > 0 ? this.prepareGlow(canvasSize) : null;
     pipeline.draw(
       {
         cols: buffers.cols,
@@ -97,16 +111,23 @@ export class GlyphRenderer {
         bg: new Uint8Array(buffers.bg.buffer, buffers.bg.byteOffset, buffers.bg.byteLength),
       },
       {
-        canvasSize: { width: this.canvas.width, height: this.canvas.height },
+        canvasSize,
         box: atlas.geometry.box,
         atlasColumns: atlas.geometry.columns,
       },
+      glow?.output ?? "screen",
     );
+    glow?.pass.apply({
+      ...canvasSize,
+      cellHeight: canvasSize.height / buffers.rows,
+      glow: this.glow,
+    });
   }
 
   dispose() {
     this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
     this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
+    this.releaseGlow();
     this.pipeline?.dispose();
     this.pipeline = null;
     this.atlas = null;
@@ -120,6 +141,20 @@ export class GlyphRenderer {
     }
   }
 
+  private prepareGlow(size: { width: number; height: number }) {
+    this.glowPass ??= new GlowPass(this.gl);
+    const output = this.glowPass.sceneTarget(size);
+    if (output) return { pass: this.glowPass, output };
+    this.releaseGlow();
+    this.glow = 0;
+    return null;
+  }
+
+  private releaseGlow() {
+    this.glowPass?.dispose();
+    this.glowPass = null;
+  }
+
   private rememberLoseContext() {
     this.record.loseContext ??= this.gl.getExtension("WEBGL_lose_context");
   }
@@ -127,6 +162,7 @@ export class GlyphRenderer {
   private handleContextLost = (event: Event) => {
     event.preventDefault();
     this.pipeline = null;
+    this.glowPass = null;
   };
 
   private handleContextRestored = () => {

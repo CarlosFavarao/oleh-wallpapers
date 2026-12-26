@@ -1,6 +1,6 @@
 import type { GridSize } from "../grid-buffers";
 import { createTexture, linkFullScreenProgram } from "./gl-program";
-import { FRAGMENT_SHADER } from "./shaders";
+import { GRID_GLOW_SOURCE_SHADER, GRID_SHADER } from "./shaders";
 
 export type GridDraw = {
   canvasSize: { width: number; height: number };
@@ -22,35 +22,50 @@ type TextureFormat = {
 
 const UNITS = { atlas: 0, slots: 1, fg: 2, bg: 3 } as const;
 
+type GridOutput = "screen" | { framebuffer: WebGLFramebuffer };
+
+type GridProgram = {
+  program: WebGLProgram;
+  uniforms: Record<"size" | "grid" | "box" | "columns", WebGLUniformLocation | null>;
+};
+
+function linkGridProgram(gl: WebGL2RenderingContext, source: string): GridProgram {
+  const program = linkFullScreenProgram(gl, source);
+  const uniform = (name: string) => gl.getUniformLocation(program, name);
+  gl.useProgram(program);
+  gl.uniform1i(uniform("uAtlas"), UNITS.atlas);
+  gl.uniform1i(uniform("uSlots"), UNITS.slots);
+  gl.uniform1i(uniform("uFg"), UNITS.fg);
+  gl.uniform1i(uniform("uBg"), UNITS.bg);
+  return {
+    program,
+    uniforms: {
+      size: uniform("uSize"),
+      grid: uniform("uGrid"),
+      box: uniform("uBox"),
+      columns: uniform("uColumns"),
+    },
+  };
+}
+
 export class GridPipeline {
-  private program: WebGLProgram;
+  private screenProgram: GridProgram;
+  private glowSourceProgram: GridProgram | null = null;
   private atlasTexture: WebGLTexture;
   private slotsTexture: WebGLTexture;
   private fgTexture: WebGLTexture;
   private bgTexture: WebGLTexture;
   private dataSize: GridSize | null = null;
-  private uniforms: Record<"size" | "grid" | "box" | "columns", WebGLUniformLocation | null>;
   readonly maxTextureSize: number;
 
   constructor(private gl: WebGL2RenderingContext) {
     this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.program = linkFullScreenProgram(gl, FRAGMENT_SHADER);
+    this.screenProgram = linkGridProgram(gl, GRID_SHADER);
     this.atlasTexture = createTexture(gl, UNITS.atlas);
     this.slotsTexture = createTexture(gl, UNITS.slots);
     this.fgTexture = createTexture(gl, UNITS.fg);
     this.bgTexture = createTexture(gl, UNITS.bg);
-    gl.useProgram(this.program);
-    this.uniforms = {
-      size: this.uniform("uSize"),
-      grid: this.uniform("uGrid"),
-      box: this.uniform("uBox"),
-      columns: this.uniform("uColumns"),
-    };
-    gl.uniform1i(this.uniform("uAtlas"), UNITS.atlas);
-    gl.uniform1i(this.uniform("uSlots"), UNITS.slots);
-    gl.uniform1i(this.uniform("uFg"), UNITS.fg);
-    gl.uniform1i(this.uniform("uBg"), UNITS.bg);
   }
 
   uploadAtlas(source: HTMLCanvasElement) {
@@ -70,28 +85,32 @@ export class GridPipeline {
     );
   }
 
-  draw(data: GridData, target: GridDraw) {
+  draw(data: GridData, target: GridDraw, output: GridOutput) {
     const { gl } = this;
     this.uploadGrid(data);
+    const { program, uniforms } = output === "screen" ? this.screenProgram : this.glowSource();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, output === "screen" ? null : output.framebuffer);
     gl.viewport(0, 0, target.canvasSize.width, target.canvasSize.height);
-    gl.useProgram(this.program);
-    gl.uniform2i(this.uniforms.size, target.canvasSize.width, target.canvasSize.height);
-    gl.uniform2i(this.uniforms.grid, data.cols, data.rows);
-    gl.uniform2i(this.uniforms.box, target.box.width, target.box.height);
-    gl.uniform1i(this.uniforms.columns, target.atlasColumns);
+    gl.useProgram(program);
+    gl.uniform2i(uniforms.size, target.canvasSize.width, target.canvasSize.height);
+    gl.uniform2i(uniforms.grid, data.cols, data.rows);
+    gl.uniform2i(uniforms.box, target.box.width, target.box.height);
+    gl.uniform1i(uniforms.columns, target.atlasColumns);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   dispose() {
     const { gl } = this;
-    gl.deleteProgram(this.program);
+    gl.deleteProgram(this.screenProgram.program);
+    if (this.glowSourceProgram) gl.deleteProgram(this.glowSourceProgram.program);
     for (const texture of [this.atlasTexture, this.slotsTexture, this.fgTexture, this.bgTexture]) {
       gl.deleteTexture(texture);
     }
   }
 
-  private uniform(name: string): WebGLUniformLocation | null {
-    return this.gl.getUniformLocation(this.program, name);
+  private glowSource(): GridProgram {
+    this.glowSourceProgram ??= linkGridProgram(this.gl, GRID_GLOW_SOURCE_SHADER);
+    return this.glowSourceProgram;
   }
 
   private uploadGrid(data: GridData) {
