@@ -68,8 +68,12 @@ function outputObject(fields: Readonly<Record<string, string | undefined>>): str
   return `{ ${entries.join(", ")} }`;
 }
 
-export function compileGraph(graph: Graph, manifest: Manifest): Result<string, GraphError[]> {
-  const errors = validateGraph(graph, manifest);
+export function compileGraph(
+  graph: Graph,
+  manifest: Manifest,
+  spriteNames: readonly string[] = [],
+): Result<string, GraphError[]> {
+  const errors = validateGraph(graph, manifest, spriteNames);
   if (errors.length > 0) return err(errors);
   if (graph.graphVersion === 2) {
     return err([

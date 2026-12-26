@@ -210,3 +210,39 @@ describe("scene graphs", () => {
     expect(result.error[0]?.message).toBe("graphVersion 2 graphs cannot be compiled yet");
   });
 });
+
+describe("sprite names in scene graphs", () => {
+  function fishGraph(values: Record<string, unknown>): Graph {
+    return parsed(withNode(sceneJson(), { id: "s", type: "spriteLayer", values }));
+  }
+
+  it("flags a sprite that is not in the package at the node", () => {
+    const [error, ...rest] = validateGraph(fishGraph({ sprite: "whale" }), manifest(), ["fish"]);
+    expect(rest).toEqual([]);
+    expect(error).toEqual({
+      node: "s",
+      port: "sprite",
+      path: "nodes.3.values.sprite",
+      message: 'refers to the sprite "whale", which is not in the package',
+    });
+  });
+
+  it("accepts a sprite that is in the package", () => {
+    expect(validateGraph(fishGraph({ sprite: "fish" }), manifest(), ["fish", "whale"])).toEqual([]);
+  });
+
+  it("treats the sprite list as empty by default", () => {
+    const [error] = validateGraph(fishGraph({ sprite: "fish" }), manifest());
+    expect(error?.node).toBe("s");
+  });
+
+  it("does not look at sprites for an art layer", () => {
+    expect(validateGraph(fishGraph({ art: "><>" }), manifest())).toEqual([]);
+  });
+
+  it("passes the sprite names on when compiling", () => {
+    const result = compileGraph(fishGraph({ sprite: "whale" }), manifest(), ["fish"]);
+    assert(!result.ok, "expected an error");
+    expect(result.error[0]?.node).toBe("s");
+  });
+});
