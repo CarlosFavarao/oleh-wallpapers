@@ -1,6 +1,7 @@
 import type { Graph, GroupId, NodeId, Sprite } from "@oleh-wallpapers/engine";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { EditGroups } from "./group-ports";
 import styles from "./layout.module.css";
 import { findGroup } from "./node-spec";
 import type { NodeEditorProps } from "./props";
@@ -42,6 +43,11 @@ export function EditorView({
     [record],
   );
 
+  const commitGroups = useCallback<EditGroups>(
+    (change, message) => record(change(latest.current.graph), message),
+    [record],
+  );
+
   const onEnter = useCallback(
     (via: NodeId, group: GroupId) => {
       const { graph: full, here: current } = latest.current;
@@ -78,6 +84,7 @@ export function EditorView({
           initialFocus={arrival}
           canUndo={history.canUndo}
           commit={commit}
+          commitGroups={commitGroups}
           announce={announce}
           undo={history.undo}
           undoTarget={history.undoTarget}

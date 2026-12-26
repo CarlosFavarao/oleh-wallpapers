@@ -21,16 +21,19 @@ import {
   sourceOf,
   specOf,
 } from "./graph-ops";
+import { type EditGroups, GroupNameField, GroupPortsEditor } from "./group-ports";
+import { findGroup, type ScopedGraph } from "./node-spec";
 import { SpriteField } from "./sprite-field";
 import { NumberField, SelectField, StopsField, TextAreaField, toHex } from "./value-fields";
 
 export type PropertiesProps = {
-  readonly graph: Graph;
+  readonly graph: ScopedGraph;
   readonly manifest: Manifest;
   readonly errors: readonly GraphError[];
   readonly node: GraphNode | null;
   readonly sprites: readonly Sprite[];
   readonly onEdit: (graph: Graph, message: string) => void;
+  readonly onEditGroups: EditGroups;
   readonly onOpenGroup: (id: string) => void;
   readonly onDeleted: () => void;
 };
@@ -281,6 +284,7 @@ export function Properties({
   node,
   sprites,
   onEdit,
+  onEditGroups,
   onOpenGroup,
   onDeleted,
 }: PropertiesProps) {
@@ -295,6 +299,8 @@ export function Properties({
   const own = nodeErrors(errors, node.id);
   const messages = own.map(errorLine);
   const portErrors = portErrorsOf(own);
+  const used = node.type === "group" ? findGroup(graph, node.values?.group) : undefined;
+  const owner = graph.owner;
 
   return (
     <section data-part="properties" aria-label="Node properties">
@@ -325,6 +331,13 @@ export function Properties({
         </ul>
       ) : null}
       <div data-part="properties-fields">
+        {used ? <GroupNameField group={used} onEdit={onEditGroups} /> : null}
+        {owner && node.type === "groupInput" ? (
+          <GroupPortsEditor group={owner} side="inputs" onEdit={onEditGroups} />
+        ) : null}
+        {owner && node.type === "groupOutput" ? (
+          <GroupPortsEditor group={owner} side="outputs" onEdit={onEditGroups} />
+        ) : null}
         {spec.values.map((value) => (
           <ValueRow
             key={value.name}
