@@ -27,6 +27,25 @@ const RIGHT_HALF = 0x2590;
 const VERTICAL = 0x2502;
 const BOLT_DOWN_LEFT = 0x2571;
 const BOLT_DOWN_RIGHT = 0x2572;
+const DOUBLE_HORIZONTAL = 0x2550;
+const SLASH = 0x2f;
+const BACKSLASH = 0x5c;
+const PIPE = 0x7c;
+const UNDERSCORE = 0x5f;
+const DASH = 0x2d;
+const CARET = 0x5e;
+const COMMA = 0x2c;
+const DOT = 0x2e;
+const HASH = 0x23;
+const OPEN_PAREN = 0x28;
+const CLOSE_PAREN = 0x29;
+
+const ROCK_MATERIAL = 1;
+const TOWER_MATERIAL = 2;
+const ROOF_MATERIAL = 3;
+const METAL_MATERIAL = 4;
+const WALL_MATERIAL = 5;
+const SHINGLE_MATERIAL = 6;
 
 const NONE = -1;
 const SOLID = 0;
@@ -35,13 +54,19 @@ const LAMP = 2;
 const MULLION = 3;
 const WINDOW = 4;
 
-const CLOUD_CHARS = codePoints(" .'`,:;+*%#");
+const CLOUD_VARIANTS = 4;
+const CLOUD_LEVELS = 6;
+const CLOUD_GLYPHS = codePoints("   ..`',:;!i+*;=%*#+#%@&");
 const BEAM_CHARS = codePoints(" .:-=+*#");
-const SEA_CHARS = codePoints(" ._-~");
+const SEA_TILTS = 3;
+const SEA_BANDS = 5;
+const SEA_GLYPHS = codePoints("  .,_.`-'~=~~^~.  .,`'~,-~-'^`");
 const GLINT_CHARS = codePoints("-~=≈");
 const FOAM_CHARS = codePoints(".:+*#");
 const SPRAY_CHARS = codePoints(".·:°o*");
-const ROCK_CHARS = codePoints(" .:;=+x%#");
+const TOWER_CHARS = codePoints(" .:-=+*#%@");
+const ROOF_CHARS = codePoints(" .:=#");
+const WALL_CHARS = codePoints(" .:=#");
 const STAR_CHARS = codePoints("..·+*");
 const RAILING_CHARS = codePoints("╤═");
 
@@ -110,6 +135,18 @@ function smoothstep(edge0, edge1, value) {
 function pick(chars, amount) {
   const index = (clamp01(amount) * chars.length) | 0;
   return chars[index < chars.length ? index : chars.length - 1];
+}
+
+function cloudGlyph(amount, grain) {
+  const level = (clamp01(amount) * CLOUD_LEVELS) | 0;
+  const variant = (grain | 0) % CLOUD_VARIANTS;
+  return CLOUD_GLYPHS[Math.min(level, CLOUD_LEVELS - 1) * CLOUD_VARIANTS + variant];
+}
+
+function seaGlyph(level, tilt, variant) {
+  const band = Math.min((level * SEA_BANDS) | 0, SEA_BANDS - 1);
+  const column = tilt < -0.03 ? 0 : tilt > 0.03 ? 2 : 1;
+  return SEA_GLYPHS[(variant * SEA_BANDS + band) * SEA_TILTS + column];
 }
 
 function hash(i, j, seed) {
@@ -280,29 +317,37 @@ function buildStars(layout) {
 
 function createSurface(cols, rows) {
   const height = rows * 2;
+  const size = cols * height;
   return {
     cols,
     height,
-    color: new Int32Array(cols * height).fill(NONE),
-    rock: new Uint8Array(cols * height),
+    color: new Int32Array(size).fill(NONE),
+    material: new Uint8Array(size),
+    shade: new Float32Array(size),
+    glyph: new Uint32Array(size),
   };
 }
 
-function paint(surface, layout, bounds, shader) {
+function paint(surface, layout, bounds, material, shader) {
   const { aspect, towerX } = layout;
   const left = Math.max(0, Math.floor(towerX + bounds.left / aspect) - 1);
   const right = Math.min(surface.cols - 1, Math.ceil(towerX + bounds.right / aspect) + 1);
   const top = Math.max(0, Math.floor(bounds.top * 2) - 1);
   const bottom = Math.min(surface.height - 1, Math.ceil(bounds.bottom * 2) + 1);
+  const out = { shade: 0, glyph: SPACE };
   for (let sy = top; sy <= bottom; sy++) {
     const uy = (sy + 0.5) / 2;
     for (let x = left; x <= right; x++) {
       const ux = (x + 0.5 - towerX) * aspect;
-      const color = shader(ux, uy);
-      if (color !== NONE) {
-        surface.color[sy * surface.cols + x] = color;
-        surface.rock[sy * surface.cols + x] = 0;
-      }
+      out.shade = 0;
+      out.glyph = SPACE;
+      const color = shader(ux, uy, out);
+      if (color === NONE) continue;
+      const i = sy * surface.cols + x;
+      surface.color[i] = color;
+      surface.material[i] = material;
+      surface.shade[i] = out.shade;
+      surface.glyph[i] = out.glyph;
     }
   }
 }
@@ -311,6 +356,14 @@ function cylinderShade(ux, halfWidth) {
   const nx = clamp01(Math.abs(ux) / halfWidth) * Math.sign(ux);
   const nz = Math.sqrt(Math.max(0, 1 - nx * nx));
   return 0.22 + 0.78 * Math.max(0, -0.6 * nx + 0.8 * nz);
+}
+
+function slopeGlyph(slopeX, slopeY, height) {
+  if (Math.hypot(slopeX, slopeY) < 0.04) return height > 0.6 ? CARET : height > 0.45 ? COMMA : DOT;
+  const steepness = Math.abs(slopeX) / (Math.abs(slopeY) + 1e-6);
+  if (steepness < 0.5) return slopeY < 0 ? UNDERSCORE : DASH;
+  if (steepness > 4) return PIPE;
+  return slopeX * slopeY > 0 ? SLASH : BACKSLASH;
 }
 
 function buildRock(surface, layout, texture) {
@@ -340,21 +393,22 @@ function buildRock(surface, layout, texture) {
     surface,
     layout,
     { left: -reach, right: reach, top: base - rows * 0.06, bottom: water + rows * 0.03 },
-    (ux, uy) => {
+    ROCK_MATERIAL,
+    (ux, uy, out) => {
       const top = rockTop(ux);
       if (uy < top || uy > shoreline(ux)) return NONE;
+      const height = relief(ux, uy);
       const slopeX = relief(ux + step, uy) - relief(ux - step, uy);
       const slopeY = relief(ux, uy + step) - relief(ux, uy - step);
       const facing = clamp01(0.5 - slopeX * 3.2 - slopeY * 2.4);
       const rim = smoothstep(rows * 0.02, 0, uy - top) * 0.45;
       const side = -0.11 * Math.max(-1, Math.min(1, ux / (rows * 0.06)));
       const wet = 1 - 0.5 * smoothstep(water - rows * 0.06, water, uy);
-      return packScaled(ROCK, (0.12 + facing * facing * 0.6 + rim * 0.8 + side) * wet);
+      out.shade = (0.12 + facing * facing * 0.6 + rim * 0.8 + side) * wet;
+      out.glyph = slopeGlyph(slopeX, slopeY, height);
+      return packScaled(ROCK, out.shade);
     },
   );
-  for (let i = 0; i < surface.color.length; i++) {
-    if (surface.color[i] !== NONE) surface.rock[i] = 1;
-  }
   let left = towerX;
   let right = towerX;
   for (let x = 0; x < layout.cols; x++) {
@@ -388,27 +442,38 @@ function buildHouse(surface, layout) {
       top: peak - rows * 0.01,
       bottom: base,
     },
-    (ux, uy) =>
-      Math.abs(ux - chimneyX) < rows * 0.007 && uy > peak - rows * 0.005
-        ? packScaled(HOUSE_ROOF, 0.9)
-        : NONE,
+    WALL_MATERIAL,
+    (ux, uy, out) => {
+      if (Math.abs(ux - chimneyX) >= rows * 0.007 || uy <= peak - rows * 0.005) return NONE;
+      out.shade = 0.9;
+      out.glyph = HASH;
+      return packScaled(HOUSE_ROOF, out.shade);
+    },
   );
-  paint(surface, layout, { left, right, top: wallTop, bottom: base }, (ux, uy) =>
-    ux > left && ux < right && uy > wallTop && uy < base
-      ? packScaled(WALL, 0.55 + 0.15 * ((right - ux) / (right - left)))
-      : NONE,
+  paint(
+    surface,
+    layout,
+    { left, right, top: wallTop, bottom: base },
+    WALL_MATERIAL,
+    (ux, uy, out) => {
+      if (ux <= left || ux >= right || uy <= wallTop || uy >= base) return NONE;
+      out.shade = 0.5 + 0.25 * ((right - ux) / (right - left));
+      out.glyph = pick(WALL_CHARS, out.shade + (((uy * 2) | 0) % 2) * 0.12);
+      return packScaled(WALL, out.shade);
+    },
   );
   paint(
     surface,
     layout,
     { left: left - eave, right: right + eave, top: peak, bottom: wallTop },
-    (ux, uy) => {
+    SHINGLE_MATERIAL,
+    (ux, uy, out) => {
       const halfSpan = (right - left) / 2 + eave;
       const t = (uy - peak) / (wallTop - peak);
-      if (uy < peak || uy > wallTop + 0.5) return NONE;
-      return Math.abs(ux - middle) < halfSpan * t
-        ? packScaled(HOUSE_ROOF, ux < middle ? 1.1 : 0.75)
-        : NONE;
+      if (uy < peak || uy > wallTop + 0.5 || Math.abs(ux - middle) >= halfSpan * t) return NONE;
+      out.shade = ux < middle ? 1.1 : 0.7;
+      out.glyph = ux < middle ? SLASH : BACKSLASH;
+      return packScaled(HOUSE_ROOF, out.shade);
     },
   );
   layout.houseWindow = { x: middle, y: (wallTop + base) / 2 };
@@ -430,35 +495,44 @@ function buildTower(surface, layout) {
     surface,
     layout,
     { left: -halfBase, right: halfBase, top: deck, bottom: base },
-    (ux, uy) => {
+    TOWER_MATERIAL,
+    (ux, uy, out) => {
       if (uy < deck || uy > base) return NONE;
       const t = (uy - deck) / (base - deck);
       const halfWidth = halfTop + (halfBase - halfTop) * t;
       if (Math.abs(ux) > halfWidth) return NONE;
       const paintColor = ((t * 5) | 0) % 2 === 0 ? RED_PAINT : WHITE_PAINT;
-      return packScaled(paintColor, cylinderShade(ux, halfWidth));
+      const lanternLight = 0.18 * (1 - t) * (1 - t);
+      out.shade = Math.min(1.1, cylinderShade(ux, halfWidth) + lanternLight);
+      out.glyph = pick(TOWER_CHARS, out.shade);
+      return packScaled(paintColor, out.shade);
     },
   );
   paint(
     surface,
     layout,
     { left: -deckHalf, right: deckHalf, top: deckTop, bottom: deck },
-    (ux, uy) =>
-      uy >= deckTop && uy <= deck + 0.25 && Math.abs(ux) < deckHalf
-        ? packScaled(DARK_METAL, 0.6 + 0.6 * cylinderShade(ux, deckHalf))
-        : NONE,
+    METAL_MATERIAL,
+    (ux, uy, out) => {
+      if (uy < deckTop || uy > deck + 0.25 || Math.abs(ux) >= deckHalf) return NONE;
+      out.shade = 0.6 + 0.6 * cylinderShade(ux, deckHalf);
+      out.glyph = DOUBLE_HORIZONTAL;
+      return packScaled(DARK_METAL, out.shade);
+    },
   );
   paint(
     surface,
     layout,
     { left: -roofHalf, right: roofHalf, top: roofTop, bottom: lanternTop },
-    (ux, uy) => {
+    ROOF_MATERIAL,
+    (ux, uy, out) => {
       if (uy < roofTop || uy > lanternTop) return NONE;
       const k = (lanternTop - uy) / (lanternTop - roofTop);
       const halfWidth = roofHalf * Math.sqrt(Math.max(0, 1 - k * k));
-      return Math.abs(ux) < halfWidth
-        ? packScaled(ROOF, 0.4 + 0.9 * cylinderShade(ux, halfWidth))
-        : NONE;
+      if (Math.abs(ux) >= halfWidth) return NONE;
+      out.shade = 0.4 + 0.9 * cylinderShade(ux, halfWidth);
+      out.glyph = pick(ROOF_CHARS, out.shade * 0.8);
+      return packScaled(ROOF, out.shade);
     },
   );
   layout.lantern = { half: lanternHalf, top: lanternTop, bottom: deckTop, deck: deckTop, deckHalf };
@@ -466,41 +540,81 @@ function buildTower(surface, layout) {
   layout.windows = [0.33, 0.66].map((t) => deck + (base - deck) * t);
 }
 
-function surfaceCells(surface, layout, texture) {
+const EDGE_GLYPHS = {
+  [TOWER_MATERIAL]: [OPEN_PAREN, CLOSE_PAREN],
+  [ROOF_MATERIAL]: [SLASH, BACKSLASH],
+  [SHINGLE_MATERIAL]: [SLASH, BACKSLASH],
+  [WALL_MATERIAL]: [PIPE, PIPE],
+};
+
+function scaled(color, scale) {
+  return pack(((color >> 16) & 255) * scale, ((color >> 8) & 255) * scale, (color & 255) * scale);
+}
+
+function rockRim(surface, x) {
+  const { cols, height, material } = surface;
+  for (let sy = 0; sy < height; sy++) {
+    if (material[sy * cols + x] === ROCK_MATERIAL) return sy;
+    if (material[sy * cols + x] !== 0) return -1;
+  }
+  return -1;
+}
+
+function rimGlyph(rims, x) {
+  const here = rims[x];
+  const left = rims[x - 1] ?? -1;
+  const right = rims[x + 1] ?? -1;
+  if (left < 0 || right < 0) return here % 2 === 1 ? UNDERSCORE : DASH;
+  if (here < left && here < right) return CARET;
+  const rise = right - left;
+  if (rise <= -2) return SLASH;
+  if (rise >= 2) return BACKSLASH;
+  return here % 2 === 1 ? UNDERSCORE : DASH;
+}
+
+function surfaceCells(surface, layout) {
   const { cols, rows } = layout;
+  const { color, material, shade, glyph } = surface;
+  const rims = Int32Array.from({ length: cols }, (_, x) => rockRim(surface, x));
   const entries = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const upper = 2 * y * cols + x;
       const lower = upper + cols;
-      const top = surface.color[upper];
-      const bottom = surface.color[lower];
-      if (top === NONE && bottom === NONE) continue;
+      const top = material[upper];
+      const bottom = material[lower];
+      if (top === 0 && bottom === 0) continue;
       const index = y * cols + x;
-      if (top !== NONE && bottom !== NONE) {
-        if (surface.rock[upper] === 1 && surface.rock[lower] === 1) {
-          const r = (((top >> 16) & 255) + ((bottom >> 16) & 255)) / 2;
-          const g = (((top >> 8) & 255) + ((bottom >> 8) & 255)) / 2;
-          const b = ((top & 255) + (bottom & 255)) / 2;
-          const grain = sample(texture, x * 5 + 51, y * 9 + 17) - 0.5;
-          const brightness = (r / ROCK[0]) * 1.2 + grain * 0.5;
-          entries.push([
-            index,
-            pick(ROCK_CHARS, brightness),
-            pack(r * 1.3, g * 1.3, b * 1.35),
-            pack(r * 0.7, g * 0.7, b * 0.72),
-            SOLID,
-          ]);
-        } else if (top === bottom) {
-          entries.push([index, SPACE, top, top, SOLID]);
-        } else {
-          entries.push([index, UPPER_HALF, top, bottom, SOLID]);
-        }
-      } else if (top !== NONE) {
-        entries.push([index, UPPER_HALF, top, 0, OVER]);
-      } else {
-        entries.push([index, LOWER_HALF, bottom, 0, OVER]);
+      const rim = rims[x];
+      if (rim >= 0 && (rim === 2 * y || rim === 2 * y + 1)) {
+        const lit = color[rim * cols + x];
+        entries.push([index, rimGlyph(rims, x), scaled(lit, 2.2), 0, OVER]);
+        continue;
       }
+      if (top !== bottom) {
+        if (top !== 0 && bottom !== 0)
+          entries.push([index, UPPER_HALF, color[upper], color[lower], SOLID]);
+        else if (top !== 0) entries.push([index, UPPER_HALF, color[upper], 0, OVER]);
+        else entries.push([index, LOWER_HALF, color[lower], 0, OVER]);
+        continue;
+      }
+      const cell = color[upper];
+      const edges = EDGE_GLYPHS[top];
+      const openLeft = x === 0 || material[upper - 1] !== top;
+      const openRight = x === cols - 1 || material[upper + 1] !== top;
+      if (edges !== undefined && (openLeft || openRight)) {
+        const kind = top === WALL_MATERIAL ? SOLID : OVER;
+        entries.push([
+          index,
+          openLeft ? edges[0] : edges[1],
+          scaled(cell, 1.5),
+          scaled(cell, 0.5),
+          kind,
+        ]);
+        continue;
+      }
+      const light = top === METAL_MATERIAL ? 2.2 : 1.25 + 0.35 * shade[upper];
+      entries.push([index, glyph[upper], scaled(cell, light), scaled(cell, 0.45), SOLID]);
     }
   }
   return entries;
@@ -574,7 +688,7 @@ function buildStructure(layout, texture) {
   buildRock(surface, layout, texture);
   buildHouse(surface, layout);
   buildTower(surface, layout);
-  const entries = surfaceCells(surface, layout, texture);
+  const entries = surfaceCells(surface, layout);
   const cellBg = new Map(entries.map((entry) => [entry[0], entry[3]]));
   for (const detail of towerDetails(layout)) {
     if (detail[4] === WINDOW) detail[3] = cellBg.get(detail[0]) ?? 0;
@@ -913,11 +1027,15 @@ function paintSky(ctx, state, grid, flash, moonVisible) {
       let r = clearR + (cloudR - clearR) * density + FLASH[0] * lightning;
       let g = clearG + (cloudG - clearG) * density + FLASH[1] * lightning;
       let b = clearB + (cloudB - clearB) * density + FLASH[2] * lightning;
-      const texture01 = density * 0.8 + (near - 0.5) * 0.7 + 0.08;
-      let char = pick(CLOUD_CHARS, texture01);
-      let fr = r * 1.5 + 6;
-      let fgr = g * 1.5 + 7;
-      let fb = b * 1.45 + 9;
+      const texture01 = density * 0.6 + (near - 0.5) * 1.1 + 0.06;
+      let char = cloudGlyph(texture01, near * 997 + far * 613);
+      const contrast = 1.55 + (far - 0.5) * 0.6;
+      let fr = r * contrast + 6;
+      let fgr = g * contrast + 7;
+      let fb = b * contrast + 9;
+      r *= 0.72;
+      g *= 0.72;
+      b *= 0.74;
 
       const light = beamLight(beam, x, y);
       if (light > 0.01) {
@@ -1005,21 +1123,31 @@ function paintSea(ctx, state, grid, flash, moonVisible) {
       const i = row + x;
       const wx = (x - half) * span;
       const warp = sample(texture, wx * 4 + 91, depth * 1.5);
-      const phase = depth - state.swell + warp * 6;
+      const phase = depth - state.swell + warp * 9;
       const face = Math.cos(phase) * swellAmount;
-      const ripple = sample(texture, wx * 3 + state.chopX, depth * 2 - state.chopZ) - 0.5;
+      const along = sample(texture, wx * 3 + state.chopX, depth * 2 - state.chopZ) - 0.5;
+      const across =
+        sample(
+          texture,
+          wx * 2.4 + depth * 0.9 + 37 - state.chopX * 0.6,
+          depth * 2.4 - wx * 1.6 - state.chopZ * 1.2,
+        ) - 0.5;
+      const ripple = (along + across) * 0.7;
+      const tilt = (across - along) * chop + face * 0.04;
       const crest = Math.sin(phase) * swellAmount;
-      const height = crest * 0.7 + ripple * chop * (1.9 - swellAmount);
+      const height = crest * 0.5 + ripple * chop * (2.3 - swellAmount);
       const level = clamp01(height * 0.75 + 0.45);
-      let char = pick(SEA_CHARS, level);
-      let fr = (WATER_DEEP[0] + (WATER_CREST[0] - WATER_DEEP[0]) * level) * shade;
-      let fgr = (WATER_DEEP[1] + (WATER_CREST[1] - WATER_DEEP[1]) * level) * shade;
-      let fb = (WATER_DEEP[2] + (WATER_CREST[2] - WATER_DEEP[2]) * level) * shade;
+      const grain = (across * 1499) & 1;
+      let char = seaGlyph(level, tilt, grain);
+      const skyward = (0.8 + 0.55 * clamp01(0.5 + tilt * 3 - face * 0.25)) * shade;
+      let fr = (WATER_DEEP[0] + (WATER_CREST[0] - WATER_DEEP[0]) * level) * skyward;
+      let fgr = (WATER_DEEP[1] + (WATER_CREST[1] - WATER_DEEP[1]) * level * 1.08) * skyward;
+      let fb = (WATER_DEEP[2] + (WATER_CREST[2] - WATER_DEEP[2]) * level) * skyward;
       const whitecap =
         clamp01((crest - 0.5) * 3) * clamp01((ripple * chop - 0.06) * 7) * Math.sqrt(near);
       if (whitecap > 0.05) {
         const foam = clamp01(whitecap * 1.4) * 0.8;
-        char = pick(FOAM_CHARS, foam * 0.8);
+        char = pick(FOAM_CHARS, foam * 0.8 - grain * 0.2);
         fr += (FOAM[0] - fr) * foam;
         fgr += (FOAM[1] - fgr) * foam;
         fb += (FOAM[2] - fb) * foam;
@@ -1035,14 +1163,14 @@ function paintSea(ctx, state, grid, flash, moonVisible) {
         const lr = MOON[0] * moonShare + br * (1 - moonShare);
         const lg = MOON[1] * moonShare + bgreen * (1 - moonShare);
         const lb = MOON[2] * moonShare + bb * (1 - moonShare);
-        char = pick(GLINT_CHARS, amount);
+        char = pick(GLINT_CHARS, amount - grain * 0.3);
         fr += (lr - fr) * amount;
         fgr += (lg - fgr) * amount;
         fb += (lb - fb) * amount;
       }
       chars[i] = char;
       fg[i] = pack(fr + flash * 40, fgr + flash * 44, fb + flash * 56);
-      const swellShade = 1 + (level - 0.45) * (0.25 + 0.75 * near) + face * 0.3 * near;
+      const swellShade = 1 + (level - 0.45) * 0.4 * near + face * 0.12 * near;
       const mirrorX = Math.min(cols - 1, Math.max(0, x + Math.round(ripple * 12)));
       const sky = bg[mirror + mirrorX];
       bg[i] = pack(

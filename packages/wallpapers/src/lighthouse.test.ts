@@ -163,4 +163,15 @@ describe("lighthouse", () => {
     expect(moonCells(true)).toBeGreaterThan(10);
     expect(moonCells(false)).toBe(0);
   });
+
+  test("shades the tower, the roofs and the rock with glyphs that follow the shape", () => {
+    const grid = run({ cols: 240, rows: 67 }, { moon: false, rain: 0, lightning: 0 }, 0);
+    const count = (glyph: string) => {
+      const code = glyph.codePointAt(0);
+      return grid.chars.filter((char) => char === code).length;
+    };
+    expect(count("(")).toBeGreaterThan(10);
+    expect(count(")")).toBeGreaterThan(10);
+    expect(count("/") + count("\\")).toBeGreaterThan(40);
+  });
 });
