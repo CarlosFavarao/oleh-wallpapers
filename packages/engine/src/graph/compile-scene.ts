@@ -21,7 +21,7 @@ import {
 import { renderHelpers } from "./generated-helpers";
 import type { Graph, GraphNode } from "./graph";
 import { colorLiteral } from "./literals";
-import { graphRates } from "./rate";
+import { flatGraphRates } from "./rate";
 
 const MAX_LAYER_VISITS = 1024;
 const LAYER_PORTS: Readonly<Record<string, readonly string[]>> = {
@@ -33,7 +33,7 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
   const indexById = new Map(graph.nodes.map((node, index) => [node.id as string, index]));
   const nodeAt = (id: string): GraphNode | undefined => graph.nodes[indexById.get(id) ?? -1];
   const wires = graphWires(graph);
-  const rates = graphRates(graph);
+  const rates = flatGraphRates(graph);
   const produced: Produced = new Map();
   const scope: EmitScope = { tables: [], helpers: new Set() };
   const order = stableTopologicalOrder(graph, reachableFrom(graph, scene));

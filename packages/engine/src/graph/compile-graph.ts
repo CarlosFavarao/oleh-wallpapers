@@ -13,7 +13,7 @@ import {
 import { type EmitScope, emitNode } from "./emit-node";
 import { renderHelpers } from "./generated-helpers";
 import type { Graph, GraphError } from "./graph";
-import { validateGraph } from "./validate";
+import { checkGraph } from "./validate";
 
 function outputObject(fields: Readonly<Record<string, string | undefined>>): string {
   const entries = Object.entries(fields).flatMap(([key, value]) =>
@@ -64,11 +64,13 @@ export function compileGraph(
   manifest: Manifest,
   spriteNames: readonly string[] = [],
 ): Result<string, GraphError[]> {
-  const errors = validateGraph(graph, manifest, spriteNames);
-  if (errors.length > 0) return err(errors);
-  const scene = graph.nodes.find((node) => node.type === "scene");
+  const { errors, flat } = checkGraph(graph, manifest, spriteNames);
+  if (errors.length > 0 || !flat) return err(errors);
+  const scene = flat.graph.nodes.find((node) => node.type === "scene");
   try {
-    return ok(scene ? compileScene(graph, manifest, scene) : compileCells(graph, manifest));
+    return ok(
+      scene ? compileScene(flat.graph, manifest, scene) : compileCells(flat.graph, manifest),
+    );
   } catch (failure) {
     if (failure instanceof CompileFailure) return err([failure.error]);
     throw failure;
