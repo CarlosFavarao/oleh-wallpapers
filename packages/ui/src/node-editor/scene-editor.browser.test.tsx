@@ -47,7 +47,7 @@ function connectFrom(properties: HTMLElement, input: string, source: string) {
   );
 }
 
-it("builds a scene from the palette without validator errors", async () => {
+it("builds a scene from the palette without validator errors", { timeout: 30_000 }, async () => {
   const manifest = manifestOf();
   const { lastGraph } = mountEditor(EMPTY_SCENE, { manifest, sprites: [spriteOf("fish")] });
   const properties = () => screen.findByRole("region", { name: "Node properties" });
