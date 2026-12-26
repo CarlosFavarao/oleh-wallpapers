@@ -1,6 +1,7 @@
 import { hexColorToNumber } from "../color";
 import type { Manifest } from "../manifest/manifest";
-import { isSceneNodeType, NODE_CATALOG, type NodeType, type SceneNodeType } from "./catalog";
+import { NODE_CATALOG, type NodeType } from "./catalog";
+import { CompileFailure } from "./compile-shared";
 import type { HelperName } from "./generated-helpers";
 import type { GradientStop, GraphNode } from "./graph";
 import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
@@ -30,9 +31,28 @@ const SOURCE_AND_SPECIAL_TYPES = [
   "ramp",
   "sprite",
   "output",
+  "wave",
+  "travel",
+  "pingpong",
+  "wander",
 ] as const;
 
-type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number] | SceneNodeType>;
+export const LAYER_NODE_TYPES = [
+  "fill",
+  "spriteLayer",
+  "particles",
+  "text",
+  "stack",
+  "scene",
+] as const;
+
+export type LayerNodeType = (typeof LAYER_NODE_TYPES)[number];
+
+export function isLayerNodeType(type: NodeType): type is LayerNodeType {
+  return (LAYER_NODE_TYPES as readonly NodeType[]).includes(type);
+}
+
+type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number] | LayerNodeType>;
 
 const FINITE_GUARDED: ReadonlySet<NodeType> = new Set([
   "ramp",
@@ -108,7 +128,7 @@ function switchExpression(i: Input): string {
   return `${i("when")} >= 0.5 ? ${i("a")} : ${i("b")}`;
 }
 
-function textValue(node: GraphNode, name: string): string {
+export function textValue(node: GraphNode, name: string): string {
   const value = node.values?.[name];
   if (typeof value === "string") return value;
   const spec = NODE_CATALOG[node.type].values.find((entry) => entry.name === name);
@@ -122,7 +142,7 @@ function stopsValue(node: GraphNode): readonly GradientStop[] {
   return spec?.kind === "stops" ? spec.default : [];
 }
 
-function numberValue(node: GraphNode, name: string): number {
+export function numberValue(node: GraphNode, name: string): number {
   const value = node.values?.[name];
   if (typeof value === "number") return value;
   const catalog = NODE_CATALOG[node.type];
@@ -242,7 +262,6 @@ export function emitNode({
   isWired,
 }: NodeEmitInput): NodeCode {
   const prefix = `n${index}`;
-  if (isSceneNodeType(node.type)) return { statements: [], outputs: {} };
   const input = guardNumbers(node, rawInput, isWired, scope);
   switch (node.type) {
     case "cell":
@@ -266,8 +285,18 @@ export function emitNode({
       return rampCode(node, prefix, input, scope);
     case "sprite":
       return spriteCode(node, prefix, input, isWired("flip"), scope);
+    case "wave":
+    case "travel":
+    case "pingpong":
+    case "wander":
     case "output":
-      return { statements: [], outputs: {} };
+    case "fill":
+    case "spriteLayer":
+    case "particles":
+    case "text":
+    case "stack":
+    case "scene":
+      throw new CompileFailure(node.id, `${node.type} has no value code yet`);
     default: {
       const rule = MATH[node.type];
       if (rule.helper) scope.helpers.add(rule.helper);

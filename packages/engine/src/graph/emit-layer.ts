@@ -1,0 +1,171 @@
+import { NODE_CATALOG, SPRITE_NAME_PATTERN } from "./catalog";
+import { CompileFailure } from "./compile-shared";
+import { type EmitScope, numberValue, textValue } from "./emit-node";
+import type { GraphNode } from "./graph";
+import { arrayLiteral, numberLiteral, stringLiteral } from "./literals";
+import { spriteTables } from "./sprite-art";
+
+const SPACE = 32;
+const ON = 0.5;
+
+export type LayerEnv = {
+  readonly scope: EmitScope;
+  readonly defaultFg: string;
+  readonly defaultBg: string;
+  input(node: GraphNode, name: string): string | undefined;
+  isWired(node: GraphNode, name: string): boolean;
+  inputRate(node: GraphNode, name: string): "frame" | "cell";
+  cellStatements(node: GraphNode): string[];
+};
+
+export type LayerDraw = { readonly node: GraphNode; readonly index: number; readonly slot: number };
+
+export function block(header: string, body: readonly string[]): string[] {
+  return [header === "" ? "{" : `${header} {`, ...body.map((line) => `  ${line}`), "}"];
+}
+
+function codePointOf(text: string): number {
+  return text.codePointAt(0) ?? SPACE;
+}
+
+function rawCharInput(node: GraphNode, name: string): string {
+  const own = node.values?.[name];
+  if (typeof own === "string") return own;
+  const spec = NODE_CATALOG[node.type].inputs.find((entry) => entry.name === name);
+  return typeof spec?.default === "string" ? spec.default : " ";
+}
+
+type NumberInput = { readonly code: string; readonly constant: number | null };
+
+function numberInput(env: LayerEnv, node: GraphNode, name: string): NumberInput {
+  if (!env.isWired(node, name)) {
+    const constant = numberValue(node, name);
+    return { code: numberLiteral(constant), constant: Number.isFinite(constant) ? constant : 0 };
+  }
+  env.scope.helpers.add("finite");
+  return { code: `finite(${env.input(node, name) ?? "undefined"})`, constant: null };
+}
+
+function glyphCodes(text: string): string[] {
+  return [...text].map((glyph) => String(codePointOf(glyph)));
+}
+
+function declareArtTable(
+  name: string,
+  rows: readonly (readonly string[])[],
+  scope: EmitScope,
+): void {
+  const table = arrayLiteral(rows.map((row) => arrayLiteral(glyphCodes(row.join("")))));
+  scope.tables.push(`const ${name} = ${table};`);
+}
+
+function maskGate(env: LayerEnv, node: GraphNode): "always" | "never" | "frame" | "cell" {
+  if (!env.isWired(node, "mask")) {
+    return numberValue(node, "mask") >= ON ? "always" : "never";
+  }
+  return env.inputRate(node, "mask");
+}
+
+function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
+  const gate = maskGate(env, node);
+  if (gate === "never") return [];
+  const perCell = env.cellStatements(node);
+  const hoisted: string[] = [];
+  let char = String(codePointOf(rawCharInput(node, "char")));
+  if (env.isWired(node, "char")) {
+    char = `d${slot}_char`;
+    const declaration = `const ${char} = ${env.input(node, "char")}.codePointAt(0) ?? ${SPACE};`;
+    (env.inputRate(node, "char") === "frame" ? hoisted : perCell).push(declaration);
+  }
+  const fg = env.input(node, "fg") ?? env.defaultFg;
+  const bg = env.input(node, "bg") ?? env.defaultBg;
+  const write = [
+    `grid.chars[index] = ${char};`,
+    `grid.fg[index] = ${fg};`,
+    `grid.bg[index] = ${bg};`,
+  ];
+  const mask = env.input(node, "mask") ?? "1";
+  const cellBody = [
+    ...perCell,
+    ...(gate === "cell" ? block(`if (${mask} >= ${ON})`, write) : write),
+  ];
+  const text = cellBody.join("\n");
+  const uses = (field: string) => text.includes(`cell.${field}`);
+  const setup = [
+    "const cols = ctx.cols;",
+    "const rows = ctx.rows;",
+    ...(text.includes("cell.") ? ["const cell = { x: 0, y: 0, u: 0, v: 0 };"] : []),
+    ...(uses("u") ? ["const lastColumn = cols - 1;"] : []),
+    ...(uses("v") ? ["const lastRow = rows - 1;"] : []),
+  ];
+  const columns = block("for (let column = 0; column < cols; column++)", [
+    "const index = row * cols + column;",
+    ...(uses("x") ? ["cell.x = column;"] : []),
+    ...(uses("u") ? ["cell.u = lastColumn === 0 ? 0 : column / lastColumn;"] : []),
+    ...cellBody,
+  ]);
+  const rows = block("for (let row = 0; row < rows; row++)", [
+    ...(uses("y") ? ["cell.y = row;"] : []),
+    ...(uses("v") ? ["cell.v = lastRow === 0 ? 0 : row / lastRow;"] : []),
+    ...columns,
+  ]);
+  const loop = [...setup, ...rows];
+  return block("", [
+    ...hoisted,
+    ...(gate === "frame" ? block(`if (${mask} >= ${ON})`, loop) : loop),
+  ]);
+}
+
+function spriteLayerCode(env: LayerEnv, { node, index }: LayerDraw): string[] {
+  const x = numberInput(env, node, "x");
+  const y = numberInput(env, node, "y");
+  const flip = numberInput(env, node, "flip");
+  const tint = env.input(node, "tint");
+  const flipped = flip.constant === null ? `${flip.code} >= ${ON}` : String(flip.constant >= ON);
+  const name = node.values?.sprite;
+  if (typeof name === "string") {
+    if (!SPRITE_NAME_PATTERN.test(name)) {
+      throw new CompileFailure(node.id, "refers to a sprite name that is not valid");
+    }
+    const options =
+      tint === undefined ? `{ flip: ${flipped} }` : `{ flip: ${flipped}, tint: ${tint} }`;
+    return [`grid.sprite(ctx.sprites[${stringLiteral(name)}], ${x.code}, ${y.code}, ${options});`];
+  }
+  const { rows, mirrored } = spriteTables(textValue(node, "art"));
+  const normalName = `n${index}_art`;
+  const mirroredName = `n${index}_artMirrored`;
+  const needNormal = flip.constant === null || flip.constant < ON;
+  const needMirrored = flip.constant === null || flip.constant >= ON;
+  if (needNormal) declareArtTable(normalName, rows, env.scope);
+  if (needMirrored) declareArtTable(mirroredName, mirrored, env.scope);
+  env.scope.helpers.add("drawArt");
+  const table =
+    flip.constant === null
+      ? `${flipped} ? ${mirroredName} : ${normalName}`
+      : flip.constant >= ON
+        ? mirroredName
+        : normalName;
+  return [`drawArt(grid, ctx, ${table}, ${x.code}, ${y.code}, ${tint ?? env.defaultFg});`];
+}
+
+function textCode(env: LayerEnv, { node }: LayerDraw): string[] {
+  const x = numberInput(env, node, "x").code;
+  const y = numberInput(env, node, "y").code;
+  const color = env.input(node, "color");
+  const text = stringLiteral(textValue(node, "text"));
+  const tail = color === undefined ? "" : `, ${color}`;
+  return [`grid.text(Math.floor(${x}), Math.floor(${y}), ${text}${tail});`];
+}
+
+export function layerCode(env: LayerEnv, draw: LayerDraw): string[] {
+  switch (draw.node.type) {
+    case "fill":
+      return fillCode(env, draw);
+    case "spriteLayer":
+      return spriteLayerCode(env, draw);
+    case "text":
+      return textCode(env, draw);
+    default:
+      throw new CompileFailure(draw.node.id, `${draw.node.type} cannot be compiled yet`);
+  }
+}
