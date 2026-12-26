@@ -138,10 +138,3 @@ export function rowsOf(buffers: GridBuffers): string[] {
     ).join(""),
   );
 }
-
-const LAST_BRACE = /\n\}\n$/;
-
-export function probeFrame(code: string, identifier: string): string {
-  assert(LAST_BRACE.test(code), "the module must end with the frame function");
-  return code.replace(LAST_BRACE, `\n  return ${identifier};\n}\n`);
-}

@@ -149,7 +149,7 @@ export function numberValue(node: GraphNode, name: string): number {
   const input = catalog.inputs.find((entry) => entry.name === name);
   if (typeof input?.default === "number") return input.default;
   const spec = catalog.values.find((entry) => entry.name === name);
-  return spec?.kind === "number" ? spec.default : 0;
+  return spec?.kind === "number" || spec?.kind === "integer" ? spec.default : 0;
 }
 
 function declare(name: string, expression: string): NodeCode {
@@ -225,6 +225,43 @@ function rampCode(node: GraphNode, prefix: string, input: Input, scope: EmitScop
   return declare(`${prefix}_value`, `${prefix}_chars[${index}]`);
 }
 
+const TAU = "2 * Math.PI";
+
+function waveCode(prefix: string, input: Input): NodeCode {
+  const [center, amplitude, period, phase] = ["center", "amplitude", "period", "phase"].map(input);
+  return declare(
+    `${prefix}_value`,
+    `${period} === 0 ? ${center} : ${center} + ${amplitude} * Math.sin(${TAU} * (ctx.time / ${period} + ${phase}))`,
+  );
+}
+
+function travelCode(prefix: string, input: Input, bounce: boolean): NodeCode {
+  const [from, to, period, phase] = ["from", "to", "period", "phase"].map(input);
+  const progress = `${prefix}_progress`;
+  const shape = bounce ? `1 - Math.abs(2 * ${progress} - 1)` : progress;
+  const statements = [
+    `const ${prefix}_cycle = ctx.time / ${period} + ${phase};`,
+    `const ${progress} = ${prefix}_cycle - Math.floor(${prefix}_cycle);`,
+    `const ${prefix}_value = ${period} === 0 ? ${from} : ${from} + (${to} - ${from}) * (${shape});`,
+  ];
+  if (!bounce) return { statements, outputs: { value: `${prefix}_value` } };
+  statements.push(`const ${prefix}_back = ${period} !== 0 && ${progress} >= 0.5 ? 1 : 0;`);
+  return { statements, outputs: { value: `${prefix}_value`, back: `${prefix}_back` } };
+}
+
+function wanderCode(node: GraphNode, prefix: string, input: Input, scope: EmitScope): NodeCode {
+  const seed = numberLiteral(Math.trunc(numberValue(node, "seed")));
+  const offset = (z: number) => `(noise(ctx.time * ${input("speed")}, ${seed}, ${z}) * 2 - 1)`;
+  scope.helpers.add("noise");
+  return {
+    statements: [
+      `const ${prefix}_x = ${input("x")} + ${offset(0)} * ${input("radius")};`,
+      `const ${prefix}_y = ${input("y")} + ${offset(7)} * ${input("radius")};`,
+    ],
+    outputs: { x: `${prefix}_x`, y: `${prefix}_y` },
+  };
+}
+
 export type NodeEmitInput = {
   readonly node: GraphNode;
   readonly index: number;
@@ -286,9 +323,13 @@ export function emitNode({
     case "sprite":
       return spriteCode(node, prefix, input, isWired("flip"), scope);
     case "wave":
+      return waveCode(prefix, input);
     case "travel":
+      return travelCode(prefix, input, false);
     case "pingpong":
+      return travelCode(prefix, input, true);
     case "wander":
+      return wanderCode(node, prefix, input, scope);
     case "output":
     case "fill":
     case "spriteLayer":
@@ -296,7 +337,7 @@ export function emitNode({
     case "text":
     case "stack":
     case "scene":
-      throw new CompileFailure(node.id, `${node.type} has no value code yet`);
+      throw new CompileFailure(node.id, `${node.type} has no value code; it is drawn as a layer`);
     default: {
       const rule = MATH[node.type];
       if (rule.helper) scope.helpers.add(rule.helper);
