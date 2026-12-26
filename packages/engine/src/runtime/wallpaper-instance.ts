@@ -2,14 +2,14 @@ import type { GridBuffers } from "../grid-buffers";
 import type { Result } from "../result";
 import { err, ok } from "../result";
 import { ColorResolver } from "./color-resolver";
-import { clampDt, createContext, createRandom } from "./context";
+import { clampDt, createContext, createRandom, freezeSprites } from "./context";
 import { describeError } from "./describe-error";
 import { createCellInfo, type DefaultColors, drawCells } from "./draw-cells";
 import { clearGrid, GridCanvas } from "./grid-canvas";
 import { KeptGrid } from "./kept-grid";
 import type { FrameOutcome, GridShape, HostMessage, RuntimeError } from "./protocol";
 import type { ResizeFunction, WallpaperModule } from "./wallpaper-module";
-import type { WallpaperContext } from "./wallpaper-types";
+import type { Sprite, WallpaperContext } from "./wallpaper-types";
 
 export type FrameRequest = Omit<Extract<HostMessage, { type: "frame" }>, "type" | "id">;
 
@@ -20,6 +20,7 @@ export type InstanceInit = {
   colors: DefaultColors;
   params: FrameRequest["params"];
   moduleUrl: string;
+  sprites: readonly Sprite[];
 };
 
 export type WallpaperInstance = {
@@ -34,6 +35,7 @@ class Instance implements WallpaperInstance {
   readonly #colors = new ColorResolver();
   readonly #cell = createCellInfo();
   readonly #kept = new KeptGrid();
+  readonly #sprites: Readonly<Record<string, Sprite>>;
   #state: unknown;
   #cols: number;
   #rows: number;
@@ -45,13 +47,14 @@ class Instance implements WallpaperInstance {
     this.#module = module;
     this.#defaults = init.colors;
     this.#moduleUrl = init.moduleUrl;
+    this.#sprites = freezeSprites(init.sprites);
     this.#cols = init.shape.cols;
     this.#rows = init.shape.rows;
   }
 
   runInitialSetup(init: InstanceInit): RuntimeError | null {
     const ctx = createContext(
-      { time: 0, dt: 0, frame: 0, ...init.shape, params: init.params },
+      { time: 0, dt: 0, frame: 0, ...init.shape, params: init.params, sprites: this.#sprites },
       this.#random.next,
     );
     return this.#runSetup(ctx);
@@ -101,7 +104,7 @@ class Instance implements WallpaperInstance {
     if (!this.#kept.restoreInto(buffers)) clearGrid(buffers, this.#defaults);
     const frame = module.frame;
     let keepRequested = false;
-    const grid = new GridCanvas(buffers, this.#defaults, this.#colors, () => {
+    const grid = new GridCanvas(buffers, this.#defaults, this.#colors, this.#sprites, () => {
       keepRequested = true;
     });
     frame(ctx, this.#state, grid);
@@ -133,6 +136,7 @@ class Instance implements WallpaperInstance {
         rows: request.buffers.rows,
         aspect: request.aspect,
         params: request.params,
+        sprites: this.#sprites,
       },
       this.#random.next,
     );

@@ -29,10 +29,15 @@ export class ColorResolver {
     return warnings;
   }
 
+  warnOnce(key: string, message: string) {
+    if (this.#warned.size >= MAX_WARNINGS || this.#warned.has(key)) return;
+    this.#warned.add(key);
+    this.#warnings.push(message);
+  }
+
   #warn(value: string) {
-    if (this.#warned.size >= MAX_WARNINGS || this.#warned.has(value)) return;
-    this.#warned.add(value);
-    this.#warnings.push(
+    this.warnOnce(
+      `color:${value}`,
       `Invalid color "${value.slice(0, MAX_QUOTED_LENGTH)}": use a number or "#rgb" / "#rrggbb". Using the default color`,
     );
   }

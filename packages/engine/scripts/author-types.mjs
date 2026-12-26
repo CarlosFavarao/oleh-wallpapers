@@ -13,6 +13,8 @@ const AUTHOR_NAMES = {
   CellInfo: "Cell",
   GridApi: "Grid",
   GridCell: "GridCell",
+  Sprite: "Sprite",
+  SpriteOptions: "SpriteOptions",
   ColorInput: "ColorInput",
   CellValue: "CellValue",
   Params: "Params",

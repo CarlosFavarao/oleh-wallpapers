@@ -356,7 +356,7 @@ describe("grid mode: user surface", () => {
       }
     });
     expect(names.filter((name) => name !== "constructor").sort()).toEqual(
-      ["bg", "chars", "fg", "fill", "get", "keep", "set", "text"].sort(),
+      ["bg", "chars", "fg", "fill", "get", "keep", "set", "sprite", "text"].sort(),
     );
   });
 });

@@ -1,5 +1,5 @@
 import type { ParamValues } from "../manifest/manifest";
-import type { WallpaperContext } from "./wallpaper-types";
+import type { Sprite, WallpaperContext } from "./wallpaper-types";
 
 const RANDOM_SEED = 0x9e3779b9;
 const MAX_DT = 0.1;
@@ -65,7 +65,16 @@ export type ContextValues = {
   rows: number;
   aspect: number;
   params: ParamValues;
+  sprites?: Readonly<Record<string, Sprite>>;
 };
+
+export function freezeSprites(sprites: readonly Sprite[]): Readonly<Record<string, Sprite>> {
+  return Object.freeze(
+    Object.fromEntries(sprites.map((sprite) => [sprite.name, Object.freeze({ ...sprite })])),
+  );
+}
+
+const NO_SPRITES = freezeSprites([]);
 
 export function createContext(values: ContextValues, random: () => number): WallpaperContext {
   return Object.freeze({
@@ -80,5 +89,6 @@ export function createContext(values: ContextValues, random: () => number): Wall
     rgb,
     hsl,
     input: Object.freeze({}),
+    sprites: values.sprites ?? NO_SPRITES,
   });
 }

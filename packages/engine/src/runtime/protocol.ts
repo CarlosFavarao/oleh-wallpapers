@@ -1,3 +1,4 @@
+import { MAX_SPRITE_HEIGHT, MAX_SPRITE_WIDTH, MAX_SPRITES, SPRITE_NAME } from "../sprite/sprite";
 import { z } from "../zod";
 
 const colorValue = z.number().int().min(0).max(0xffffff);
@@ -7,6 +8,37 @@ const uint32Buffer = z.custom<Uint32Array<ArrayBuffer>>(
   (value) => value instanceof Uint32Array && value.buffer instanceof ArrayBuffer,
   "must be a Uint32Array",
 );
+
+const MAX_BMP_CODE_POINT = 0xffff;
+
+const spriteSchema = z
+  .strictObject({
+    name: z.string().regex(SPRITE_NAME),
+    width: z.number().int().min(1).max(MAX_SPRITE_WIDTH),
+    height: z.number().int().min(1).max(MAX_SPRITE_HEIGHT),
+    chars: z.custom<Uint32Array>((value) => value instanceof Uint32Array, "must be a Uint32Array"),
+    fg: z.custom<Int32Array>((value) => value instanceof Int32Array, "must be an Int32Array"),
+    bg: z.custom<Int32Array>((value) => value instanceof Int32Array, "must be an Int32Array"),
+  })
+  .refine(
+    ({ width, height, chars, fg, bg }) =>
+      [chars, fg, bg].every((array) => array.length === width * height),
+    "arrays must have width * height elements",
+  )
+  .refine(
+    ({ chars, fg, bg }) =>
+      chars.every((codePoint) => codePoint <= MAX_BMP_CODE_POINT) &&
+      [fg, bg].every((colors) => colors.every((color) => color >= -1 && color <= 0xffffff)),
+    "chars must be BMP code points and colors must be -1 or 0xRRGGBB",
+  );
+
+const spritesSchema = z
+  .array(spriteSchema)
+  .max(MAX_SPRITES)
+  .refine(
+    (sprites) => new Set(sprites.map((sprite) => sprite.name)).size === sprites.length,
+    "sprite names must be unique",
+  );
 
 const BYTES_PER_CELL = Uint32Array.BYTES_PER_ELEMENT;
 export const MAX_MESSAGE_LENGTH = 1000;
@@ -85,6 +117,7 @@ export const hostMessageSchema = z.discriminatedUnion("type", [
     shape: gridShapeSchema,
     colors: z.object({ fg: colorValue, bg: colorValue }),
     params: paramValuesSchema,
+    sprites: spritesSchema,
   }),
   z.object({
     type: z.literal("frame"),
