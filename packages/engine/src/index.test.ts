@@ -12,6 +12,7 @@ test("the public api exposes exactly the runtime values the apps need", () => {
     "NODE_CATALOG",
     "WallpaperHost",
     "compileGraph",
+    "graphRates",
     "outputType",
     "paramsDeclaration",
     "parseGraph",

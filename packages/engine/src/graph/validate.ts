@@ -7,6 +7,7 @@ import {
   type GraphNode,
   MAX_GRAPH_ERRORS,
 } from "./graph";
+import { type GraphRates, graphRates } from "./rate";
 
 type Nodes = ReadonlyMap<string, GraphNode>;
 
@@ -156,6 +157,30 @@ function checkEdge(
   return errors;
 }
 
+function checkRates(
+  graph: Graph,
+  nodes: Nodes,
+  manifest: Manifest,
+  rates: GraphRates,
+): GraphError[] {
+  return graph.edges.flatMap((edge, index) => {
+    const from = nodes.get(edge.from.node);
+    const to = nodes.get(edge.to.node);
+    const input = to && findInput(to.type, edge.to.port);
+    if (!from || !to || !input?.perFrame) return [];
+    if (outputType(from, edge.from.port, manifest) !== input.type) return [];
+    if (rates(edge.from.node, edge.from.port) !== "cell") return [];
+    return [
+      {
+        node: to.id,
+        port: edge.to.port,
+        path: `edges.${index}.to.port`,
+        message: "depends on the cell, but this input takes one value per frame",
+      },
+    ];
+  });
+}
+
 function checkCycles(graph: Graph): GraphError[] {
   const outgoing = new Map<string, number[]>();
   graph.edges.forEach((edge, index) => {
@@ -213,6 +238,7 @@ export function validateGraph(graph: Graph, manifest: Manifest): GraphError[] {
     ...checkOutputCount(graph),
     ...graph.edges.flatMap((edge, index) => checkEdge(edge, index, nodes, manifest, wired)),
     ...checkCycles(graph),
+    ...checkRates(graph, nodes, manifest, graphRates(graph)),
   ];
   return errors.sort(byGraphOrder).slice(0, MAX_GRAPH_ERRORS);
 }
