@@ -51,6 +51,9 @@ const SPEC_INPUTS: Record<NodeType, string> = {
   travel: "from=0 to=1 period=10 phase=0",
   pingpong: "from=0 to=1 period=10 phase=0",
   wander: "x=0 y=0 radius=4 speed=0.2",
+  groupInput: "",
+  groupOutput: "",
+  group: "",
 };
 
 const SPEC_VALUES: Record<NodeType, string> = {
@@ -101,6 +104,9 @@ const SPEC_VALUES: Record<NodeType, string> = {
   travel: "",
   pingpong: "",
   wander: "seed=1",
+  groupInput: "",
+  groupOutput: "",
+  group: "group",
 };
 
 const SPEC_OUTPUTS: Record<NodeType, string> = {
@@ -151,6 +157,9 @@ const SPEC_OUTPUTS: Record<NodeType, string> = {
   travel: "value:number",
   pingpong: "value:number back:number",
   wander: "x:number y:number",
+  groupInput: "",
+  groupOutput: "",
+  group: "",
 };
 
 function quote(value: number | string | null): string {
@@ -170,7 +179,7 @@ function describeValue(value: (typeof NODE_CATALOG)[NodeType]["values"][number])
 describe("NODE_CATALOG", () => {
   it("has one entry per node type of the spec", () => {
     expect(Object.keys(NODE_CATALOG).sort()).toEqual([...NODE_TYPES].sort());
-    expect(NODE_TYPES).toHaveLength(47);
+    expect(NODE_TYPES).toHaveLength(50);
     for (const type of NODE_TYPES) expect(NODE_CATALOG[type].type).toBe(type);
   });
 
@@ -240,9 +249,27 @@ describe("NODE_CATALOG", () => {
   it("marks the scene nodes as graph version 2 and the rest as version 1", () => {
     const scene = ["fill", "spriteLayer", "particles", "text", "stack", "scene"];
     const motion = ["wave", "travel", "pingpong", "wander"];
+    const groups = ["groupInput", "groupOutput", "group"];
     for (const type of NODE_TYPES) {
-      const expected = [...scene, ...motion].includes(type) ? 2 : 1;
+      const expected = [...scene, ...motion, ...groups].includes(type) ? 2 : 1;
       expect(NODE_CATALOG[type].graphVersion).toBe(expected);
+    }
+  });
+
+  it("limits the group id of a group node as the spec does", () => {
+    expect(NODE_CATALOG.group.values).toMatchObject([
+      { name: "group", minCodePoints: 1, maxCodePoints: 32, maxLines: 1, required: true },
+    ]);
+  });
+
+  it("names only inputs of the node itself in dependsOn", () => {
+    for (const type of NODE_TYPES) {
+      const inputs = NODE_CATALOG[type].inputs.map((input) => input.name);
+      for (const output of NODE_CATALOG[type].outputs) {
+        for (const name of output.dependsOn ?? []) {
+          expect(inputs, `${type}.${output.name} depends on ${name}`).toContain(name);
+        }
+      }
     }
   });
 

@@ -14,8 +14,12 @@ export type {
   Graph,
   GraphEdge,
   GraphError,
+  GraphGroup,
   GraphNode,
   GraphValue,
+  GroupId,
+  GroupInputPort,
+  GroupOutputPort,
   NodeId,
   PortRef,
 } from "./graph/graph";

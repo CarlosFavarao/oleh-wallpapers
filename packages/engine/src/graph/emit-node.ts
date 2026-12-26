@@ -1,6 +1,6 @@
 import { hexColorToNumber } from "../color";
 import type { Manifest } from "../manifest/manifest";
-import { NODE_CATALOG, type NodeType } from "./catalog";
+import { type GroupNodeType, NODE_CATALOG, type NodeType } from "./catalog";
 import { CompileFailure } from "./compile-shared";
 import type { HelperName } from "./generated-helpers";
 import type { GradientStop, GraphNode } from "./graph";
@@ -65,7 +65,10 @@ export function isLayerNodeType(type: NodeType): type is LayerNodeType {
   return (LAYER_NODE_TYPES as readonly NodeType[]).includes(type);
 }
 
-type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number] | LayerNodeType>;
+type MathType = Exclude<
+  NodeType,
+  (typeof SOURCE_AND_SPECIAL_TYPES)[number] | LayerNodeType | GroupNodeType
+>;
 
 const FINITE_GUARDED: ReadonlySet<NodeType> = new Set([
   "ramp",
@@ -372,6 +375,10 @@ export function emitNode({
     case "stack":
     case "scene":
       throw new CompileFailure(node.id, `${node.type} has no value code; it is drawn as a layer`);
+    case "groupInput":
+    case "groupOutput":
+    case "group":
+      throw new CompileFailure(node.id, `${node.type} must be expanded before compiling`);
     default: {
       const rule = MATH[node.type];
       if (rule.helper) scope.helpers.add(rule.helper);

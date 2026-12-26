@@ -1,8 +1,9 @@
 import { err, ok, type Result } from "../result";
-import type { NodeType } from "./catalog";
-import { graphSchema } from "./schema";
+import type { NodeType, PortType } from "./catalog";
+import { graphSchema } from "./graph-schema";
 
 export type NodeId = string & { readonly __brand: "NodeId" };
+export type GroupId = string & { readonly __brand: "GroupId" };
 export type GradientStop = { readonly at: number; readonly color: string };
 export type GraphValue = number | string | readonly GradientStop[];
 export type GraphNode = {
@@ -13,8 +14,23 @@ export type GraphNode = {
 };
 export type PortRef = { readonly node: NodeId; readonly port: string };
 export type GraphEdge = { readonly from: PortRef; readonly to: PortRef };
+export type GroupInputPort = {
+  readonly name: string;
+  readonly type: PortType;
+  readonly default?: GraphValue;
+};
+export type GroupOutputPort = { readonly name: string; readonly type: PortType };
+export type GraphGroup = {
+  readonly id: GroupId;
+  readonly name: string;
+  readonly inputs: readonly GroupInputPort[];
+  readonly outputs: readonly GroupOutputPort[];
+  readonly nodes: readonly GraphNode[];
+  readonly edges: readonly GraphEdge[];
+};
 export type Graph = {
   readonly graphVersion: 1 | 2;
+  readonly groups?: readonly GraphGroup[];
   readonly nodes: readonly GraphNode[];
   readonly edges: readonly GraphEdge[];
 };
@@ -24,6 +40,8 @@ export type GraphError = {
   readonly port: string | null;
   readonly path: string;
   readonly message: string;
+  readonly groups?: readonly GroupId[];
+  readonly instances?: readonly NodeId[];
 };
 
 export const MAX_GRAPH_ERRORS = 50;
@@ -45,7 +63,7 @@ function edgeEndAt(json: unknown, index: number, end: string): Record<string, un
   return Array.isArray(edges) ? asRecord(asRecord(edges[index])?.[end]) : null;
 }
 
-function locate(path: readonly PropertyKey[], json: unknown): Pick<GraphError, "node" | "port"> {
+function locateIn(path: readonly PropertyKey[], json: unknown): Pick<GraphError, "node" | "port"> {
   const [section, index, field, key] = path;
   if (typeof index !== "number") return { node: null, port: null };
   if (section === "nodes") {
@@ -64,6 +82,18 @@ function locate(path: readonly PropertyKey[], json: unknown): Pick<GraphError, "
     };
   }
   return { node: null, port: null };
+}
+
+function locate(path: readonly PropertyKey[], json: unknown): Omit<GraphError, "path" | "message"> {
+  const [section, index, ...rest] = path;
+  if (section !== "groups" || typeof index !== "number") return locateIn(path, json);
+  const groups = asRecord(json)?.groups;
+  const group = Array.isArray(groups) ? groups[index] : undefined;
+  const id = asRecord(group)?.id;
+  return {
+    ...locateIn(rest, group),
+    ...(typeof id === "string" ? { groups: [id as GroupId] } : {}),
+  };
 }
 
 export function parseGraph(json: unknown): Result<Graph, GraphError[]> {

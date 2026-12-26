@@ -124,6 +124,10 @@ function integerMessage(rule: Extract<ValueSpec, { kind: "integer" }>): string {
   return `must be an integer from ${rule.min} to ${rule.max}`;
 }
 
+export function checkPortValue(type: PortType, value: unknown): string | null {
+  return checkValue({ kind: type }, value);
+}
+
 function checkValue(rule: Rule, value: unknown): string | null {
   switch (rule.kind) {
     case "number":
@@ -162,7 +166,7 @@ function checkValue(rule: Rule, value: unknown): string | null {
   }
 }
 
-const nodeSchema = z
+export const nodeSchema = z
   .object({
     id: z
       .string()
@@ -176,6 +180,7 @@ const nodeSchema = z
     (node, ctx) => {
       for (const [key, value] of Object.entries(node.values ?? {})) {
         const rule = ruleFor(node.type, key);
+        if (!rule && node.type === "group") continue;
         const message = rule ? checkValue(rule, value) : `is not an input or value of ${node.type}`;
         if (message) ctx.addIssue({ code: "custom", path: ["values", key], message });
       }
@@ -188,6 +193,11 @@ const nodeSchema = z
     },
   );
 
+type GraphEdgeShape = {
+  readonly from: { readonly node: string };
+  readonly to: { readonly node: string };
+};
+
 const portSchema = z.object({
   node: z
     .string()
@@ -196,39 +206,39 @@ const portSchema = z.object({
   port: z.string().max(MAX_PORT_NAME),
 });
 
-const edgeSchema = z.object({ from: portSchema, to: portSchema });
+export const edgeSchema = z.object({ from: portSchema, to: portSchema });
 
-export const graphSchema = z
-  .object({
-    graphVersion: z.union([z.literal(1), z.literal(2)], "must be 1 or 2"),
-    groups: z.never("is not supported yet").exactOptional(),
-    nodes: z.array(nodeSchema).min(1).max(MAX_NODES),
-    edges: z.array(edgeSchema).max(MAX_EDGES),
-  })
-  .superRefine(
-    (graph, ctx) => {
-      const ids = new Set<string>();
-      graph.nodes.forEach((node, index) => {
-        if (ids.has(node.id)) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["nodes", index, "id"],
-            message: `"${node.id}" is used by more than one node`,
-          });
-        }
-        ids.add(node.id);
+export type BodyIssues = {
+  addIssue(issue: { code: "custom"; path: (string | number)[]; message: string }): void;
+};
+
+export function checkBody(
+  body: {
+    readonly nodes: readonly { readonly id: string }[];
+    readonly edges: readonly GraphEdgeShape[];
+  },
+  ctx: BodyIssues,
+): void {
+  const ids = new Set<string>();
+  body.nodes.forEach((node, index) => {
+    if (ids.has(node.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["nodes", index, "id"],
+        message: `"${node.id}" is used by more than one node`,
       });
-      graph.edges.forEach((edge, index) => {
-        for (const end of ["from", "to"] as const) {
-          if (!ids.has(edge[end].node)) {
-            ctx.addIssue({
-              code: "custom",
-              path: ["edges", index, end, "node"],
-              message: `refers to the node "${edge[end].node}", which does not exist`,
-            });
-          }
-        }
-      });
-    },
-    { when: (payload) => payload.issues.length === 0 },
-  );
+    }
+    ids.add(node.id);
+  });
+  body.edges.forEach((edge, index) => {
+    for (const end of ["from", "to"] as const) {
+      if (!ids.has(edge[end].node)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["edges", index, end, "node"],
+          message: `refers to the node "${edge[end].node}", which does not exist`,
+        });
+      }
+    }
+  });
+}
