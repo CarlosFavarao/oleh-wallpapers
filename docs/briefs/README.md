@@ -70,4 +70,6 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M4-05-scene-compiler](M4-05-scene-compiler.md) | engine-core | M4-01, M4-04 | M4-03, M4-10 | merged |
 | [M4-10-demo-scene](M4-10-demo-scene.md) | wallpapers | M4-01, M4-02 | M4-03, M4-05 | merged |
 | [M4-06-groups](M4-06-groups.md) | engine-core | M4-05 | M4-07, M4-10 | em andamento |
-| [M4-07-sprites-panel](M4-07-sprites-panel.md) | ui | M4-01, M4-03 | M4-05, M4-06, M4-10 | em andamento |
+| [M4-07-sprites-panel](M4-07-sprites-panel.md) | ui | M4-01, M4-03 | M4-05, M4-06, M4-10 | merged |
+| [M4-08-scene-editor](M4-08-scene-editor.md) | ui | M4-04, M4-06, M4-07 | M4-09 | a fazer |
+| [M4-09-aquarium-scene](M4-09-aquarium-scene.md) | wallpapers | M4-05, M4-06, M4-07 | M4-08 | a fazer |

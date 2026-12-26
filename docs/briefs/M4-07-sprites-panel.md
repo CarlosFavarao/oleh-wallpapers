@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-05, M4-06, M4-10 |
 | Modelo sugerido | Sonnet |
 | Skills | `/frontend-design` dentro de `docs/design.md` |
-| Status | em andamento |
+| Status | merged (#45) |
 
 ## Objetivo
 

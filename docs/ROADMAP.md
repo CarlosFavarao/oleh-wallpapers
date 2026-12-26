@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #44 · `feat(wallpapers): add the lighthouse storm scene` |
-| **Em andamento** | M4-07 (PR #45), M4-06 (grupos, correções do review) |
+| **Último PR mergeado** | #45 · `feat(web): add the sprites tab to the playground` |
+| **Em andamento** | M4-06 (grupos, correções do review) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -211,7 +211,7 @@ Como usar:
 
 ### packages/ui e apps/web
 
-- [ ] Painel de sprites no playground: importar PNG, escolher largura e modo, ver a prévia, nomear, apagar
+- [x] Painel de sprites no playground: importar PNG, escolher largura e modo, ver a prévia, nomear, apagar
 - [ ] Editor de nós com camadas (porta `layer`), seletor de sprite, erro de taxa e grupos (criar da seleção, entrar e sair)
 - [ ] "+" com modelo de cena
 
