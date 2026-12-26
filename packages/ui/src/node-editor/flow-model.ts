@@ -8,7 +8,7 @@ import {
   type PortType,
 } from "@oleh-wallpapers/engine";
 import type { Edge, Node } from "@xyflow/react";
-import { connectedInputs, specOf } from "./graph-ops";
+import { connectedInputs, isPermanentNode, specOf } from "./graph-ops";
 
 export type ValueSummary = { readonly label: string; readonly text: string };
 
@@ -38,7 +38,7 @@ function summarize(node: GraphNode, spec: NodeSpec, connected: ReadonlySet<strin
   const entries: ValueSummary[] = [];
   const values = node.values ?? {};
   for (const input of spec.inputs) {
-    if (connected.has(input.name)) continue;
+    if (connected.has(input.name) || input.type === "layer") continue;
     const value = values[input.name] ?? input.default;
     entries.push({ label: input.label, text: value === null ? "Default" : describeValue(value) });
   }
@@ -78,7 +78,7 @@ export function buildNodes(
       selected: last?.selected ?? false,
       dragging: last?.dragging ?? false,
       ...(last?.measured ? { measured: last.measured } : {}),
-      deletable: node.type !== "output",
+      deletable: !isPermanentNode(node.type),
       ariaLabel: ariaLabelOf(spec, connectedInputs(graph, node.id), messages.length > 0),
       data: {
         node,

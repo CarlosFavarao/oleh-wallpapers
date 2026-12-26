@@ -4,6 +4,7 @@ import {
   type Manifest,
   parseGraph,
   parseManifest,
+  type Sprite,
 } from "@oleh-wallpapers/engine";
 import { configure, render } from "@testing-library/react";
 import { useState } from "react";
@@ -36,12 +37,14 @@ function Harness({
   initial,
   manifest,
   errors,
+  sprites,
   size,
   onChange,
 }: {
   initial: Graph;
   manifest: Manifest;
   errors: readonly GraphError[];
+  sprites: readonly Sprite[];
   size: { width: number; height: number };
   onChange: (graph: Graph) => void;
 }) {
@@ -52,6 +55,7 @@ function Harness({
         graph={graph}
         manifest={manifest}
         errors={errors}
+        sprites={sprites}
         onChange={(next) => {
           onChange(next);
           setGraph(next);
@@ -66,6 +70,7 @@ export function mountEditor(
   options: {
     manifest?: Manifest;
     errors?: readonly GraphError[];
+    sprites?: readonly Sprite[];
     size?: { width: number; height: number };
   } = {},
 ) {
@@ -76,6 +81,7 @@ export function mountEditor(
         initial={initial}
         manifest={options.manifest ?? manifestOf()}
         errors={options.errors ?? []}
+        sprites={options.sprites ?? []}
         size={options.size ?? { width: 960, height: 640 }}
         onChange={onChange}
       />
@@ -88,5 +94,16 @@ export function mountEditor(
       if (!call) throw new Error("onChange was not called");
       return call[0];
     },
+  };
+}
+
+export function spriteOf(name: string): Sprite {
+  return {
+    name,
+    width: 2,
+    height: 1,
+    chars: Uint32Array.of(0x3e, 0x3c),
+    fg: Int32Array.of(0xffffff, 0xffffff),
+    bg: Int32Array.of(-1, -1),
   };
 }

@@ -1,4 +1,10 @@
-import { type Graph, NODE_CATALOG, type NodeId, type NodeType } from "@oleh-wallpapers/engine";
+import {
+  type Graph,
+  NODE_CATALOG,
+  type NodeId,
+  type NodeType,
+  type Sprite,
+} from "@oleh-wallpapers/engine";
 import {
   Background,
   BackgroundVariant,
@@ -16,7 +22,16 @@ import "@xyflow/react/dist/style.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../primitives";
 import { buildEdges, buildNodes, edgeId, type FlowNode } from "./flow-model";
-import { addNode, canConnect, connect, moveNodes, removeEdges, removeNodes } from "./graph-ops";
+import {
+  addNode,
+  canConnect,
+  connect,
+  isPermanentNode,
+  isSinkNode,
+  moveNodes,
+  removeEdges,
+  removeNodes,
+} from "./graph-ops";
 import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } from "./initial-view";
 import styles from "./layout.module.css";
 import "./node-editor.css";
@@ -41,7 +56,16 @@ function isEditable(target: EventTarget | null): boolean {
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
-function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProps) {
+const NO_SPRITES: readonly Sprite[] = [];
+
+function Workspace({
+  graph,
+  manifest,
+  errors,
+  sprites = NO_SPRITES,
+  onChange,
+  footer,
+}: NodeEditorProps) {
   const [nodes, setNodes] = useState<FlowNode[]>(() => buildNodes(graph, manifest, errors, []));
   const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, []));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
@@ -74,7 +98,7 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
     const nodes = flow.getNodes();
     const boxes: FrameBox[] = nodes.map((node) => ({
       id: node.id,
-      isOutput: node.data.node.type === "output",
+      isOutput: isSinkNode(node.data.node.type),
       x: node.position.x,
       y: node.position.y,
       width: node.measured?.width ?? NODE_WIDTH,
@@ -210,11 +234,12 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
     );
     const chosen = new Set(edges.filter((edge) => edge.selected).map((edge) => edge.id));
     const selectedEdges = current.edges.filter((edge) => chosen.has(edgeId(edge)));
-    const doomed = [...selectedNodes].filter(
-      (id) => current.nodes.find((node) => node.id === id)?.type !== "output",
-    );
+    const doomed = [...selectedNodes].filter((id) => {
+      const type = current.nodes.find((node) => node.id === id)?.type;
+      return type !== undefined && !isPermanentNode(type);
+    });
     if (doomed.length === 0 && selectedEdges.length === 0) {
-      if (selectedNodes.size > 0) announce("The output node cannot be deleted");
+      if (selectedNodes.size > 0) announce("This node cannot be deleted");
       return;
     }
     stage.current?.focus(KEEP_SCROLL);
@@ -365,7 +390,13 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
             onFitView={touchView}
           />
         </ReactFlow>
-        {paletteOpen ? <Palette onAdd={addFromPalette} onClose={closePalette} /> : null}
+        {paletteOpen ? (
+          <Palette
+            graphVersion={graph.graphVersion}
+            onAdd={addFromPalette}
+            onClose={closePalette}
+          />
+        ) : null}
       </div>
       <div className={styles.lower}>
         <Properties
@@ -374,6 +405,7 @@ function Workspace({ graph, manifest, errors, onChange, footer }: NodeEditorProp
           manifest={manifest}
           errors={errors}
           node={selectedNode}
+          sprites={sprites}
           onEdit={commit}
           onDeleted={() => stage.current?.focus(KEEP_SCROLL)}
         />

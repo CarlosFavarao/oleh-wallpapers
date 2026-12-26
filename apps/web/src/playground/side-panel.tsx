@@ -66,6 +66,7 @@ function tabItems(props: SidePanelProps, stageParams: ReactNode): TabItem<Editor
                 graph={nodes.graph}
                 manifest={props.manifest}
                 errors={nodes.errors}
+                sprites={props.sprites}
                 onChange={nodes.onGraphChange}
                 footer={stageParams}
               />

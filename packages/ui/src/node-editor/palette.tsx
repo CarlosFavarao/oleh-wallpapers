@@ -12,15 +12,26 @@ const CATEGORIES: readonly { readonly id: NodeCategory; readonly label: string }
   { id: "math", label: "Math" },
   { id: "color", label: "Color" },
   { id: "char", label: "Character" },
+  { id: "layer", label: "Layers" },
+  { id: "motion", label: "Motion" },
 ];
+
+const HIDDEN: ReadonlySet<NodeType> = new Set([
+  "output",
+  "scene",
+  "group",
+  "groupInput",
+  "groupOutput",
+]);
 
 type Group = { readonly id: NodeCategory; readonly label: string; readonly specs: NodeSpec[] };
 
-export function paletteGroups(query: string): readonly Group[] {
+export function paletteGroups(query: string, graphVersion: 1 | 2 = 1): readonly Group[] {
   const needle = query.trim().toLowerCase();
   const available = Object.values(NODE_CATALOG).filter(
     (spec) =>
-      spec.type !== "output" &&
+      !HIDDEN.has(spec.type) &&
+      spec.graphVersion <= graphVersion &&
       (needle === "" ||
         spec.label.toLowerCase().includes(needle) ||
         spec.type.toLowerCase().includes(needle)),
@@ -34,17 +45,18 @@ export function paletteGroups(query: string): readonly Group[] {
 const KEEP_SCROLL = { preventScroll: true };
 
 export type PaletteProps = {
+  readonly graphVersion: 1 | 2;
   readonly onAdd: (type: NodeType) => void;
   readonly onClose: () => void;
 };
 
-export function Palette({ onAdd, onClose }: PaletteProps) {
+export function Palette({ graphVersion, onAdd, onClose }: PaletteProps) {
   const id = useId();
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => search.current?.focus(KEEP_SCROLL), []);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const groups = useMemo(() => paletteGroups(query), [query]);
+  const groups = useMemo(() => paletteGroups(query, graphVersion), [query, graphVersion]);
   const flat = groups.flatMap((group) => group.specs);
   const current = flat[Math.min(active, flat.length - 1)];
   const optionId = (type: NodeType) => `${id}-option-${type}`;

@@ -19,6 +19,14 @@ export type Source = {
   readonly label: string;
 };
 
+export function isSinkNode(type: GraphNode["type"]): boolean {
+  return type === "output" || type === "scene" || type === "groupOutput";
+}
+
+export function isPermanentNode(type: GraphNode["type"]): boolean {
+  return isSinkNode(type) || type === "groupInput";
+}
+
 export function specOf(node: GraphNode): NodeSpec {
   return NODE_CATALOG[node.type];
 }
@@ -39,7 +47,9 @@ export function addNode(graph: Graph, type: GraphNode["type"], position: Positio
 
 export function removeNodes(graph: Graph, ids: ReadonlySet<string>): Graph {
   const doomed = new Set(
-    graph.nodes.filter((node) => ids.has(node.id) && node.type !== "output").map((node) => node.id),
+    graph.nodes
+      .filter((node) => ids.has(node.id) && !isPermanentNode(node.type))
+      .map((node) => node.id),
   );
   if (doomed.size === 0) return graph;
   return {

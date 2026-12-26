@@ -110,9 +110,7 @@ it("deletes the selected node from the properties and never the output", async (
   );
   expect(stageHasFocus()).toBe(true);
   const output = await select("Output node, 0 inputs connected");
-  expect(within(output).getByRole("button", { name: "Delete node" }).hasAttribute("disabled")).toBe(
-    true,
-  );
+  expect(within(output).queryByRole("button", { name: "Delete node" })).toBeNull();
 });
 
 it("lists the errors of the selected node", async () => {

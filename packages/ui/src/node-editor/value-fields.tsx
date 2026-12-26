@@ -1,5 +1,5 @@
 import type { GradientStop } from "@oleh-wallpapers/engine";
-import { useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Button, ColorField, TextField } from "../primitives";
 import type { Hex } from "../theme";
 
@@ -15,6 +15,10 @@ export type NumberFieldProps = {
   readonly label: string;
   readonly value: number | undefined;
   readonly placeholder?: string;
+  readonly step?: number | "any";
+  readonly integer?: boolean;
+  readonly min?: number;
+  readonly max?: number;
   readonly onChange: (value: number | undefined) => void;
 };
 
@@ -22,7 +26,20 @@ function show(value: number | undefined): string {
   return value === undefined ? "" : String(value);
 }
 
-export function NumberField({ label, value, placeholder, onChange }: NumberFieldProps) {
+function blockDecimalKeys(event: KeyboardEvent<HTMLInputElement>) {
+  if (/^[.,eE+]$/.test(event.key)) event.preventDefault();
+}
+
+export function NumberField({
+  label,
+  value,
+  placeholder,
+  step = "any",
+  integer = false,
+  min,
+  max,
+  onChange,
+}: NumberFieldProps) {
   const [draft, setDraft] = useState(show(value));
   const [editing, setEditing] = useState(false);
 
@@ -34,12 +51,16 @@ export function NumberField({ label, value, placeholder, onChange }: NumberField
     <TextField
       label={label}
       type="number"
-      step="any"
+      step={step}
+      {...(min === undefined ? {} : { min })}
+      {...(max === undefined ? {} : { max })}
       placeholder={placeholder}
       value={draft}
+      {...(integer ? { onKeyDown: blockDecimalKeys } : {})}
       onFocus={() => setEditing(true)}
       onBlur={() => setEditing(false)}
       onChange={(text) => {
+        if (integer && !/^-?\d*$/.test(text)) return;
         setDraft(text);
         if (text.trim() === "") return onChange(undefined);
         const parsed = Number(text);
