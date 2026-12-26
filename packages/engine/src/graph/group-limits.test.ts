@@ -82,6 +82,9 @@ describe("group expansion limits", () => {
     const validated = timed(() => validateGraph(graph, manifestWith()));
     expect(validated.value).toEqual([]);
     expect(validated.ms).toBeLessThan(TIME_LIMIT_MS);
+    const compiled = timed(() => compileGraph(graph, manifestWith()));
+    expect(compiled.value.ok).toBe(true);
+    expect(compiled.ms).toBeLessThan(TIME_LIMIT_MS);
     const rates = timed(() => graphRates(graph)("t7", "o"));
     expect(rates.value).toBe("cell");
     expect(rates.ms).toBeLessThan(TIME_LIMIT_MS);

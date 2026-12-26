@@ -16,8 +16,49 @@ function random(seed: number): () => number {
 
 const origin = { x: 0, y: 0 };
 
+const TAIL = {
+  id: "tail",
+  name: "Tail",
+  inputs: [
+    { name: "x", type: "number", default: 4 },
+    { name: "tint", type: "color" },
+  ],
+  outputs: [{ name: "layer", type: "layer" }],
+  nodes: [
+    { id: "in", type: "groupInput", position: origin },
+    { id: "art", type: "spriteLayer", position: origin, values: { sprite: "fish" } },
+    { id: "out", type: "groupOutput", position: origin },
+  ],
+  edges: [
+    { from: { node: "in", port: "x" }, to: { node: "art", port: "x" } },
+    { from: { node: "in", port: "tint" }, to: { node: "art", port: "tint" } },
+    { from: { node: "art", port: "layer" }, to: { node: "out", port: "layer" } },
+  ],
+};
+
+const PAIR = {
+  id: "pair",
+  name: "Pair",
+  inputs: [{ name: "x", type: "number" }],
+  outputs: [{ name: "layer", type: "layer" }],
+  nodes: [
+    { id: "in", type: "groupInput", position: origin },
+    { id: "first", type: "group", position: origin, values: { group: "tail", x: 2 } },
+    { id: "second", type: "group", position: origin, values: { group: "tail" } },
+    { id: "both", type: "stack", position: origin },
+    { id: "out", type: "groupOutput", position: origin },
+  ],
+  edges: [
+    { from: { node: "in", port: "x" }, to: { node: "second", port: "x" } },
+    { from: { node: "first", port: "layer" }, to: { node: "both", port: "a" } },
+    { from: { node: "second", port: "layer" }, to: { node: "both", port: "b" } },
+    { from: { node: "both", port: "layer" }, to: { node: "out", port: "layer" } },
+  ],
+};
+
 const BASE = {
   graphVersion: 2,
+  groups: [TAIL, PAIR],
   nodes: [
     { id: "cell", type: "cell", position: origin },
     { id: "time", type: "time", position: origin },
@@ -29,6 +70,7 @@ const BASE = {
     { id: "art", type: "sprite", position: origin, values: { art: "><>" } },
     { id: "both", type: "stack", position: origin },
     { id: "drift", type: "wander", position: origin, values: { seed: 3 } },
+    { id: "duo", type: "group", position: origin, values: { group: "pair" } },
     { id: "out", type: "scene", position: origin },
   ],
   edges: [
@@ -44,11 +86,20 @@ const BASE = {
     { from: { node: "both", port: "layer" }, to: { node: "out", port: "layer1" } },
     { from: { node: "fish", port: "layer" }, to: { node: "out", port: "layer2" } },
     { from: { node: "label", port: "layer" }, to: { node: "out", port: "layer3" } },
+    { from: { node: "swim", port: "value" }, to: { node: "duo", port: "x" } },
+    { from: { node: "duo", port: "layer" }, to: { node: "out", port: "layer4" } },
   ],
 };
 
-const NODE_IDS = BASE.nodes.map((node) => node.id);
-const NODE_TYPES = [...new Set(BASE.nodes.map((node) => node.type)), "output", "add", "hsl"];
+const NODE_IDS = [...BASE.nodes, ...TAIL.nodes, ...PAIR.nodes].map((node) => node.id);
+const NODE_TYPES = [
+  ...new Set(BASE.nodes.map((node) => node.type)),
+  "output",
+  "add",
+  "hsl",
+  "groupInput",
+  "groupOutput",
+];
 const PORTS = [
   "u",
   "v",
@@ -63,6 +114,7 @@ const PORTS = [
   "layer",
   "layer1",
   "tint",
+  "layer",
   "flip",
   "a",
   "nope",
@@ -98,6 +150,7 @@ const DIRECTED: Readonly<Record<string, readonly unknown[]>> = {
   node: NODE_IDS,
   type: NODE_TYPES,
   graphVersion: [1, 2, 3],
+  group: ["tail", "pair", "ghost", "fish"],
 };
 
 type Path = (string | number)[];
@@ -139,9 +192,29 @@ const KINDS = {
   rate: "depends on the cell",
   version: "needs graphVersion 2",
   terminals: "not both",
+  recursion: "would contain itself",
+  groupNodes: "only exists inside a group",
 } as const;
 
 describe("scene graph mutation fuzz", () => {
+  it("starts from a valid graph that uses nested groups and compiles", () => {
+    const manifest = parseManifest({
+      apiVersion: 1,
+      id: "demo",
+      name: "Demo",
+      version: "1.0.0",
+      author: "Me",
+    });
+    assert(manifest.ok, "manifest must parse");
+    const graph = parseGraph({
+      ...BASE,
+      edges: BASE.edges.filter((edge) => edge.to.port !== "fg"),
+    });
+    assert(graph.ok, "the base graph must parse");
+    expect(validateGraph(graph.value, manifest.value, ["fish"])).toEqual([]);
+    expect(compileGraph(graph.value, manifest.value, ["fish"]).ok).toBe(true);
+  });
+
   it(`parses, validates and compiles ${MUTATIONS} mutated graphs without throwing`, () => {
     const manifest = parseManifest({
       apiVersion: 1,
@@ -154,6 +227,7 @@ describe("scene graph mutation fuzz", () => {
     const next = random(20261226);
     const seen = new Set<string>();
     let parsedCount = 0;
+    let insideGroup = false;
     for (let i = 0; i < MUTATIONS; i++) {
       let json = mutate(BASE, next);
       if (next() < 0.4) json = mutate(json, next);
@@ -161,6 +235,7 @@ describe("scene graph mutation fuzz", () => {
       if (!result.ok) continue;
       parsedCount += 1;
       for (const error of validateGraph(result.value, manifest.value, ["fish"])) {
+        if (error.groups) insideGroup = true;
         for (const [kind, fragment] of Object.entries(KINDS)) {
           if (error.message.includes(fragment)) seen.add(kind);
         }
@@ -168,6 +243,7 @@ describe("scene graph mutation fuzz", () => {
       compileGraph(result.value, manifest.value, ["fish"]);
     }
     expect(parsedCount).toBeGreaterThan(MUTATIONS / 10);
+    expect(insideGroup).toBe(true);
     expect([...seen].sort()).toEqual(Object.keys(KINDS).sort());
   }, 60_000);
 });
