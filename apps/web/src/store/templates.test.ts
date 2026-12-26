@@ -41,6 +41,14 @@ test("the nodes template carries its graph and the code compiled from it", () =>
   expect(entry.pkg.manifest.id).toBe("untitled");
 });
 
+test("the scene template carries a scene graph and grid-mode code", () => {
+  const entry = newEntryFromTemplate("scene", []);
+  expect(entry.pkg.graph?.graphVersion).toBe(2);
+  expect(entry.pkg.graph?.nodes.some((node) => node.type === "scene")).toBe(true);
+  expect(entry.pkg.code).toContain("export function frame");
+  expect(entry.pkg.sprites).toBeUndefined();
+});
+
 test("the other templates have no graph", () => {
   expect(newEntryFromTemplate("cell", []).pkg.graph).toBeUndefined();
   expect(newEntryFromTemplate("grid", []).pkg.graph).toBeUndefined();
