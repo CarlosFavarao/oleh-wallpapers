@@ -40,5 +40,6 @@ export type { Result } from "./result";
 export type { GridShape, RuntimeError } from "./runtime/protocol";
 export type { StopReason, WallpaperHostOptions } from "./runtime/wallpaper-host";
 export { WallpaperHost } from "./runtime/wallpaper-host";
+export type { Sprite, SpriteError, SpriteFile } from "./sprite/sprite";
 
 export const API_VERSION = 1;

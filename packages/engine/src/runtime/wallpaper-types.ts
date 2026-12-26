@@ -21,6 +21,20 @@ export type WallpaperContext = {
   readonly input: Readonly<Record<string, never>>;
 };
 
+export type Sprite = {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly chars: Uint32Array;
+  readonly fg: Int32Array;
+  readonly bg: Int32Array;
+};
+
+export type SpriteOptions = {
+  flip?: boolean;
+  tint?: ColorInput;
+};
+
 export type CellInfo = {
   x: number;
   y: number;
