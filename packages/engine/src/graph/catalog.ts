@@ -1,9 +1,24 @@
 import type { Manifest } from "../manifest/manifest";
 import type { GradientStop, GraphNode } from "./graph";
 
-export type PortType = "number" | "color" | "char";
+export type PortType = "number" | "color" | "char" | "layer";
 
-export const NODE_TYPES = [
+export const SCENE_NODE_TYPES = [
+  "fill",
+  "spriteLayer",
+  "particles",
+  "text",
+  "stack",
+  "scene",
+  "wave",
+  "travel",
+  "pingpong",
+  "wander",
+] as const;
+
+export type SceneNodeType = (typeof SCENE_NODE_TYPES)[number];
+
+const BASE_NODE_TYPES = [
   "cell",
   "time",
   "param",
@@ -43,13 +58,24 @@ export const NODE_TYPES = [
   "output",
 ] as const;
 
+export const NODE_TYPES = [...BASE_NODE_TYPES, ...SCENE_NODE_TYPES] as const;
+
 export type NodeType = (typeof NODE_TYPES)[number];
+
+export function isSceneNodeType(type: NodeType): type is SceneNodeType {
+  return (SCENE_NODE_TYPES as readonly NodeType[]).includes(type);
+}
+
+const MIN_PARTICLES = 1;
+const MAX_PARTICLES = 2000;
+export const SPRITE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 export type InputSpec = {
   readonly name: string;
   readonly label: string;
   readonly type: PortType;
   readonly default: number | string | null;
+  readonly perFrame: boolean;
 };
 
 export type ValueSpec =
@@ -79,7 +105,24 @@ export type ValueSpec =
       readonly minCodePoints: number;
       readonly maxCodePoints: number;
       readonly maxLines: number;
+      readonly required?: true;
     }
+  | {
+      readonly kind: "integer";
+      readonly name: string;
+      readonly label: string;
+      readonly default: number;
+      readonly min?: number;
+      readonly max?: number;
+    }
+  | {
+      readonly kind: "choice";
+      readonly name: string;
+      readonly label: string;
+      readonly default: string;
+      readonly options: readonly string[];
+    }
+  | { readonly kind: "sprite"; readonly name: "sprite"; readonly label: string }
   | { readonly kind: "param"; readonly name: "name"; readonly label: string }
   | {
       readonly kind: "stops";
@@ -94,12 +137,13 @@ export type OutputSpec = {
   readonly type: PortType | "param";
 };
 
-export type NodeCategory = "source" | "math" | "color" | "char";
+export type NodeCategory = "source" | "math" | "color" | "char" | "layer" | "motion";
 
 export type NodeSpec = {
   readonly type: NodeType;
   readonly label: string;
   readonly category: NodeCategory;
+  readonly graphVersion: 1 | 2;
   readonly inputs: readonly InputSpec[];
   readonly values: readonly ValueSpec[];
   readonly outputs: readonly OutputSpec[];
@@ -117,15 +161,23 @@ function labelOf(name: string): string {
 }
 
 function number(name: string, fallback: number): InputSpec {
-  return { name, label: labelOf(name), type: "number", default: fallback };
+  return { name, label: labelOf(name), type: "number", default: fallback, perFrame: false };
 }
 
 function color(name: string, fallback: string | null): InputSpec {
-  return { name, label: labelOf(name), type: "color", default: fallback };
+  return { name, label: labelOf(name), type: "color", default: fallback, perFrame: false };
 }
 
 function char(name: string, fallback: string): InputSpec {
-  return { name, label: labelOf(name), type: "char", default: fallback };
+  return { name, label: labelOf(name), type: "char", default: fallback, perFrame: false };
+}
+
+function layer(name: string): InputSpec {
+  return { name, label: labelOf(name), type: "layer", default: null, perFrame: false };
+}
+
+function perFrame(...inputs: InputSpec[]): InputSpec[] {
+  return inputs.map((input) => ({ ...input, perFrame: true }));
 }
 
 function output(name: string, type: OutputSpec["type"]): OutputSpec {
@@ -145,6 +197,7 @@ function spec(
     type,
     label: labelOf(type),
     category,
+    graphVersion: isSceneNodeType(type) ? 2 : 1,
     inputs: parts.inputs ?? [],
     values: parts.values ?? [],
     outputs: parts.outputs ?? [],
@@ -165,6 +218,31 @@ function switchNode(type: NodeType, port: InputSpec["type"], a: InputSpec, b: In
     outputs: [output("value", port)],
   });
 }
+
+function motion(type: NodeType, inputs: InputSpec[], outputs: OutputSpec[]): NodeSpec {
+  return spec(type, "motion", { inputs, outputs });
+}
+
+function travelInputs(): InputSpec[] {
+  return [number("from", 0), number("to", 1), number("period", 10), number("phase", 0)];
+}
+
+const SEED: ValueSpec = {
+  kind: "integer",
+  name: "seed",
+  label: "Seed",
+  default: 1,
+};
+
+const SPRITE_ART: ValueSpec = {
+  kind: "text",
+  name: "art",
+  label: "Art",
+  default: "",
+  minCodePoints: 0,
+  maxCodePoints: 160,
+  maxLines: 64,
+};
 
 const CELL_FIELDS = ["x", "y", "u", "v", "cols", "rows", "aspect"];
 
@@ -250,17 +328,7 @@ export const NODE_CATALOG: { readonly [T in NodeType]: NodeSpec } = {
   }),
   sprite: spec("sprite", "char", {
     inputs: [number("x", 0), number("y", 0), number("flip", 0)],
-    values: [
-      {
-        kind: "text",
-        name: "art",
-        label: "Art",
-        default: "",
-        minCodePoints: 0,
-        maxCodePoints: 160,
-        maxLines: 64,
-      },
-    ],
+    values: [SPRITE_ART],
     outputs: [output("char", "char"), output("mask", "number")],
   }),
   switchNumber: switchNode("switchNumber", "number", number("a", 0), number("b", 0)),
@@ -268,6 +336,94 @@ export const NODE_CATALOG: { readonly [T in NodeType]: NodeSpec } = {
   switchChar: switchNode("switchChar", "char", char("a", "#"), char("b", " ")),
   output: spec("output", "char", {
     inputs: [char("char", " "), color("fg", null), color("bg", null)],
+  }),
+  fill: spec("fill", "layer", {
+    inputs: [char("char", " "), color("fg", null), color("bg", null), number("mask", 1)],
+    outputs: [output("layer", "layer")],
+  }),
+  spriteLayer: spec("spriteLayer", "layer", {
+    inputs: perFrame(number("x", 0), number("y", 0), number("flip", 0), color("tint", null)),
+    values: [{ kind: "sprite", name: "sprite", label: "Sprite" }, SPRITE_ART],
+    outputs: [output("layer", "layer")],
+  }),
+  particles: spec("particles", "layer", {
+    inputs: perFrame(
+      number("speed", 1),
+      number("left", 0),
+      number("right", 1),
+      number("top", 0),
+      number("bottom", 1),
+      char("char", "*"),
+      color("color", null),
+    ),
+    values: [
+      {
+        kind: "choice",
+        name: "kind",
+        label: "Kind",
+        default: "fall",
+        options: ["fall", "rise", "drift", "twinkle"],
+      },
+      {
+        kind: "integer",
+        name: "count",
+        label: "Count",
+        default: 40,
+        min: MIN_PARTICLES,
+        max: MAX_PARTICLES,
+      },
+      SEED,
+      {
+        kind: "text",
+        name: "chars",
+        label: "Chars",
+        default: "",
+        minCodePoints: 1,
+        maxCodePoints: 16,
+        maxLines: 1,
+      },
+    ],
+    outputs: [output("layer", "layer")],
+  }),
+  text: spec("text", "layer", {
+    inputs: perFrame(number("x", 0), number("y", 0), color("color", null)),
+    values: [
+      {
+        kind: "text",
+        name: "text",
+        label: "Text",
+        default: "",
+        minCodePoints: 1,
+        maxCodePoints: 200,
+        maxLines: 1,
+        required: true,
+      },
+    ],
+    outputs: [output("layer", "layer")],
+  }),
+  stack: spec("stack", "layer", {
+    inputs: ["a", "b", "c", "d"].map(layer),
+    outputs: [output("layer", "layer")],
+  }),
+  scene: spec("scene", "layer", {
+    inputs: ["layer1", "layer2", "layer3", "layer4", "layer5", "layer6", "layer7", "layer8"].map(
+      layer,
+    ),
+  }),
+  wave: motion(
+    "wave",
+    [number("center", 0), number("amplitude", 1), number("period", 4), number("phase", 0)],
+    [output("value", "number")],
+  ),
+  travel: motion("travel", travelInputs(), [output("value", "number")]),
+  pingpong: motion("pingpong", travelInputs(), [
+    output("value", "number"),
+    output("back", "number"),
+  ]),
+  wander: spec("wander", "motion", {
+    inputs: [number("x", 0), number("y", 0), number("radius", 4), number("speed", 0.2)],
+    values: [SEED],
+    outputs: [output("x", "number"), output("y", "number")],
   }),
 };
 

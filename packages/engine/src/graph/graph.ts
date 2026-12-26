@@ -14,7 +14,7 @@ export type GraphNode = {
 export type PortRef = { readonly node: NodeId; readonly port: string };
 export type GraphEdge = { readonly from: PortRef; readonly to: PortRef };
 export type Graph = {
-  readonly graphVersion: 1;
+  readonly graphVersion: 1 | 2;
   readonly nodes: readonly GraphNode[];
   readonly edges: readonly GraphEdge[];
 };

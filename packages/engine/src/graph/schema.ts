@@ -1,7 +1,14 @@
 import { isHexColor } from "../color";
 import { renderableChar } from "../renderer/renderable-char";
 import { z } from "../zod";
-import { NODE_CATALOG, NODE_TYPES, type NodeType, type PortType, type ValueSpec } from "./catalog";
+import {
+  NODE_CATALOG,
+  NODE_TYPES,
+  type NodeType,
+  type PortType,
+  SPRITE_NAME_PATTERN,
+  type ValueSpec,
+} from "./catalog";
 import type { GradientStop, NodeId } from "./graph";
 
 export const MAX_NODES = 256;
@@ -112,6 +119,11 @@ function onString(
   return typeof value === "string" ? check(value) : wrongType;
 }
 
+function integerMessage(rule: Extract<ValueSpec, { kind: "integer" }>): string {
+  if (rule.min === undefined || rule.max === undefined) return "must be an integer";
+  return `must be an integer from ${rule.min} to ${rule.max}`;
+}
+
 function checkValue(rule: Rule, value: unknown): string | null {
   switch (rule.kind) {
     case "number":
@@ -120,6 +132,23 @@ function checkValue(rule: Rule, value: unknown): string | null {
       return onString(value, "must be a color like #rrggbb", checkColor);
     case "char":
       return onString(value, "must be a single character", checkChar);
+    case "layer":
+      return "cannot be set; a layer input takes only a connection";
+    case "integer":
+      return typeof value === "number" &&
+        Number.isInteger(value) &&
+        value >= (rule.min ?? Number.NEGATIVE_INFINITY) &&
+        value <= (rule.max ?? Number.POSITIVE_INFINITY)
+        ? null
+        : integerMessage(rule);
+    case "choice":
+      return typeof value === "string" && rule.options.includes(value)
+        ? null
+        : `must be one of ${rule.options.map((option) => `"${option}"`).join(", ")}`;
+    case "sprite":
+      return onString(value, "must be the name of a sprite", (name) =>
+        SPRITE_NAME_PATTERN.test(name) ? null : "must match ^[a-z0-9][a-z0-9-]{0,31}$",
+      );
     case "param":
       return onString(value, "must be the name of a parameter", (name) =>
         name.length >= 1 && name.length <= MAX_PARAM_NAME
@@ -171,7 +200,8 @@ const edgeSchema = z.object({ from: portSchema, to: portSchema });
 
 export const graphSchema = z
   .object({
-    graphVersion: z.literal(1, "must be 1"),
+    graphVersion: z.union([z.literal(1), z.literal(2)], "must be 1 or 2"),
+    groups: z.never("is not supported yet").exactOptional(),
     nodes: z.array(nodeSchema).min(1).max(MAX_NODES),
     edges: z.array(edgeSchema).max(MAX_EDGES),
   })

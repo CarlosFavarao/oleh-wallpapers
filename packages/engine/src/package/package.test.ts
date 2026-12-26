@@ -310,9 +310,9 @@ describe("readPackage", () => {
   });
 
   it("rejects an invalid graph with the file and the field path", () => {
-    const bad = { ...SPEC_EXAMPLE_GRAPH, graphVersion: 2 };
+    const bad = { ...SPEC_EXAMPLE_GRAPH, graphVersion: 3 };
     const errors = rejection(zip(valid({ "graph.json": JSON.stringify(bad) })));
-    expect(errors).toEqual([{ file: "graph.json", message: "graphVersion: must be 1" }]);
+    expect(errors).toEqual([{ file: "graph.json", message: "graphVersion: must be 1 or 2" }]);
   });
 
   it("reports manifest and graph errors together", () => {

@@ -71,6 +71,16 @@ function outputObject(fields: Readonly<Record<string, string | undefined>>): str
 export function compileGraph(graph: Graph, manifest: Manifest): Result<string, GraphError[]> {
   const errors = validateGraph(graph, manifest);
   if (errors.length > 0) return err(errors);
+  if (graph.graphVersion === 2) {
+    return err([
+      {
+        node: null,
+        port: null,
+        path: "graphVersion",
+        message: "graphVersion 2 graphs cannot be compiled yet",
+      },
+    ]);
+  }
 
   const reached = reachableFromOutput(graph);
   const wires = new Map(

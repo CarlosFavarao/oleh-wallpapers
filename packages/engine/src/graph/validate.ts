@@ -1,5 +1,5 @@
 import type { Manifest } from "../manifest/manifest";
-import { findInput, findOutput, outputType } from "./catalog";
+import { findInput, findOutput, NODE_CATALOG, outputType } from "./catalog";
 import {
   type Graph,
   type GraphEdge,
@@ -30,18 +30,76 @@ function checkParamNodes(graph: Graph, manifest: Manifest): GraphError[] {
   return errors;
 }
 
+function checkNodeVersions(graph: Graph): GraphError[] {
+  if (graph.graphVersion === 2) return [];
+  return graph.nodes.flatMap((node, index) =>
+    NODE_CATALOG[node.type].graphVersion === 2
+      ? [
+          {
+            node: node.id,
+            port: null,
+            path: `nodes.${index}.type`,
+            message: `${node.type} needs graphVersion 2`,
+          },
+        ]
+      : [],
+  );
+}
+
+function checkRequiredValues(graph: Graph): GraphError[] {
+  return graph.nodes.flatMap((node, index) =>
+    NODE_CATALOG[node.type].values.flatMap((spec) =>
+      spec.kind === "text" && spec.required && node.values?.[spec.name] === undefined
+        ? [
+            {
+              node: node.id,
+              port: spec.name,
+              path: `nodes.${index}.values.${spec.name}`,
+              message: `needs a value for ${spec.name}`,
+            },
+          ]
+        : [],
+    ),
+  );
+}
+
+function checkSpriteLayers(graph: Graph): GraphError[] {
+  return graph.nodes.flatMap((node, index) => {
+    if (node.type !== "spriteLayer") return [];
+    const hasSprite = node.values?.sprite !== undefined;
+    const hasArt = node.values?.art !== undefined;
+    if (hasSprite !== hasArt) return [];
+    return [
+      {
+        node: node.id,
+        port: null,
+        path: `nodes.${index}.values`,
+        message: hasSprite
+          ? "has both sprite and art; it takes exactly one of them"
+          : "needs exactly one of sprite or art",
+      },
+    ];
+  });
+}
+
 function checkOutputCount(graph: Graph): GraphError[] {
-  const outputs = graph.nodes
+  const accepted = graph.graphVersion === 2 ? ["output", "scene"] : ["output"];
+  const terminals = graph.nodes
     .map((node, index) => ({ node, index }))
-    .filter(({ node }) => node.type === "output");
-  if (outputs.length === 0) {
-    return [{ node: null, port: null, path: "nodes", message: "needs one output node" }];
+    .filter(({ node }) => accepted.includes(node.type));
+  const [first, ...others] = terminals;
+  if (!first) {
+    const needed = graph.graphVersion === 2 ? "an output or a scene node" : "one output node";
+    return [{ node: null, port: null, path: "nodes", message: `needs ${needed}` }];
   }
-  return outputs.slice(1).map(({ node, index }) => ({
+  return others.map(({ node, index }) => ({
     node: node.id,
     port: null,
     path: `nodes.${index}`,
-    message: "is a second output node; a graph has exactly one",
+    message:
+      node.type === first.node.type
+        ? `is a second ${node.type} node; a graph has exactly one`
+        : `a graph ends in output or scene, not both; it already has ${first.node.type}`,
   }));
 }
 
@@ -149,6 +207,9 @@ export function validateGraph(graph: Graph, manifest: Manifest): GraphError[] {
   const wired = new Set<string>();
   const errors = [
     ...checkParamNodes(graph, manifest),
+    ...checkNodeVersions(graph),
+    ...checkRequiredValues(graph),
+    ...checkSpriteLayers(graph),
     ...checkOutputCount(graph),
     ...graph.edges.flatMap((edge, index) => checkEdge(edge, index, nodes, manifest, wired)),
     ...checkCycles(graph),
