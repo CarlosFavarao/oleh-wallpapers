@@ -41,6 +41,16 @@ const SPEC_INPUTS: Record<NodeType, string> = {
   switchColor: "when=0 a=#ffffff b=#000000",
   switchChar: "when=0 a=# b=' '",
   output: "char=' ' fg=- bg=-",
+  fill: "char=' ' fg=- bg=- mask=1",
+  spriteLayer: "x=0 y=0 flip=0 tint=-",
+  particles: "speed=1 left=0 right=1 top=0 bottom=1 char=* color=-",
+  text: "x=0 y=0 color=-",
+  stack: "a=- b=- c=- d=-",
+  scene: "layer1=- layer2=- layer3=- layer4=- layer5=- layer6=- layer7=- layer8=-",
+  wave: "center=0 amplitude=1 period=4 phase=0",
+  travel: "from=0 to=1 period=10 phase=0",
+  pingpong: "from=0 to=1 period=10 phase=0",
+  wander: "x=0 y=0 radius=4 speed=0.2",
 };
 
 const SPEC_VALUES: Record<NodeType, string> = {
@@ -81,6 +91,16 @@ const SPEC_VALUES: Record<NodeType, string> = {
   switchColor: "",
   switchChar: "",
   output: "",
+  fill: "",
+  spriteLayer: "sprite art",
+  particles: "kind=fall count=40 seed=1 chars",
+  text: "text",
+  stack: "",
+  scene: "",
+  wave: "",
+  travel: "",
+  pingpong: "",
+  wander: "seed=1",
 };
 
 const SPEC_OUTPUTS: Record<NodeType, string> = {
@@ -121,6 +141,16 @@ const SPEC_OUTPUTS: Record<NodeType, string> = {
   switchColor: "value:color",
   switchChar: "value:char",
   output: "",
+  fill: "layer:layer",
+  spriteLayer: "layer:layer",
+  particles: "layer:layer",
+  text: "layer:layer",
+  stack: "layer:layer",
+  scene: "",
+  wave: "value:number",
+  travel: "value:number",
+  pingpong: "value:number back:number",
+  wander: "x:number y:number",
 };
 
 function quote(value: number | string | null): string {
@@ -129,18 +159,18 @@ function quote(value: number | string | null): string {
 }
 
 function describeValue(value: (typeof NODE_CATALOG)[NodeType]["values"][number]): string {
-  if (value.kind === "param") return value.name;
+  if (value.kind === "param" || value.kind === "sprite") return value.name;
   if (value.kind === "stops") {
     return `stops=${value.default.map((stop) => `${stop.at}:${stop.color}`).join(",")}`;
   }
-  if (value.kind === "text" && value.name === "art") return "art";
+  if (value.kind === "text" && (value.name === "art" || value.default === "")) return value.name;
   return `${value.name}=${quote(value.default)}`;
 }
 
 describe("NODE_CATALOG", () => {
   it("has one entry per node type of the spec", () => {
     expect(Object.keys(NODE_CATALOG).sort()).toEqual([...NODE_TYPES].sort());
-    expect(NODE_TYPES).toHaveLength(37);
+    expect(NODE_TYPES).toHaveLength(47);
     for (const type of NODE_TYPES) expect(NODE_CATALOG[type].type).toBe(type);
   });
 
@@ -159,6 +189,12 @@ describe("NODE_CATALOG", () => {
       switchColor: { a: "color", b: "color" },
       switchChar: { a: "char", b: "char" },
       output: { char: "char", fg: "color", bg: "color" },
+      fill: { char: "char", fg: "color", bg: "color" },
+      spriteLayer: { tint: "color" },
+      particles: { char: "char", color: "color" },
+      text: { color: "color" },
+      stack: { a: "layer", b: "layer", c: "layer", d: "layer" },
+      scene: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((slot) => [`layer${slot}`, "layer"])),
     };
     for (const type of NODE_TYPES) {
       for (const input of NODE_CATALOG[type].inputs) {
@@ -182,6 +218,32 @@ describe("NODE_CATALOG", () => {
     const [sprite] = NODE_CATALOG.sprite.values;
     expect(ramp).toMatchObject({ minCodePoints: 1, maxCodePoints: 64, maxLines: 1 });
     expect(sprite).toMatchObject({ minCodePoints: 0, maxCodePoints: 160, maxLines: 64 });
+  });
+
+  it("limits the scene values as the spec does", () => {
+    const values = (type: NodeType) => NODE_CATALOG[type].values;
+    expect(values("particles")).toMatchObject([
+      { name: "kind", options: ["fall", "rise", "drift", "twinkle"] },
+      { name: "count", min: 1, max: 2000 },
+      { name: "seed" },
+      { name: "chars", minCodePoints: 1, maxCodePoints: 16, maxLines: 1 },
+    ]);
+    expect(values("text")).toMatchObject([
+      { name: "text", minCodePoints: 1, maxCodePoints: 200, required: true },
+    ]);
+    expect(values("spriteLayer")).toMatchObject([
+      { name: "sprite" },
+      { name: "art", minCodePoints: 0, maxCodePoints: 160, maxLines: 64 },
+    ]);
+  });
+
+  it("marks the scene nodes as graph version 2 and the rest as version 1", () => {
+    const scene = ["fill", "spriteLayer", "particles", "text", "stack", "scene"];
+    const motion = ["wave", "travel", "pingpong", "wander"];
+    for (const type of NODE_TYPES) {
+      const expected = [...scene, ...motion].includes(type) ? 2 : 1;
+      expect(NODE_CATALOG[type].graphVersion).toBe(expected);
+    }
   });
 
   it("labels nodes and ports in English with a capital first letter", () => {

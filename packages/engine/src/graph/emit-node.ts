@@ -1,6 +1,6 @@
 import { hexColorToNumber } from "../color";
 import type { Manifest } from "../manifest/manifest";
-import { NODE_CATALOG, type NodeType } from "./catalog";
+import { isSceneNodeType, NODE_CATALOG, type NodeType, type SceneNodeType } from "./catalog";
 import type { HelperName } from "./generated-helpers";
 import type { GradientStop, GraphNode } from "./graph";
 import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
@@ -32,7 +32,7 @@ const SOURCE_AND_SPECIAL_TYPES = [
   "output",
 ] as const;
 
-type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number]>;
+type MathType = Exclude<NodeType, (typeof SOURCE_AND_SPECIAL_TYPES)[number] | SceneNodeType>;
 
 const FINITE_GUARDED: ReadonlySet<NodeType> = new Set([
   "ramp",
@@ -242,6 +242,7 @@ export function emitNode({
   isWired,
 }: NodeEmitInput): NodeCode {
   const prefix = `n${index}`;
+  if (isSceneNodeType(node.type)) return { statements: [], outputs: {} };
   const input = guardNumbers(node, rawInput, isWired, scope);
   switch (node.type) {
     case "cell":

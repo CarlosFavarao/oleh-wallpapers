@@ -47,9 +47,9 @@ describe("parseGraph", () => {
   it("rejects what is not an object or has the wrong version", () => {
     expect(rejection(null)[0]?.path).toBe("");
     expect(rejection([])).toHaveLength(1);
-    expect(rejection({ ...clone(), graphVersion: 2 })[0]).toMatchObject({
+    expect(rejection({ ...clone(), graphVersion: 3 })[0]).toMatchObject({
       path: "graphVersion",
-      message: "must be 1",
+      message: "must be 1 or 2",
     });
     expect(rejection({ nodes: [], edges: [] }).map((e) => e.path)).toContain("graphVersion");
   });
