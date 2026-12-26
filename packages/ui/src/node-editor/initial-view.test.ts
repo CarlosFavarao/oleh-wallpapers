@@ -4,7 +4,7 @@ import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.js
 import sceneGraphJson from "@oleh-wallpapers/wallpapers/templates/scene/graph.json";
 import { assert, expect, test } from "vitest";
 import { isSinkNode } from "./graph-ops";
-import { estimateHeight, type FrameBox, initialFrame, SUBSET_ZOOM } from "./initial-view";
+import { estimateHeight, type FrameBox, initialFrame, isInView, SUBSET_ZOOM } from "./initial-view";
 
 const PADDING = { top: 72, right: 24, bottom: 24, left: 64 };
 const SIZE = { width: 800, height: 600 };
@@ -92,4 +92,14 @@ test("in the editor stage the aquarium opens on its scene node, not whole", () =
 
 test("in the editor stage the scene template opens whole", () => {
   expect(initialFrame(boxesOf(sceneGraphJson), EDITOR_STAGE, PADDING, SUBSET_ZOOM)).toBeNull();
+});
+
+test("a box is in view only when it sits wholly inside the padded stage", () => {
+  const node = { x: 300, y: 300, width: 184, height: 80 };
+  const view = { x: 0, y: 0, zoom: 0.5 };
+  expect(isInView(node, view, SIZE, PADDING)).toBe(true);
+  expect(isInView(node, { ...view, x: -100 }, SIZE, PADDING)).toBe(false);
+  expect(isInView(node, { ...view, y: -100 }, SIZE, PADDING)).toBe(false);
+  expect(isInView(node, { ...view, x: 700 }, SIZE, PADDING)).toBe(false);
+  expect(isInView(node, { ...view, y: 520 }, SIZE, PADDING)).toBe(false);
 });

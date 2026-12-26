@@ -21,6 +21,26 @@ export type FramePadding = {
   readonly left: number;
 };
 
+export type View = { readonly x: number; readonly y: number; readonly zoom: number };
+
+export function isInView(
+  box: Pick<FrameBox, "x" | "y" | "width" | "height">,
+  view: View,
+  size: { width: number; height: number },
+  padding: FramePadding,
+): boolean {
+  const left = box.x * view.zoom + view.x;
+  const top = box.y * view.zoom + view.y;
+  const right = left + box.width * view.zoom;
+  const bottom = top + box.height * view.zoom;
+  return (
+    left >= padding.left &&
+    top >= padding.top &&
+    right <= size.width - padding.right &&
+    bottom <= size.height - padding.bottom
+  );
+}
+
 export const MIN_ZOOM = 0.25;
 export const SUBSET_ZOOM = 0.5;
 

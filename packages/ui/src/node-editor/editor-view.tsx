@@ -2,6 +2,7 @@ import type { Graph, GroupId, NodeId, Sprite } from "@oleh-wallpapers/engine";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { EditGroups } from "./group-ports";
+import type { View } from "./initial-view";
 import styles from "./layout.module.css";
 import { findGroup } from "./node-spec";
 import type { NodeEditorProps } from "./props";
@@ -21,6 +22,8 @@ export function EditorView({
 }: NodeEditorProps) {
   const [path, setPath] = useState<readonly PathItem[]>([]);
   const [arrival, setArrival] = useState<string | null>(null);
+  const [restoreView, setRestoreView] = useState<View | null>(null);
+  const savedViews = useRef<View[]>([]);
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
   const announce = useCallback((text: string) => {
     setAnnouncement((current) => ({ text, count: current.count + 1 }));
@@ -49,9 +52,12 @@ export function EditorView({
   );
 
   const onEnter = useCallback(
-    (via: NodeId, group: GroupId) => {
+    (via: NodeId, group: GroupId, view: View) => {
       const { graph: full, here: current } = latest.current;
       const entered = findGroup(full, group);
+      savedViews.current.length = current.length;
+      savedViews.current.push(view);
+      setRestoreView(null);
       setArrival(entered?.nodes.find((node) => node.type === "groupInput")?.id ?? null);
       setPath([...current, { group, via }]);
       announce(`Entered group ${entered?.name ?? group}`);
@@ -64,6 +70,8 @@ export function EditorView({
       const { graph: full, here: current } = latest.current;
       const left = current[depth];
       const name = findGroup(full, current.at(-1)?.group)?.name ?? "the group";
+      setRestoreView(savedViews.current[depth] ?? null);
+      savedViews.current.length = depth;
       setArrival(left?.via ?? null);
       setPath(current.slice(0, depth));
       announce(`Left ${name}`);
@@ -82,6 +90,7 @@ export function EditorView({
           footer={footer}
           trail={trail}
           initialFocus={arrival}
+          restoreView={restoreView}
           canUndo={history.canUndo}
           commit={commit}
           commitGroups={commitGroups}
