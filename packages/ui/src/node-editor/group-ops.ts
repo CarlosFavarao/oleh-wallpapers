@@ -12,6 +12,8 @@ import type {
   PortType,
 } from "@oleh-wallpapers/engine";
 import { inputTypeOf, isPermanentNode, outputTypeOf, specOf, uniqueId } from "./graph-ops";
+import { estimateHeight } from "./initial-view";
+import { type PlacementBox, placeNode } from "./node-placement";
 import { findGroup, type ScopedGraph } from "./node-spec";
 
 const MAX_GROUP_INPUTS = 16;
@@ -24,6 +26,25 @@ const MAX_GROUP_DEPTH = 4;
 const NODE_WIDTH = 184;
 const FRAME_GAP = 80;
 const LANE_OFFSET = 260;
+const PLACEMENT_GAP = 16;
+const SEARCH_MARGIN = 400;
+
+function boundsOf(boxes: readonly PlacementBox[]): PlacementBox {
+  const left = Math.min(...boxes.map((box) => box.x));
+  const top = Math.min(...boxes.map((box) => box.y));
+  const right = Math.max(...boxes.map((box) => box.x + box.width));
+  const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+function grown(box: PlacementBox): PlacementBox {
+  return {
+    x: box.x - SEARCH_MARGIN,
+    y: box.y - SEARCH_MARGIN,
+    width: box.width + 2 * SEARCH_MARGIN,
+    height: box.height + 2 * SEARCH_MARGIN,
+  };
+}
 
 export type GroupCreation =
   | {
@@ -227,11 +248,33 @@ export function createGroup(
     ],
   };
 
-  const groupNode: GraphNode = {
+  const withGroup: ScopedGraph = { ...graph, groups: [...(graph.groups ?? []), definition] };
+  const boxOf = (node: GraphNode): PlacementBox => ({
+    x: node.position.x,
+    y: node.position.y,
+    width: NODE_WIDTH,
+    height: estimateHeight(specOf(node, withGroup)),
+  });
+  const groupProbe: GraphNode = {
     id: nodeId,
     type: "group",
     position: { x: left, y: top },
     values: { group: groupId },
+  };
+  const selectionBounds = boundsOf(chosen.map(boxOf));
+  const taken = remaining.map(boxOf);
+  const groupNode: GraphNode = {
+    ...groupProbe,
+    position: placeNode(
+      {
+        x: selectionBounds.x + selectionBounds.width / 2,
+        y: selectionBounds.y + selectionBounds.height / 2,
+      },
+      { width: NODE_WIDTH, height: boxOf(groupProbe).height },
+      taken,
+      grown(boundsOf([...taken, selectionBounds])),
+      PLACEMENT_GAP,
+    ),
   };
   const wired = incoming.found.map((crossing) => ({
     from: crossing.source,
