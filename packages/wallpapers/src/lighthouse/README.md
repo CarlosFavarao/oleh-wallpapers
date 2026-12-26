@@ -18,7 +18,9 @@ The scene is written in grid mode and runs live at 30 fps. It uses an 8 px font 
 ## How it is drawn
 
 - The sky and the sea come from one tileable noise texture, built once in `setup`. Two cloud layers move at different speeds, and the sea samples the same texture with perspective, so the waves get smaller and darker toward the horizon.
-- The rock, the keeper's house and the tower are painted once per grid size, at twice the vertical resolution, and turned into half-block cells (`▀` `▄`). The rock is shaded from the slope of the noise. The railing, the lantern mullions and the lightning rod use box drawing.
+- A cloud cell picks its glyph from the cloud density and the noise, with a variant chosen by the noise itself, so the texture moves with the clouds instead of lining up in rows.
+- A sea cell picks its glyph and its color from the height of the wave and from its tilt between two crossing ripple layers. Crests get `^` and `~`, slopes `'` `` ` `` `,`, troughs stay dark, and faces tilted to the sky are lighter.
+- The rock, the keeper's house and the tower are painted once per grid size, at twice the vertical resolution, and each cell gets a glyph that follows the shape. The tower is a cylinder with a ramp from dark to light glyphs and `(` `)` at its edges. The roofs use `/` `\` and `_`. The rock picks `/` `\` `_` `^` `,` from the slope of the noise, with the same glyphs along its outline. Half blocks (`▀` `▄`) stay only where two materials meet. The railing, the lantern mullions and the lightning rod use box drawing.
 - Each frame writes `grid.chars`, `grid.fg` and `grid.bg` directly. Rain, spray and the lightning bolt live in typed arrays, so a frame allocates nothing per cell.
 
 ## Credits
