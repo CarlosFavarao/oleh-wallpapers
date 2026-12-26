@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-02, M4-04 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged |
 
 ## Objetivo
 
