@@ -45,7 +45,7 @@ describe.each(graphFolders().map((folder) => relative(SRC, folder).replaceAll("\
       expect(end?.position.x).toBe(Math.max(...scope.nodes.map((node) => node.position.x)));
     });
 
-    test.runIf(name === "templates/nodes")(
+    test.runIf(name === "templates/nodes" || name === "templates/scene")(
       "opens whole at a readable zoom in the web panel",
       () => {
         const [topLevel] = scopes;

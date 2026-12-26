@@ -1,0 +1,174 @@
+{
+  "graphVersion": 2,
+  "nodes": [
+    {
+      "id": "cell",
+      "type": "cell",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "speed",
+      "type": "param",
+      "position": {
+        "x": 0,
+        "y": 204
+      },
+      "values": {
+        "name": "speed"
+      }
+    },
+    {
+      "id": "pace",
+      "type": "divide",
+      "position": {
+        "x": 208,
+        "y": 0
+      },
+      "values": {
+        "a": 12
+      }
+    },
+    {
+      "id": "bubbles",
+      "type": "particles",
+      "position": {
+        "x": 208,
+        "y": 128
+      },
+      "values": {
+        "kind": "rise",
+        "count": 30,
+        "chars": "o°.",
+        "color": "#9fd8ff"
+      }
+    },
+    {
+      "id": "swim",
+      "type": "pingpong",
+      "position": {
+        "x": 416,
+        "y": 0
+      },
+      "values": {
+        "from": -8
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "position": {
+        "x": 416,
+        "y": 176
+      },
+      "values": {
+        "bg": "#0b2a40"
+      }
+    },
+    {
+      "id": "fish",
+      "type": "spriteLayer",
+      "position": {
+        "x": 624,
+        "y": 0
+      },
+      "values": {
+        "art": "><(((°>",
+        "y": 4,
+        "tint": "#ffb347"
+      }
+    },
+    {
+      "id": "scene",
+      "type": "scene",
+      "position": {
+        "x": 832,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "speed",
+        "port": "value"
+      },
+      "to": {
+        "node": "pace",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "node": "cell",
+        "port": "cols"
+      },
+      "to": {
+        "node": "swim",
+        "port": "to"
+      }
+    },
+    {
+      "from": {
+        "node": "pace",
+        "port": "value"
+      },
+      "to": {
+        "node": "swim",
+        "port": "period"
+      }
+    },
+    {
+      "from": {
+        "node": "swim",
+        "port": "value"
+      },
+      "to": {
+        "node": "fish",
+        "port": "x"
+      }
+    },
+    {
+      "from": {
+        "node": "swim",
+        "port": "back"
+      },
+      "to": {
+        "node": "fish",
+        "port": "flip"
+      }
+    },
+    {
+      "from": {
+        "node": "water",
+        "port": "layer"
+      },
+      "to": {
+        "node": "scene",
+        "port": "layer1"
+      }
+    },
+    {
+      "from": {
+        "node": "bubbles",
+        "port": "layer"
+      },
+      "to": {
+        "node": "scene",
+        "port": "layer2"
+      }
+    },
+    {
+      "from": {
+        "node": "fish",
+        "port": "layer"
+      },
+      "to": {
+        "node": "scene",
+        "port": "layer3"
+      }
+    }
+  ]
+}
