@@ -1,8 +1,8 @@
 import { assert, describe, expect, it } from "vitest";
 import { type Manifest, parseManifest } from "../manifest/manifest";
+import { validateGraph } from "./check-graph";
 import { type Graph, parseGraph } from "./graph";
 import { graphRates } from "./rate";
-import { validateGraph } from "./validate";
 
 type Wire = readonly [string, string, string, string];
 

@@ -1,8 +1,8 @@
 import { assert, describe, expect, it } from "vitest";
 import { type Manifest, parseManifest } from "../manifest/manifest";
+import { validateGraph } from "./check-graph";
 import { compileGraph } from "./compile-graph";
 import { type Graph, parseGraph } from "./graph";
-import { validateGraph } from "./validate";
 
 type Json = { graphVersion: number; nodes: Record<string, unknown>[]; edges: unknown[] };
 

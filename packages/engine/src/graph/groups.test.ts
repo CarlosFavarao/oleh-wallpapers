@@ -1,4 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
+import { validateGraph } from "./check-graph";
 import { manifestWith } from "./compile-test-helpers";
 import { parseGraph } from "./graph";
 import {
@@ -13,7 +14,6 @@ import {
   parsedGraph,
 } from "./group-test-helpers";
 import { graphRates } from "./rate";
-import { validateGraph } from "./validate";
 
 function errorsOf(json: GraphJson) {
   return validateGraph(parsedGraph(json), manifestWith(), []);
