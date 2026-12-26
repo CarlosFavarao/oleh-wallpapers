@@ -71,3 +71,10 @@ test("Escape dismisses the bar and reports that it had focus", () => {
   fireEvent.keyDown(undo, { key: "Escape" });
   expect(onDismiss).toHaveBeenCalledWith(true);
 });
+
+test("describes the Undo button with the message", () => {
+  const { undo } = renderBar();
+  expect(undo.getAttribute("aria-describedby")).not.toBeNull();
+  const describer = document.getElementById(undo.getAttribute("aria-describedby") ?? "");
+  expect(describer?.textContent).toBe("Converted to code. The node graph is gone.");
+});
