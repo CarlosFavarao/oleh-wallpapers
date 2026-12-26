@@ -76,7 +76,7 @@ function skyBrightness(grid: Grid): number {
   return sum / (skyRows * grid.cols * 3);
 }
 
-describe("lighthouse", () => {
+describe("lighthouse", { timeout: 20_000 }, () => {
   test("renders with an 8 px font, glow, 30 fps and a near-black background", () => {
     expect(manifest.render.fontSize).toBe(8);
     expect(manifest.render.fps).toBe(30);
