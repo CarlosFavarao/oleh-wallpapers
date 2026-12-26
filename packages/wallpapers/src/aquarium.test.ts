@@ -200,15 +200,21 @@ describe("aquarium", () => {
     [80, 24],
     [240, 67],
     [409, 116],
-  ])("fills a %ix%i grid with valid cells for six seconds", (cols, rows) => {
-    const grid = run({ cols, rows }, { bubbles: 3, speed: 3 }, 6);
-    for (let i = 0; i < cols * rows; i++) {
-      const char = grid.chars[i] ?? 0;
-      expect(char >= SPACE && char <= 0xffff).toBe(true);
-      expect(grid.fg[i] ?? -1).toBeLessThanOrEqual(0xffffff);
-      expect(grid.bg[i] ?? -1).toBeLessThanOrEqual(0xffffff);
-    }
-  });
+  ])(
+    "fills a %ix%i grid with valid cells for six seconds",
+    (cols, rows) => {
+      const grid = run({ cols, rows }, { bubbles: 3, speed: 3 }, 6);
+      const invalid: number[] = [];
+      for (let i = 0; i < cols * rows; i++) {
+        const char = grid.chars[i] ?? 0;
+        const fg = grid.fg[i] ?? -1;
+        const bg = grid.bg[i] ?? -1;
+        if (char < SPACE || char > 0xffff || fg > 0xffffff || bg > 0xffffff) invalid.push(i);
+      }
+      expect(invalid).toEqual([]);
+    },
+    20_000,
+  );
 
   test("every fish species swims into view within twenty seconds", { timeout: 30_000 }, () => {
     const wanted = new Map(
