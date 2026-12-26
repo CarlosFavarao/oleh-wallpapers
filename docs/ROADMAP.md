@@ -14,7 +14,7 @@ Como usar:
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
 | **Último PR mergeado** | #42 · `feat(engine): export the sprite helpers` |
-| **Em andamento** | M4-05 (compilador de cena, aprovado no review, ajustes finais), M4-10 (cena-demo, rodada de arte) |
+| **Em andamento** | M4-05 (compilador de cena, aprovado no review, ajustes finais), M4-10 (cena-demo, rodada de arte), M4-07 (painel de sprites) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
