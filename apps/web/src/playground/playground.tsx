@@ -3,12 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { TemplateKind } from "../store/templates";
 import type { Boot } from "./boot";
+import { draftEntry } from "./draft";
 import { exportDraft } from "./export-draft";
 import { focusCodeEditor, focusNodeStage } from "./focus-targets";
 import { Gallery } from "./gallery";
 import { COMPACT_QUERY, useMediaQuery } from "./media-query";
 import { NewMenu } from "./new-menu";
 import type { PlaygroundNotice } from "./notice-list";
+import { otherPackageBytes } from "./package-bytes";
 import { pageLayers } from "./page-layers";
 import styles from "./playground.module.css";
 import { insertPrefetchLinks, prefetchAfterFirstFrame } from "./prefetch-editor";
@@ -29,6 +31,7 @@ export function Playground({ boot }: { boot: Boot }) {
   const { draft } = state;
   const { manifest } = draft;
   const preview = usePreviewSource(draft, state.session);
+  const spritesOtherBytes = useMemo(() => otherPackageBytes(draftEntry(draft, 0).pkg), [draft]);
   const statusStore = useMemo(createStatusStore, []);
   const compact = useMediaQuery(COMPACT_QUERY);
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -239,6 +242,9 @@ export function Playground({ boot }: { boot: Boot }) {
               }
             : null
         }
+        sprites={draft.sprites}
+        onSpritesChange={playground.editSprites}
+        spritesOtherBytes={spritesOtherBytes}
         manifest={manifest}
         manifestText={draft.manifestText}
         onManifestChange={playground.editManifest}

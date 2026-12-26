@@ -36,6 +36,9 @@ function panelTree({ drawer, tab, session }: PanelOptions) {
             onGraphChange: vi.fn(),
             onConvert: vi.fn(),
           }}
+          sprites={[]}
+          onSpritesChange={vi.fn()}
+          spritesOtherBytes={0}
           manifest={parsedManifest()}
           manifestText=""
           onManifestChange={vi.fn()}
@@ -162,4 +165,18 @@ it("draws a chevron on the Parameters summary that turns when it opens or closes
   await userEvent.click(summary());
   await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
   await waitFor(() => expect(chevron()).not.toBe(open));
+});
+
+it("shows the sprites panel in its tab for a node wallpaper", async () => {
+  await page.viewport(1280, 720);
+  const { update } = mountPanel();
+  await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
+    timeout: 5000,
+  });
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]')).map((tab) => tab.textContent);
+  expect(tabs).toEqual(["Nodes", "Code", "Sprites", "Manifest"]);
+
+  update({ tab: "sprites" });
+  await waitFor(() => element('[data-part="sprites-panel"]'));
+  expect(document.querySelector('[data-part="sprites-panel"] input[type="file"]')).not.toBeNull();
 });

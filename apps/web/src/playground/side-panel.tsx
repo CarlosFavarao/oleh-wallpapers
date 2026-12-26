@@ -1,4 +1,4 @@
-import type { Graph, GraphError, Manifest } from "@oleh-wallpapers/engine";
+import type { Graph, GraphError, Manifest, Sprite } from "@oleh-wallpapers/engine";
 import {
   Button,
   CodeEditor,
@@ -9,6 +9,7 @@ import {
   type ParamInput,
   type ParamInputs,
   ParamsPanel,
+  SpritesPanel,
   type TabItem,
   Tabs,
 } from "@oleh-wallpapers/ui";
@@ -17,7 +18,7 @@ import { NoticeList, type PlaygroundNotice } from "./notice-list";
 import styles from "./side-panel.module.css";
 import { UndoBar } from "./undo-bar";
 
-export type EditorTab = "nodes" | "code" | "manifest";
+export type EditorTab = "nodes" | "code" | "sprites" | "manifest";
 
 export type NodeWallpaper = {
   graph: Graph;
@@ -34,6 +35,9 @@ export type SidePanelProps = {
   code: string;
   onCodeChange: (code: string) => void;
   nodes: NodeWallpaper | null;
+  sprites: readonly Sprite[];
+  onSpritesChange: (sprites: readonly Sprite[]) => void;
+  spritesOtherBytes: number;
   manifest: Manifest;
   manifestText: string;
   onManifestChange: (text: string, parsed: ManifestParse) => void;
@@ -105,6 +109,20 @@ function tabItems(props: SidePanelProps, stageParams: ReactNode): TabItem<Editor
               revealLine={props.revealLine}
             />
           )}
+        </div>
+      ),
+    },
+    {
+      value: "sprites",
+      label: "Sprites",
+      panel: (
+        <div className={styles.editor}>
+          <SpritesPanel
+            key={props.session}
+            sprites={props.sprites}
+            onChange={props.onSpritesChange}
+            otherBytes={props.spritesOtherBytes}
+          />
         </div>
       ),
     },
