@@ -22,6 +22,7 @@ const editor = {
   onDidFocusEditorText: vi.fn(() => ({ dispose: vi.fn() })),
   onDidBlurEditorText: vi.fn(() => ({ dispose: vi.fn() })),
   onKeyDown: vi.fn(() => ({ dispose: vi.fn() })),
+  hasTextFocus: vi.fn(() => false),
 };
 
 const model = {

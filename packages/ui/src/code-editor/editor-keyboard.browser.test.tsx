@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { defaultTheme, ThemeProvider } from "../theme";
 import { CodeEditor } from "./code-editor";
+import { loadMonaco } from "./load-monaco";
 
 const CODE = "export function main(cell, ctx) {\n  return { char: '#' };\n}\n";
 
@@ -10,7 +11,7 @@ function renderEditor(onChange: (value: string) => void = () => undefined) {
   render(
     <ThemeProvider theme={defaultTheme}>
       <button type="button">Before</button>
-      <div style={{ width: 600, height: 300 }}>
+      <div data-testid="editor-frame" style={{ width: 600, height: 300 }}>
         <CodeEditor
           label="Wallpaper code"
           value={CODE}
@@ -64,6 +65,20 @@ it("tells keyboard users how Tab behaves through aria-describedby", async () => 
     );
     expect(hint?.getAttribute("data-visible")).toBe("true");
   });
+});
+
+it("lets Tab leave when the keyboard reaches Monaco while it is still mounting", async () => {
+  await loadMonaco();
+  renderEditor();
+  await userEvent.hover(page.getByTestId("editor-frame"));
+  await enterEditorByKeyboard();
+  const input = document.activeElement as HTMLElement;
+  const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
+  expect(hint?.textContent).toMatch(/^Tab leaves the editor\./);
+
+  await userEvent.tab();
+
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
 });
 
 it("indents with Tab after typing, and Ctrl+M switches back to leaving", async () => {

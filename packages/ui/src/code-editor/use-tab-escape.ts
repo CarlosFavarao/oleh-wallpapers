@@ -27,13 +27,14 @@ export function useTabEscape(handle: EditorHandle | null, describedBy: string) {
         .getDomNode()
         ?.querySelector(INPUT_SELECTOR)
         ?.setAttribute("aria-describedby", describedBy);
+    const enter = () => {
+      describe();
+      const byPointer = performance.now() - pointerAt.current < POINTER_FOCUS_WINDOW_MS;
+      move(byPointer ? "pointer" : "leaves");
+    };
     describe();
     const subscriptions = [
-      editor.onDidFocusEditorText(() => {
-        describe();
-        const byPointer = performance.now() - pointerAt.current < POINTER_FOCUS_WINDOW_MS;
-        move(byPointer ? "pointer" : "leaves");
-      }),
+      editor.onDidFocusEditorText(enter),
       editor.onDidBlurEditorText(() => {
         move("unfocused");
       }),
@@ -51,6 +52,7 @@ export function useTabEscape(handle: EditorHandle | null, describedBy: string) {
         if (modeRef.current === "leaves") move("indents");
       }),
     ];
+    if (editor.hasTextFocus()) enter();
     return () => {
       for (const subscription of subscriptions) subscription.dispose();
       move("unfocused");
