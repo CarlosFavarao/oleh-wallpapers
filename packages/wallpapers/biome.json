@@ -3,6 +3,12 @@
   "root": false,
   "extends": "//",
   "files": {
-    "includes": ["**", "!**/*.md", "!src/templates/nodes/main.js", "!src/aquarium/main.js"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!src/templates/nodes/main.js",
+      "!src/aquarium/main.js",
+      "!src/templates/scene/main.js"
+    ]
   }
 }
