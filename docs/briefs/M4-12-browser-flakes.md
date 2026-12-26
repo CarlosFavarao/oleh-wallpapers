@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-11 |
 | Modelo sugerido | Opus (bug-fix) |
 | Skills | padrão; aplique `principle-fix-root-causes` e `principle-attack-the-premise` |
-| Status | em andamento |
+| Status | merged (#54) |
 
 ## Objetivo
 

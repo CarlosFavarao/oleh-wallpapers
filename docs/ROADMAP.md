@@ -14,7 +14,7 @@ Como usar:
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
 | **Último PR mergeado** | #50 · `feat(wallpapers): rebuild the aquarium as a scene graph` |
-| **Em andamento** | Fechamento do M4: M4-12 (testes de navegador instáveis), roteiro do operador |
+| **Em andamento** | Fechamento do M4: roteiro do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-12 integrado (#54). A dica do Tab era um defeito real: se o Monaco monta sob o cursor parado, o foco do teclado chega antes de o hook assinar o evento de foco, e o modo fica preso; o hook agora lê `hasTextFocus()` ao assinar. O `pending-focus` tinha a premissa errada: um render da medição do React Flow foca o nó pendente antes do gesto, como pede o outro teste do arquivo. scene-editor e side-panel ganharam tempo com base em medição. Quatro testes ainda instáveis e dois do engine foram para as dívidas do M4. |
 | 2026-12-26 | M4-11 integrado (#52): ao sair de um grupo, a vista volta à de antes de entrar (pilha de vistas por nível da trilha) e, se o nó de chegada estiver fora da tela, centraliza nele sem mudar o zoom; o nó de grupo nasce no centro da seleção, no espaço livre mais próximo. O CI passou na segunda rodada; a falha da primeira é do M4-12. |
 | 2026-12-26 | O CI da main continuou vermelho depois do #51: testes de navegador que falham sob carga, sem relação com as mudanças. #53 deu 20 s à suíte do Farol (1,7 s local, mais de 5 s no runner) e pôs a dica do Tab num `waitFor`. Esse diagnóstico estava errado: a dica nunca chega a `leaves`, e a falha continuou. O `pending-focus` reproduziu na main sem o M4-11 (1 em 4 rodadas da suíte sob carga). Aberto o M4-12, em Opus, para achar a causa de cada falha. O M4-11 segue em paralelo. |
 | 2026-12-26 | M4-09 integrado (#50): Aquário refeito como cena, 23 nós visíveis em 6 grupos, 15 sprites procedurais que leem como glifos depois de uma rodada de arte (a primeira versão lia como pixel art), p95 de 13,9 ms em 409×116 contra 32 ms do antigo; grafos v2 abrem com zoom mínimo de 0,5. "+" ganhou "Scene". Fechamento: Lighthouse no site publicado 94 mobile e 95 desktop (era 99/100; TBT do bundle e CLS do rodapé da galeria, para o M5); docs conferidos contra o código, com quatro menções que faltavam na spec e quatro na ARCHITECTURE. Um teste do Aquário estourou 5 s no runner e deixou o CI da main vermelho: #51. A simulação do roteiro corrigiu seis passos e achou dois defeitos do editor de grupos (vista perdida ao sair do grupo, nó de grupo em cima de outro): aberto o M4-11. |
