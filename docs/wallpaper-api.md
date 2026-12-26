@@ -13,6 +13,7 @@ Um wallpaper é uma pasta (ou um zip `.oleh`) com:
 | `preview.webp` | não | Miniatura 16:9 para a biblioteca (até 512 KB) |
 | `README.md` | não | Descrição longa, créditos |
 | `graph.json` | não | Grafo de nós que gera o `main.js` (API 1.1, ver [graph.json](#graphjson-api-11)) |
+| `sprites/<nome>.json` | não | Sprites coloridos, até 32 (API 1.2, ver [Sprites](#sprites-api-12)) |
 
 Nenhum outro arquivo é aceito.
 
@@ -65,11 +66,12 @@ Um módulo exporta exatamente um dos dois. Exportar os dois, ou nenhum, é erro 
 | `render.cols` | inteiro | Opcional. 20 a 400. Fixa o número de colunas; o runtime ajusta a fonte para caber. Tem prioridade sobre `fontSize`. |
 | `render.background` | cor | Opcional. Cor de fundo padrão das células. Padrão `#000000`. |
 | `render.foreground` | cor | Opcional. Cor de frente padrão. Padrão `#ffffff`. |
+| `render.glow` | número | Opcional. 0 a 1. Padrão `0`. Brilho em volta dos caracteres claros (API 1.2). O renderer soma à imagem um desfoque dos pixels dos caracteres, mais forte nas cores de frente claras. É efeito visual, sem valor exato; em `0` a imagem é a mesma da 1.1. |
 | `params` | objeto | Opcional. Até 16 parâmetros. Chaves no formato `^[a-zA-Z][a-zA-Z0-9]{0,31}$`. |
 
 Cores no manifest são strings `#rgb` ou `#rrggbb`.
 
-O usuário pode sobrescrever `fontSize` e `fps` nas configurações do app. O wallpaper nunca deve assumir um tamanho de grade fixo.
+O usuário pode sobrescrever `fontSize` e `fps` e desligar o brilho nas configurações do app. O wallpaper nunca deve assumir um tamanho de grade fixo.
 
 ### Tipos de parâmetro
 
@@ -123,7 +125,8 @@ Objeto recriado a cada frame. Somente leitura.
 | `random` | `() => number` | Gerador pseudoaleatório em `[0, 1)`, com semente fixa reiniciada a cada `setup` |
 | `rgb` | `(r, g, b) => number` | Componentes de 0 a 255 para `0xRRGGBB`. Valores são arredondados e limitados ao intervalo. |
 | `hsl` | `(h, s, l) => number` | `h` em graus (qualquer valor, é normalizado), `s` e `l` de 0 a 1, para `0xRRGGBB` |
-| `input` | `object` | Reservado para a API 1.2 (mouse e áudio). Hoje é `{}`. Ver [Planejado](#planejado-api-12). |
+| `sprites` | `object` | Sprites do pacote por nome (API 1.2, ver [Sprites](#sprites-api-12)). `{}` se o pacote não tem sprites. |
+| `input` | `object` | Reservado para a API 1.3 (mouse e áudio). Hoje é `{}`. Ver [Planejado](#planejado-api-13). |
 
 Use `ctx.random` em vez de `Math.random` quando quiser que o wallpaper se repita igual a cada execução. `Math.random` continua disponível.
 
@@ -159,6 +162,7 @@ O runtime limpa a grade antes de cada `frame` com espaço e as cores padrão, a 
 | `get(x, y)` | Retorna `{ char, fg, bg }` ou `null` fora da grade |
 | `text(x, y, str, fg?, bg?)` | Escreve uma string na horizontal a partir de `(x, y)`, cortando na borda |
 | `fill(char, fg?, bg?)` | Preenche a grade toda |
+| `sprite(sprite, x, y, options?)` | Desenha um sprite (API 1.2, ver [Sprites](#sprites-api-12)) |
 | `keep()` | Não limpa a grade antes do próximo frame (para rastros e efeitos acumulativos) |
 | `chars` | `Uint32Array` de tamanho `cols * rows` com code points, índice `y * cols + x` |
 | `fg` | `Uint32Array` com cores `0xRRGGBB` |
@@ -169,6 +173,55 @@ Os arrays servem para simulações pesadas que querem escrever direto na memóri
 ### Caracteres
 
 Qualquer caractere do Plano Multilíngue Básico funciona. O runtime rasteriza cada caractere na primeira vez que ele aparece. A cobertura depende da fonte monoespaçada do sistema (o app usa Cascadia Mono, que vem no Windows 11). Funcionam bem: ASCII imprimível, box drawing (`U+2500` a `U+257F`), block elements (`U+2580` a `U+259F`) e braille (`U+2800` a `U+28FF`). Caracteres largos (CJK, emoji) não são suportados e viram `?`.
+
+## Sprites (API 1.2)
+
+Um sprite é um desenho colorido de até 400×200 células que o wallpaper desenha onde quiser. Fica no pacote em `sprites/<nome>.json`, com nome `^[a-z0-9][a-z0-9-]{0,31}$`. São até 32 sprites, e cada arquivo tem até 512 KB. O editor cria sprites a partir de imagens PNG; o pacote guarda só o JSON.
+
+```json
+{
+  "spriteVersion": 1,
+  "width": 4,
+  "height": 2,
+  "chars": ["><> ", " ~~ "],
+  "fg": ["ff9f43ff9f43ff9f43------", "------7fd4ff7fd4ff------"],
+  "bg": ["------------------------", "------------------------"]
+}
+```
+
+| Campo | Regra |
+| --- | --- |
+| `spriteVersion` | Obrigatório. `1` nesta versão. |
+| `width` | Obrigatório. Inteiro de 1 a 400. |
+| `height` | Obrigatório. Inteiro de 1 a 200. |
+| `chars` | Obrigatório. `height` linhas, cada uma com exatamente `width` code points, cada um válido como caractere de célula (ver [Caracteres](#caracteres)). |
+| `fg` | Obrigatório. `height` linhas, cada uma com `width` grupos de 6 caracteres: uma cor hex `RRGGBB` (maiúsculas ou minúsculas) ou `------`. |
+| `bg` | Opcional. Igual a `fg`. Sem `bg`, toda célula tem `------`. |
+| Outras chaves | Erro. |
+
+Em cada célula, `fg` `------` usa a cor de frente padrão. `bg` `------` é fundo transparente: mantém o fundo que já está na grade. Uma célula com caractere espaço e `bg` `------` é toda transparente e não muda nada na grade.
+
+No Worker, `ctx.sprites` é um objeto congelado com um `Sprite` por nome:
+
+| Campo | Tipo | Significado |
+| --- | --- | --- |
+| `name` | `string` | Nome do arquivo, sem `.json` |
+| `width`, `height` | `number` | Tamanho em células |
+| `chars` | `Uint32Array` | Code points, `width * height`, índice `y * width + x` |
+| `fg` | `Int32Array` | `0xRRGGBB`, ou `-1` para a cor de frente padrão |
+| `bg` | `Int32Array` | `0xRRGGBB`, ou `-1` para fundo transparente |
+
+Os arrays duram enquanto o wallpaper roda e são os mesmos em todo frame: não escreva neles.
+
+`grid.sprite(sprite, x, y, options?)`, no modo grade:
+
+- `sprite` é um objeto de `ctx.sprites` ou o nome dele. Com nome inexistente, nada é desenhado e o editor mostra um aviso.
+- O canto superior esquerdo fica na célula `(floor(x), floor(y))`. O que sai da grade é cortado.
+- `options.flip` (`boolean`): espelha na horizontal, e os pares `()`, `[]`, `{}`, `<>` e `/\` trocam de lado, como no nó `sprite`.
+- `options.tint` (cor): substitui o `fg` de toda célula cujo caractere não é espaço.
+- Valem as regras de transparência acima.
+
+No modo célula, `ctx.sprites` também existe, só para leitura.
 
 ## Erros e limites
 
@@ -181,14 +234,15 @@ Qualquer caractere do Plano Multilíngue Básico funciona. O runtime rasteriza c
 | Frame mais lento que o orçamento | O runtime pula frames. `dt` reflete o tempo real. |
 | Frame passa de 2 segundos | O Worker é encerrado e o wallpaper é marcado como travado. |
 | Pacote acima de 5 MB ou `main.js` acima de 1 MB | Recusado na importação. |
+| Sprite inválido ou acima dos limites | Recusado na importação, com o arquivo e o caminho do campo. |
 
 ## Pacote .oleh
 
-Zip com os arquivos da [Visão geral](#visão-geral) na raiz (sem pasta intermediária). Caminhos com `..`, absolutos ou fora da lista são recusados. A importação valida o manifest antes de instalar. Exportar gera o mesmo formato.
+Zip com os arquivos da [Visão geral](#visão-geral) na raiz (sem pasta intermediária). Caminhos com `..`, absolutos ou fora da lista são recusados. A única pasta aceita é `sprites/`, só com arquivos `<nome>.json` de nome válido. A importação valida o manifest antes de instalar. Exportar gera o mesmo formato.
 
 ## graph.json (API 1.1)
 
-Opcional. Descreve o wallpaper como um grafo de nós em vez de código (ADR 0010). Quando existe, ele é a fonte da verdade: o editor gera o `main.js` a partir dele, em modo célula, e o pacote leva os dois. Quem roda o wallpaper só lê o `main.js`.
+Opcional. Descreve o wallpaper como um grafo de nós em vez de código (ADR 0010). Quando existe, ele é a fonte da verdade: o editor gera o `main.js` a partir dele, em modo célula (grafo que termina em `output`) ou em modo grade (grafo que termina em `scene`, API 1.2, ver [Cenas](#cenas-api-12)), e o pacote leva os dois. Quem roda o wallpaper só lê o `main.js`.
 
 ```json
 {
@@ -220,12 +274,13 @@ Opcional. Descreve o wallpaper como um grafo de nós em vez de código (ADR 0010
 
 | Campo | Regra |
 | --- | --- |
-| `graphVersion` | Obrigatório. `1` nesta versão. |
-| `nodes` | 1 a 256 nós. Exatamente um do tipo `output`. |
+| `graphVersion` | Obrigatório. `1` ou `2`. Use `2` quando o grafo tem nós de cena ou grupos (API 1.2). Com `1`, esses nós são erro. |
+| `nodes` | 1 a 256 nós. Exatamente um do tipo `output` ou, só em `graphVersion: 2`, exatamente um do tipo `scene`, nunca os dois. |
 | `nodes[].id` | `^[A-Za-z0-9_-]{1,32}$`, único no grafo. |
 | `nodes[].type` | Um tipo do [catálogo](#catálogo-de-nós). |
 | `nodes[].position` | `{ x, y }` finitos, em pixels do editor. Não afeta o resultado. |
 | `nodes[].values` | Opcional. Chaves são entradas ou valores do nó, do tipo certo. Chave desconhecida é erro. |
+| `groups` | Opcional, só em `graphVersion: 2`. Ver [Grupos](#grupos-api-12). |
 | `edges` | 0 a 1024. `from.port` é uma saída de `from.node`, `to.port` é uma entrada de `to.node`, e os dois têm o mesmo tipo. |
 
 - Cada entrada recebe no máximo uma ligação. Ciclos são erro.
@@ -240,6 +295,7 @@ Opcional. Descreve o wallpaper como um grafo de nós em vez de código (ADR 0010
 | `number` | `number` finito | número |
 | `color` | `0xRRGGBB` | string `#rgb` ou `#rrggbb` |
 | `char` | Um code point do Plano Multilíngue Básico, sem caracteres largos | string com um code point |
+| `layer` | Algo desenhado na grade (API 1.2) | não aceita; entrada `layer` sem ligação não desenha nada |
 
 ### Catálogo de nós
 
@@ -324,13 +380,116 @@ noise(x, y, z):
 
 `imul` é a multiplicação inteira de 32 bits com sinal (`Math.imul`), e `>>>` é o deslocamento sem sinal de 32 bits.
 
+### Cenas (API 1.2)
+
+Um grafo com `graphVersion: 2` pode terminar em `scene` em vez de `output`. Ele gera um `main.js` em modo grade: a cada frame a grade é limpa com as cores padrão, e as camadas ligadas em `scene` são desenhadas da `layer1` (fundo) à `layer8` (frente). Os nós da 1.1 valem nas duas versões do grafo.
+
+**Taxa.** Todo valor `number`, `color` ou `char` é por frame ou por célula. São por célula as saídas `x`, `y`, `u` e `v` do nó `cell` e tudo o que depende delas por ligação. O resto, inclusive `cols`, `rows` e `aspect`, é por frame. Uma entrada marcada como "por frame" no catálogo recusa valor por célula, com o erro `depends on the cell` na porta. Valores por frame são calculados uma vez por frame. Num grafo que termina em `output`, a taxa não muda o resultado.
+
+**Camadas** (saída `layer`)
+
+| Tipo | Entradas e valores | Desenho |
+| --- | --- | --- |
+| `fill` | `char = " "`, `fg`, `bg` (`color`), `mask = 1`, todas aceitam valor por célula | Em cada célula com `mask ≥ 0.5`, escreve `char`, `fg` e `bg`. `fg` e `bg` sem ligação nem valor usam as cores padrão |
+| `spriteLayer` | valor `sprite` (nome de um sprite do pacote) ou valor `art` (como no nó `sprite`), exatamente um dos dois; `x = 0`, `y = 0`, `flip = 0` e `tint` (`color`), por frame | Com `sprite`: igual a `grid.sprite(sprite, x, y, { flip: flip ≥ 0.5, tint })`, com `tint` só se ligado ou com valor. Com `art`: cada caractere que não é espaço é escrito com `tint`, ou com a cor de frente padrão, sem mudar o fundo, com o mesmo `flip`. Sprite inexistente é erro no nó |
+| `particles` | valores `kind` (`"fall"`, `"rise"`, `"drift"` ou `"twinkle"`, padrão `"fall"`), `count = 40` (inteiro de 1 a 2000), `seed = 1` (inteiro), `chars` opcional (1 a 16 code points, cada um válido como `char`); `speed = 1`, `left = 0`, `right = 1`, `top = 0`, `bottom = 1`, `char = "*"` e `color`, por frame | Definido em Partículas, abaixo |
+| `text` | valor `text` (1 a 200 code points, cada um válido como `char`); `x = 0`, `y = 0` e `color`, por frame | Igual a `grid.text(floor(x), floor(y), text, color)`. `color` sem ligação nem valor usa a cor de frente padrão |
+| `stack` | `a`, `b`, `c`, `d` (`layer`) | Desenha `a`, `b`, `c` e `d`, nessa ordem |
+| `scene` | `layer1` a `layer8` (`layer`) | Saída do grafo. Desenha as camadas em ordem |
+
+Uma saída `layer` ligada em duas entradas é desenhada duas vezes. `spriteLayer`, `particles` e `text` leem toda entrada `number` não finita como `0`.
+
+**Movimento** (saídas `number`; usam `ctx.time` e são por frame quando as entradas são por frame)
+
+| Tipo | Entradas e valores | Saídas | Resultado |
+| --- | --- | --- | --- |
+| `wave` | `center = 0`, `amplitude = 1`, `period = 4`, `phase = 0` | `value` | `center + amplitude * sin(2π * (time / period + phase))`; `center` se `period = 0` |
+| `travel` | `from = 0`, `to = 1`, `period = 10`, `phase = 0` | `value` | Com `p = fract(time / period + phase)`: `from + (to - from) * p`; `from` se `period = 0` |
+| `pingpong` | as de `travel` | `value`, `back` | Com `p` de `travel`: `value = from + (to - from) * (1 - abs(2 * p - 1))` e `back = 1` se `p ≥ 0.5`, senão `0`. Se `period = 0`, `value = from` e `back = 0` |
+| `wander` | `x = 0`, `y = 0`, `radius = 4`, `speed = 0.2`; valor `seed = 1` (inteiro) | `x`, `y` | `x + (noise(time * speed, seed, 0) * 2 - 1) * radius` e `y + (noise(time * speed, seed, 7) * 2 - 1) * radius` |
+
+`fract(a)` é `a - floor(a)`, e `noise` é o da seção Ruído. Um peixe que vai e volta é um `pingpong` ligado no `x` de um `spriteLayer`, com `back` ligado em `flip`.
+
+**Partículas.** Cada partícula `i`, de `0` a `count - 1`, é desenhada nessa ordem, então as últimas ficam por cima. `hash` é o da seção Ruído:
+
+```text
+r1, r2, r3 = hash(i, seed, 0), hash(i, seed, 1), hash(i, seed, 2)
+x0, x1 = left * cols, right * cols
+y0, y1 = top * rows, bottom * rows
+w, h = x1 - x0, y1 - y0          se w ≤ 0 ou h ≤ 0, nada é desenhado
+v = speed * (4 + 8 * r3)           células por segundo
+
+fall:    x = x0 + r1 * w
+         y = y0 + fract(r2 + time * v / h) * h
+rise:    x = x0 + r1 * w + sin(time * 2 + r3 * 2π)
+         y = y1 - fract(r2 + time * v / h) * h
+drift:   x = x0 + fract(r1 + time * v / w) * w
+         y = y0 + r2 * h + sin(time + r3 * 2π)
+twinkle: x = x0 + r1 * w
+         y = y0 + r2 * h
+         desenha só se sin(time * speed * (1 + r3) * 3 + r1 * 2π) > 0
+
+caractere = chars[floor(r3 * n)] se chars tem n code points, senão char
+grid.set(floor(x), floor(y), caractere, color), sem mudar o fundo
+```
+
+`color` sem ligação nem valor usa a cor de frente padrão. Fora da grade, a partícula é ignorada.
+
+### Grupos (API 1.2)
+
+Um grupo junta nós num bloco reutilizável, como os grupos de nós do Blender. Ele é definido em `groups` e usado por um nó `group`.
+
+```json
+"groups": [
+  {
+    "id": "fish",
+    "name": "Fish",
+    "inputs": [{ "name": "row", "type": "number", "default": 10 }],
+    "outputs": [{ "name": "layer", "type": "layer" }],
+    "nodes": [
+      { "id": "in", "type": "groupInput", "position": { "x": 0, "y": 0 } },
+      { "id": "swim", "type": "pingpong", "position": { "x": 200, "y": 0 }, "values": { "from": 0, "to": 60 } },
+      { "id": "body", "type": "spriteLayer", "position": { "x": 400, "y": 0 }, "values": { "art": "><>" } },
+      { "id": "out", "type": "groupOutput", "position": { "x": 600, "y": 0 } }
+    ],
+    "edges": [
+      { "from": { "node": "in", "port": "row" }, "to": { "node": "body", "port": "y" } },
+      { "from": { "node": "swim", "port": "value" }, "to": { "node": "body", "port": "x" } },
+      { "from": { "node": "swim", "port": "back" }, "to": { "node": "body", "port": "flip" } },
+      { "from": { "node": "body", "port": "layer" }, "to": { "node": "out", "port": "layer" } }
+    ]
+  }
+]
+```
+
+| Campo | Regra |
+| --- | --- |
+| `groups` | 0 a 32 grupos. |
+| `id` | `^[A-Za-z0-9_-]{1,32}$`, único entre os grupos. |
+| `name` | 1 a 40 caracteres. É o título do nó `group` no editor. |
+| `inputs` | 0 a 16 de `{ name, type, default? }`. `name` no formato `^[a-zA-Z][a-zA-Z0-9]{0,31}$`, único. `type` é `number`, `color`, `char` ou `layer`. `default` do tipo, como em `values`, e proibido em `layer`. Sem `default`: `0`, `#ffffff` ou `" "`. |
+| `outputs` | 1 a 8 de `{ name, type }`, com as mesmas regras de nome e tipo. |
+| `nodes`, `edges` | As regras do grafo, com 1 a 256 nós, sem `output` nem `scene`, com exatamente um `groupInput` e um `groupOutput`. |
+
+| Tipo | Entradas e valores | Saídas | Resultado |
+| --- | --- | --- | --- |
+| `groupInput` | nenhum | as `inputs` do grupo | Só dentro de um grupo. O valor que chega na entrada do nó `group` |
+| `groupOutput` | as `outputs` do grupo | nenhuma | Só dentro de um grupo. Entrada sem ligação dá o padrão do tipo, e `layer` não desenha nada |
+| `group` | valor `group`: id de um grupo; as `inputs` do grupo | as `outputs` do grupo | O grupo, como se seus nós estivessem no lugar do nó. Entrada sem ligação usa `values` do nó, depois o `default` do grupo |
+
+- Um grupo não pode usar a si mesmo, direta ou indiretamente. Grupos dentro de grupos vão até 4 níveis.
+- Com os grupos expandidos, o grafo tem até 2048 nós.
+- A taxa é calculada depois de expandir: uma saída do grupo é por célula se depende de algo por célula, inclusive de uma entrada ligada a um valor por célula.
+- Erros dentro de um grupo dizem o grupo, o nó e a porta. Um grupo que não é usado é validado e não gera código.
+- Expandir é determinístico. O `main.js` é o mesmo de um grafo com os nós copiados no lugar.
+
 ### Limites
 
 | Situação | Comportamento |
 | --- | --- |
 | `graph.json` acima de 256 KB | Recusado na importação |
 | Schema inválido | Recusado na importação, com o caminho do campo |
-| Tipo de porta errado, ciclo, parâmetro inexistente | O pacote é aceito; o editor mostra o erro no nó e o `main.js` do pacote continua rodando |
+| Tipo de porta errado, ciclo, parâmetro inexistente, sprite inexistente, taxa errada | O pacote é aceito; o editor mostra o erro no nó e o `main.js` do pacote continua rodando |
 
 ## Exemplos
 
@@ -426,7 +585,7 @@ export function frame(ctx, state, grid) {
 - Adições compatíveis (campo novo em `ctx`, tipo novo de parâmetro) são versões menores da spec: 1.1, 1.2. O manifest continua com `apiVersion: 1`. O wallpaper que usa algo novo deve checar se existe antes de usar.
 - Cada versão menor ganha uma linha no [Histórico](#histórico).
 
-## Planejado (API 1.2)
+## Planejado (API 1.3)
 
 Ainda não implementado. Está aqui para que o design da 1.0 não feche a porta.
 
@@ -446,3 +605,4 @@ ctx.noise?: { perlin2(x: number, y: number): number; perlin3(x: number, y: numbe
 | --- | --- |
 | 1.0 | Versão inicial |
 | 1.1 | `graph.json` opcional: wallpaper como grafo de nós, compilado para `main.js` em modo célula (ADR 0010) |
+| 1.2 | Sprites coloridos no pacote (`sprites/`, `ctx.sprites`, `grid.sprite`), `render.glow`, e grafo de cena com camadas, movimento, partículas, taxa por porta e grupos (`graphVersion: 2`) (ADR 0011) |

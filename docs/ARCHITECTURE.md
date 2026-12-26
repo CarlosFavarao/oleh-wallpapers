@@ -14,6 +14,7 @@ Como as peças do Oleh Wallpapers se encaixam. O contrato com os wallpapers est�
 │  manifest/   parse + validação (zod)                                  │
 │  package/    leitura e escrita de .oleh (zip)                     │
 │  graph/      grafo de nós: validação + compilador para main.js       │
+│  sprite/     sprites do pacote + conversor de imagem                 │
 │  runtime/    Host (thread principal)  ⇄  Worker (código do usuário)   │
 │  renderer/   WebGL2: atlas de glyphs + texturas de dados              │
 └───────────────────────────────▲──────────────────────────────────────┘
@@ -49,6 +50,12 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 - `NODE_CATALOG` descreve cada tipo de nó como dado: entradas, valores, saídas, tipos e padrões. O editor e o compilador leem dele, e a spec é a fonte das fórmulas.
 - `validateGraph(graph, manifest)` confere o que o schema não vê: tipos das ligações, ciclos, parâmetros, um `output`. Cada erro diz o nó e a porta.
 - `compileGraph(graph, manifest): Result<string, GraphError[]>` gera o `main.js` em modo célula. É puro e determinístico. Strings entram só por `JSON.stringify` e ids de nó não viram identificadores (ADR 0010).
+- Grafo de cena (`graphVersion: 2`, ADR 0011): uma função pura marca cada valor como por frame ou por célula; `validateGraph` recebe os nomes de sprite do pacote; o compilador gera modo grade, calcula os valores por frame uma vez por frame e expande os grupos antes de gerar.
+
+### sprite/
+
+- `parseSprite(name, json): Result<Sprite, SpriteError[]>` valida um `sprites/<nome>.json` na entrada e decodifica para o `Sprite` do Worker (`Uint32Array` de code points, `Int32Array` de cores com `-1` para padrão ou transparente). `encodeSprite` faz o caminho de volta para o `writePackage`.
+- `imageToSprite(image, options)` converte pixels RGBA (`{ width, height, data }`) em sprite, sem DOM: modo meio-bloco (`▀`, `fg` no pixel de cima e `bg` no de baixo) ou ASCII por luminância, com transparência pelo alfa. O editor decodifica o PNG com `createImageBitmap` e chama esta função; o PNG não entra no pacote.
 
 ### runtime/
 
@@ -71,7 +78,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - Captura exceções e devolve mensagem e linha. Erro não capturado é cancelado no próprio Worker e vira no máximo 20 avisos, para um loop de erros não inundar a thread principal.
 - Troca o `console` por um substituto que para depois de 200 mensagens, porque o navegador guarda tudo que é impresso.
 - Ignora mensagens despachadas pelo próprio wallpaper (`isTrusted` falso).
-- Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl` e o objeto `grid`.
+- Implementa `ctx.random` (mulberry32 com semente fixa), `ctx.rgb`, `ctx.hsl`, `ctx.sprites` e o objeto `grid`, com `grid.sprite`. Os sprites chegam na mensagem `load`, validados com schema, e ficam congelados.
 - Copia a grade só quando o wallpaper chama `grid.keep()`, porque o buffer vai embora na transferência.
 
 ### renderer/
@@ -82,6 +89,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - **Texturas de dados:** a cada frame, os `chars` viram índices de slot (Uint16) e sobem junto com `fg` e `bg` como texturas do tamanho da grade (`R16UI`, `RGBA8`, `RGBA8`).
 - **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
 - Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo). A grade cobre o canvas inteiro: o tamanho da célula é fracionário, e cada célula começa em um pixel inteiro.
+- **Brilho** (`render.glow > 0`, ADR 0011): a grade é desenhada numa textura, os pixels de caractere claros são extraídos, desfocados em meia resolução em duas passadas e somados à imagem. Com `glow: 0` o pipeline é o de antes.
 - Recria os recursos quando o contexto WebGL é perdido e restaurado, porque um wallpaper fica aberto por dias.
 - `dispose` libera o contexto na hora, sem esperar o GC. Um renderer novo no mesmo canvas pede a restauração e desenha quando o contexto volta.
 
@@ -115,7 +123,7 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| `underlay` | Prende uma janela atrás dos ícones. Começa com `tauri-plugin-desktop-underlay`; se o spike do M5 falhar no Windows do operador, implementação própria com o crate `windows` (mensagem `0x052C` para `Progman`, localizar a `WorkerW`, `SetParent`). |
+| `underlay` | Prende uma janela atrás dos ícones. Começa com `tauri-plugin-desktop-underlay`; se o spike do M6 falhar no Windows do operador, implementação própria com o crate `windows` (mensagem `0x052C` para `Progman`, localizar a `WorkerW`, `SetParent`). |
 | `monitors` | Lista monitores, cria e posiciona uma janela de wallpaper por monitor, reage a mudanças de tela. |
 | `library` | Pasta `%APPDATA%\oleh-wallpapers\wallpapers\<id>\`. Importa (`.oleh` → bytes para o frontend validar → grava), exporta, lista, remove. Faz as checagens de segurança do zip (caminhos, tamanhos) antes de entregar bytes. |
 | `power` | Detecta app em tela cheia (`SHQueryUserNotificationState`) e bateria (`GetSystemPowerStatus`); emite eventos de pausa e retomada. |
