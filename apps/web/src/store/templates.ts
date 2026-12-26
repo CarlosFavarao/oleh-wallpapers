@@ -6,15 +6,19 @@ import gridManifest from "@oleh-wallpapers/wallpapers/templates/grid/manifest.js
 import nodesGraph from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import nodesCode from "@oleh-wallpapers/wallpapers/templates/nodes/main.js?raw";
 import nodesManifest from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
+import sceneGraph from "@oleh-wallpapers/wallpapers/templates/scene/graph.json";
+import sceneCode from "@oleh-wallpapers/wallpapers/templates/scene/main.js?raw";
+import sceneManifest from "@oleh-wallpapers/wallpapers/templates/scene/manifest.json";
 import { bundledPackage } from "./bundled-wallpapers";
 
-export type TemplateKind = "nodes" | "cell" | "grid";
+export type TemplateKind = "nodes" | "scene" | "cell" | "grid";
 
 const TEMPLATES: Record<
   TemplateKind,
   { manifest: Record<string, unknown>; code: string; graph?: unknown }
 > = {
   nodes: { manifest: nodesManifest, code: nodesCode, graph: nodesGraph },
+  scene: { manifest: sceneManifest, code: sceneCode, graph: sceneGraph },
   cell: { manifest: cellManifest, code: cellCode },
   grid: { manifest: gridManifest, code: gridCode },
 };
