@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createGridBuffers, type GridBuffers, type GridSize } from "../grid-buffers";
 import type { Manifest } from "../manifest/manifest";
-import { GlyphRenderer, type ResizeInput } from "./glyph-renderer";
+import { GlyphRenderer, type GlyphRendererOptions, type ResizeInput } from "./glyph-renderer";
 import type { GridLayout } from "./grid-layout";
 
 type Pixel = [number, number, number];
@@ -588,5 +588,222 @@ describe("GlyphRenderer", () => {
     const canvas = document.createElement("canvas");
     canvas.getContext("2d");
     expect(() => new GlyphRenderer(canvas)).toThrow(/WebGL2/);
+  });
+});
+
+describe("GlyphRenderer glow", () => {
+  const size = { width: 400, height: 300, devicePixelRatio: 1 };
+  const glowRender = (glow: number | undefined) => ({
+    ...render,
+    cols: 40,
+    ...(glow === undefined ? {} : { glow }),
+  });
+
+  function glowSetup(glow: number | undefined, options: GlyphRendererOptions = {}) {
+    const canvas = document.createElement("canvas");
+    document.body.append(canvas);
+    const renderer = new GlyphRenderer(canvas, options);
+    created.push(renderer);
+    const layout = renderer.resize({ ...size, render: glowRender(glow) });
+    return { canvas, renderer, layout };
+  }
+
+  function mixedGrid(layout: GridSize) {
+    return filled(layout, (index) => ({
+      char: "AB#@%&█│⣿ .:-=+*o".charAt(index % 17),
+      fg: (index * 2654435761) & 0xffffff,
+      bg: index % 5 === 0 ? 0x102030 : 0,
+    }));
+  }
+
+  function lonelyBlock(layout: GridLayout) {
+    const center = Math.floor(layout.rows / 2) * layout.cols + Math.floor(layout.cols / 2);
+    const buffers = filled(layout, (index) =>
+      index === center ? { char: "█", fg: 0xffffff, bg: 0x102030 } : { char: " ", bg: 0x102030 },
+    );
+    const col = center % layout.cols;
+    const row = Math.floor(center / layout.cols);
+    const box = {
+      left: Math.ceil(col * layout.cellWidth),
+      top: Math.ceil(row * layout.cellHeight),
+      right: Math.ceil((col + 1) * layout.cellWidth),
+      bottom: Math.ceil((row + 1) * layout.cellHeight),
+    };
+    return { buffers, box };
+  }
+
+  function differingBytes(actual: Uint8Array | undefined, expected: Uint8Array | undefined) {
+    assert(actual && expected && actual.length === expected.length, "frames have the same size");
+    let count = 0;
+    for (let index = 0; index < actual.length; index++) {
+      if (actual[index] !== expected[index]) count++;
+    }
+    return count;
+  }
+
+  function brightness([red, green, blue]: Pixel) {
+    return red + green + blue;
+  }
+
+  it("draws the same pixels with glow 0, without glow and with glow disabled", () => {
+    const frames = [glowSetup(0), glowSetup(undefined), glowSetup(1, { disableGlow: true })].map(
+      ({ canvas, renderer, layout }) => {
+        renderer.draw(mixedGrid(layout));
+        return readFrame(canvas).data;
+      },
+    );
+    expect(frames[0]?.some((value) => value > 0)).toBe(true);
+    expect(differingBytes(frames[1], frames[0])).toBe(0);
+    expect(differingBytes(frames[2], frames[0])).toBe(0);
+  });
+
+  it("draws the plain image again when glow goes back to 0", () => {
+    const { canvas, renderer, layout } = glowSetup(0);
+    renderer.draw(mixedGrid(layout));
+    const plain = readFrame(canvas).data.slice();
+    renderer.resize({ ...size, render: glowRender(1) });
+    expect(differingBytes(readFrame(canvas).data, plain)).toBeGreaterThan(0);
+    renderer.resize({ ...size, render: glowRender(0) });
+    expect(differingBytes(readFrame(canvas).data, plain)).toBe(0);
+  });
+
+  it("draws without an extra framebuffer when glow is 0 or missing", () => {
+    const createFramebuffer = vi.spyOn(WebGL2RenderingContext.prototype, "createFramebuffer");
+    for (const glow of [0, undefined]) {
+      const { renderer, layout } = glowSetup(glow);
+      renderer.draw(mixedGrid(layout));
+      renderer.resize({ ...size, width: 320, render: glowRender(glow) });
+    }
+    expect(createFramebuffer).not.toHaveBeenCalled();
+  });
+
+  it("gives a dark glyph a much weaker halo than a white one", () => {
+    const plain = glowSetup(0);
+    const glowing = glowSetup(1);
+    const { buffers, box } = lonelyBlock(plain.layout);
+    const middle = Math.floor((box.top + box.bottom) / 2);
+    const haloOf = (fg: number) => {
+      const tinted = filled(plain.layout, (index) => ({
+        char: buffers.chars[index] === 0x20 ? " " : "█",
+        fg,
+        bg: 0x102030,
+      }));
+      plain.renderer.draw(tinted);
+      glowing.renderer.draw(tinted);
+      const x = box.left - 2;
+      return (
+        brightness(readFrame(glowing.canvas).at(x, middle)) -
+        brightness(readFrame(plain.canvas).at(x, middle))
+      );
+    };
+    const white = haloOf(0xffffff);
+    const dark = haloOf(0x202020);
+    expect(white).toBeGreaterThan(60);
+    expect(dark).toBeLessThan(white / 20);
+  });
+
+  it("falls back to the plain image when the glow targets cannot be rendered to", () => {
+    const plain = glowSetup(0);
+    plain.renderer.draw(mixedGrid(plain.layout));
+    const expected = readFrame(plain.canvas).data;
+
+    vi.spyOn(WebGL2RenderingContext.prototype, "checkFramebufferStatus").mockReturnValue(
+      WebGL2RenderingContext.FRAMEBUFFER_INCOMPLETE_ATTACHMENT,
+    );
+    const deleteFramebuffer = vi.spyOn(WebGL2RenderingContext.prototype, "deleteFramebuffer");
+    const glowing = glowSetup(1);
+    glowing.renderer.draw(mixedGrid(glowing.layout));
+    expect(differingBytes(readFrame(glowing.canvas).data, expected)).toBe(0);
+    expect(deleteFramebuffer).toHaveBeenCalled();
+  });
+
+  it("brightens the pixels around a bright glyph and leaves far cells alone", () => {
+    const plain = glowSetup(0);
+    const glowing = glowSetup(1);
+    const { buffers, box } = lonelyBlock(plain.layout);
+    plain.renderer.draw(buffers);
+    glowing.renderer.draw(buffers);
+    const before = readFrame(plain.canvas);
+    const after = readFrame(glowing.canvas);
+
+    const middle = Math.floor((box.top + box.bottom) / 2);
+    for (const x of [box.left - 2, box.right + 1]) {
+      expect(brightness(after.at(x, middle))).toBeGreaterThan(brightness(before.at(x, middle)));
+    }
+    expect(before.at(box.left - 2, middle)).toEqual([0x10, 0x20, 0x30]);
+
+    const margin = 3 * plain.layout.cellHeight;
+    const changed: string[] = [];
+    for (let y = 0; y < after.height; y++) {
+      for (let x = 0; x < after.width; x++) {
+        const near =
+          x > box.left - margin &&
+          x < box.right + margin &&
+          y > box.top - margin &&
+          y < box.bottom + margin;
+        if (near) continue;
+        if (after.at(x, y).join() !== before.at(x, y).join()) changed.push(`${x},${y}`);
+      }
+    }
+    expect(changed.slice(0, 5)).toEqual([]);
+  });
+
+  it("covers the whole canvas after a resize with glow on", () => {
+    const { canvas, renderer, layout: initial } = glowSetup(1);
+    renderer.draw(filled(initial, () => ({ char: "█", fg: 0x336699 })));
+    const layout = renderer.resize({ ...size, width: 517, height: 331, render: glowRender(1) });
+    renderer.draw(filled(layout, () => ({ char: "█", fg: 0x336699 })));
+    const frame = readFrame(canvas);
+    const center = frame.at(258, 165);
+    expect(brightness(center)).toBeGreaterThan(0x33 + 0x66 + 0x99);
+    expectUniform(frame, center);
+  });
+
+  it("draws the glow again after the context is lost and restored", async () => {
+    const { canvas, renderer, layout } = glowSetup(1);
+    const { buffers } = lonelyBlock(layout);
+    renderer.draw(buffers);
+    const before = readFrame(canvas).data.slice();
+    const frame = await loseAndRestore(canvas, () => {});
+    expect(differingBytes(frame.data, before)).toBe(0);
+  });
+
+  it("deletes every GL object it created when disposed", () => {
+    const prototype = WebGL2RenderingContext.prototype;
+    const createdObjects = new Set<unknown>();
+    const deletedObjects = new Set<unknown>();
+    for (const kind of ["Texture", "Framebuffer", "Program"] as const) {
+      const create = prototype[`create${kind}`];
+      const remove = prototype[`delete${kind}`];
+      vi.spyOn(prototype, `create${kind}`).mockImplementation(function (
+        this: WebGL2RenderingContext,
+      ) {
+        const object = create.call(this);
+        createdObjects.add(object);
+        return object;
+      } as never);
+      vi.spyOn(prototype, `delete${kind}`).mockImplementation(function (
+        this: WebGL2RenderingContext,
+        object: never,
+      ) {
+        deletedObjects.add(object);
+        remove.call(this, object);
+      } as never);
+    }
+    const { renderer, layout } = glowSetup(1);
+    renderer.draw(mixedGrid(layout));
+    renderer.resize({ ...size, width: 300, render: glowRender(1) });
+    renderer.dispose();
+    expect(createdObjects.size).toBeGreaterThan(8);
+    expect([...createdObjects].filter((object) => !deletedObjects.has(object))).toEqual([]);
+  });
+
+  it("frees the glow targets when glow is turned off", () => {
+    const deleteFramebuffer = vi.spyOn(WebGL2RenderingContext.prototype, "deleteFramebuffer");
+    const { renderer, layout } = glowSetup(1);
+    renderer.draw(mixedGrid(layout));
+    expect(deleteFramebuffer).not.toHaveBeenCalled();
+    renderer.resize({ ...size, render: glowRender(0) });
+    expect(deleteFramebuffer).toHaveBeenCalled();
   });
 });
