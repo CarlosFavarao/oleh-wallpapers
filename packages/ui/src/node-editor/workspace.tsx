@@ -34,6 +34,7 @@ import {
   specOf,
 } from "./graph-ops";
 import { createGroup } from "./group-ops";
+import type { EditGroups } from "./group-ports";
 import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } from "./initial-view";
 import styles from "./layout.module.css";
 import { findGroup, type ScopedGraph } from "./node-spec";
@@ -67,6 +68,7 @@ type WorkspaceProps = Pick<NodeEditorProps, "manifest" | "errors" | "footer"> & 
   readonly initialFocus: string | null;
   readonly canUndo: boolean;
   readonly commit: (graph: Graph, message: string) => void;
+  readonly commitGroups: EditGroups;
   readonly announce: (text: string) => void;
   readonly undo: () => void;
   readonly undoTarget: () => Graph | null;
@@ -84,6 +86,7 @@ export function Workspace({
   initialFocus,
   canUndo,
   commit,
+  commitGroups,
   announce,
   undo,
   undoTarget,
@@ -528,6 +531,7 @@ export function Workspace({
           node={selectedNode}
           sprites={sprites}
           onEdit={commit}
+          onEditGroups={commitGroups}
           onOpenGroup={enterNode}
           onDeleted={() => stage.current?.focus(KEEP_SCROLL)}
         />
