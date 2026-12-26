@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +33,21 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, "utf8"));
 }
 
+async function readSprites(engine, folder) {
+  const directory = join(folder, "sprites");
+  if (!existsSync(directory)) return { names: [], errors: [] };
+  const files = (await readdir(directory)).filter((file) => file.endsWith(".json")).sort();
+  const names = [];
+  const errors = [];
+  for (const file of files) {
+    const name = file.slice(0, -".json".length);
+    const sprite = engine.parseSprite(name, await readJson(join(directory, file)));
+    if (sprite.ok) names.push(name);
+    else errors.push(...sprite.error.map((issue) => ({ node: issue.file, port: null, ...issue })));
+  }
+  return { names, errors };
+}
+
 async function buildFolder(engine, root, folder) {
   const label = relative(root, folder).replaceAll("\\", "/");
   const graph = engine.parseGraph(await readJson(join(folder, "graph.json")));
@@ -43,7 +59,9 @@ async function buildFolder(engine, root, folder) {
       errors: manifest.error.map((issue) => ({ node: null, port: null, ...issue })),
     };
   }
-  const compiled = engine.compileGraph(graph.value, manifest.value);
+  const sprites = await readSprites(engine, folder);
+  if (sprites.errors.length > 0) return { label, errors: sprites.errors };
+  const compiled = engine.compileGraph(graph.value, manifest.value, sprites.names);
   if (!compiled.ok) return { label, errors: compiled.error };
   await writeFile(join(folder, "main.js"), compiled.value);
   return { label, errors: [] };

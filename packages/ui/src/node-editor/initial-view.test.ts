@@ -2,6 +2,7 @@ import { NODE_CATALOG, parseGraph } from "@oleh-wallpapers/engine";
 import aquariumGraphJson from "@oleh-wallpapers/wallpapers/aquarium/graph.json";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import { assert, expect, test } from "vitest";
+import { isSinkNode } from "./graph-ops";
 import { estimateHeight, type FrameBox, initialFrame } from "./initial-view";
 
 const PADDING = { top: 72, right: 24, bottom: 24, left: 64 };
@@ -43,7 +44,7 @@ function boxesOf(json: unknown): FrameBox[] {
   assert(graph.ok);
   return graph.value.nodes.map((node) => ({
     id: node.id,
-    isOutput: node.type === "output",
+    isOutput: isSinkNode(node.type),
     x: node.position.x,
     y: node.position.y,
     width: 184,
@@ -58,13 +59,14 @@ test.each([
   expect(initialFrame(boxesOf(nodesGraphJson), size, PADDING)).toBeNull();
 });
 
-test("the aquarium opens on its output and the nodes next to it", () => {
+test("the aquarium opens on its scene node and the nodes next to it", () => {
   const subset = initialFrame(boxesOf(aquariumGraphJson), { width: 663, height: 241 }, PADDING);
   assert(subset);
-  const output = parseGraph(aquariumGraphJson);
-  assert(output.ok);
-  const outputId = output.value.nodes.find((node) => node.type === "output")?.id;
-  expect(subset).toContain(outputId);
+  const graph = parseGraph(aquariumGraphJson);
+  assert(graph.ok);
+  const sceneId = graph.value.nodes.find((node) => node.type === "scene")?.id;
+  expect(sceneId).toBeDefined();
+  expect(subset).toContain(sceneId);
   expect(subset.length).toBeGreaterThan(1);
-  expect(subset.length).toBeLessThan(output.value.nodes.length);
+  expect(subset.length).toBeLessThan(graph.value.nodes.length);
 });

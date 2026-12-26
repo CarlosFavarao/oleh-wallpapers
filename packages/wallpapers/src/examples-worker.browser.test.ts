@@ -1,4 +1,10 @@
-import { type GridBuffers, parseManifest, WallpaperHost } from "@oleh-wallpapers/engine";
+import {
+  type GridBuffers,
+  parseManifest,
+  parseSprite,
+  type Sprite,
+  WallpaperHost,
+} from "@oleh-wallpapers/engine";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 const manifests = import.meta.glob<unknown>("./**/manifest.json", {
@@ -10,6 +16,22 @@ const modules = import.meta.glob<string>("./**/main.js", {
   query: "?raw",
   import: "default",
 });
+
+const spriteFiles = import.meta.glob<unknown>("./**/sprites/*.json", {
+  eager: true,
+  import: "default",
+});
+
+function spritesOf(folder: string): Sprite[] {
+  return Object.entries(spriteFiles)
+    .filter(([path]) => path.startsWith(`${folder}/sprites/`))
+    .map(([path, json]) => {
+      const name = path.slice(`${folder}/sprites/`.length, -".json".length);
+      const sprite = parseSprite(name, json);
+      if (!sprite.ok) throw new Error(`${path} must parse`);
+      return sprite.value;
+    });
+}
 
 const folders = Object.keys(manifests).map((path) => path.replace(/\/manifest\.json$/, ""));
 const FRAMES = 6;
@@ -33,6 +55,7 @@ function run(folder: string): Session {
     code: modules[`${folder}/main.js`] ?? "",
     shape: SHAPE,
     overrides: {},
+    sprites: spritesOf(folder),
     onFrame: (buffers) => session.frames.push({ ...buffers, chars: buffers.chars.slice() }),
     onError: (error) => session.errors.push(error),
     onWarning: (message) => session.warnings.push(message),
