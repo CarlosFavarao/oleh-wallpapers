@@ -490,6 +490,7 @@ Um grupo junta nós num bloco reutilizável, como os grupos de nós do Blender. 
 | `graph.json` acima de 256 KB | Recusado na importação |
 | Schema inválido | Recusado na importação, com o caminho do campo |
 | Tipo de porta errado, ciclo, parâmetro inexistente, sprite inexistente, taxa errada | O pacote é aceito; o editor mostra o erro no nó e o `main.js` do pacote continua rodando |
+| Cena que, ao seguir as ligações de `stack` e `scene`, desenharia mais de 1024 camadas (a mesma camada ligada em várias entradas conta cada vez) | Erro de compilação no nó `scene`; o pacote é aceito como no caso acima |
 
 ## Exemplos
 

@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #41 · `feat(renderer): add a glow pass around bright glyphs` |
-| **Em andamento** | M4-03 (PR #42), M4-05 (compilador de cena), M4-10 (cena-demo) |
+| **Último PR mergeado** | #42 · `feat(engine): export the sprite helpers` |
+| **Em andamento** | M4-05 (compilador de cena, aprovado no review, ajustes finais), M4-10 (cena-demo, rodada de arte) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -204,7 +204,7 @@ Como usar:
 ### packages/engine
 
 - [x] Sprites no pacote: schema de `sprites/<nome>.json`, `readPackage` e `writePackage`, `ctx.sprites` e `grid.sprite` no runtime
-- [ ] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
+- [x] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
 - [x] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
 - [ ] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
 - [ ] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-03 integrado (#42): `imageToSprite` com filtro de área ponderado por alfa, modo meio-bloco e modo ASCII por luminância, limite de 200 linhas que reduz as colunas. M4-05 aprovado no review sem problemas: saída 1.1 byte a byte igual em mais de 1000 grafos aleatórios, sem caminho de injeção, cena com 200 partículas e 6 sprites a 3,9 ms de p95 em 480×135. O review achou um bug do M4-04: a taxa era por nó e não por porta (`wander.y` virava por célula quando só `x` era); a correção entrou no M4-05. A spec ganhou o limite de 1024 camadas desenhadas por cena. Cena-demo (M4-10): farol na tempestade a 4 ms de p95 em 400×135; capturas mostraram que farol e rocha liam como pixel art, então foi pedida uma rodada de glifos que seguem a forma, e o Lighthouse entra nos exemplos do playground. |
 | 2026-12-26 | M4-04 (#40) e M4-02 (#41) integrados. Contrato de cena: `graphVersion: 2`, catálogo de camadas, movimento e partículas, `graphRates` com erro `depends on the cell` por porta, nomes de sprite validados, fuzz dirigido de 10 mil mutações. Brilho: passada MRT + desfoque separável em meia resolução, +0,48 ms de GPU em 1080p e +1,8 ms em 4K (RX 580), pixels idênticos com `glow: 0`, recuo para desenho direto se o framebuffer não fecha. Cena-demo (M4-10) despachada em Opus pela direção de arte. |
 | 2026-12-26 | M4-01 integrado (#39): sprites no pacote (`sprites/<nome>.json`, até 32, 1,5 MB cada), validados no `readPackage` e de novo no schema da mensagem `load` do Worker; `ctx.sprites` congelado e `grid.sprite` com transparência, corte, `flip` e `tint`. O review achou que 400×200 não cabia em 512 KB: a spec subiu para 1,5 MB por arquivo. O review do M4-04 achou que as saídas do nó `sprite` são por célula mesmo sem ligação: a seção Taxa da spec passou a dizer isso. |
 | 2026-12-25 | M3 fechado: o operador rodou o roteiro de 12 passos e respondeu que tudo funcionou. Mas achou o grafo do Aquário complexo demais (213 nós, sem caber na tela) e mostrou as referências que motivaram o projeto (ascii-lab e leo.code.art). Análise: as duas renderizam vídeo offline em Python, com células pequenas, cor por célula, brilho e desenhos pré-calculados. Já temos fonte de 8 px, 400 colunas e cor por célula; faltam brilho, sprites de PNG e nós de alto nível. O operador aprovou o M4 · Cenas antes da Vitrine (ADR 0011, spec 1.2): sprites no pacote, `render.glow`, grafo de cena com camadas, movimento, partículas, taxa por porta e grupos, Aquário refeito e uma cena-demo original. Vitrine, Desktop MVP, Desktop completo e Release passam a M5, M6, M7 e M8; mouse e áudio passam à API 1.3. O item de performance "calcular por frame o que é por frame" entrou no compilador de cena. |

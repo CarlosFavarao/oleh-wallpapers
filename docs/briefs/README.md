@@ -66,6 +66,6 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M4-01-sprites](M4-01-sprites.md) | engine-core + runtime | nada | M4-02, M4-04 | merged |
 | [M4-02-glow](M4-02-glow.md) | renderer | nada | M4-01, M4-04 | merged |
 | [M4-04-scene-contract](M4-04-scene-contract.md) | engine-core | nada | M4-01, M4-02 | merged |
-| [M4-03-image-to-sprite](M4-03-image-to-sprite.md) | engine-core | M4-01 | M4-05, M4-10 | em andamento |
+| [M4-03-image-to-sprite](M4-03-image-to-sprite.md) | engine-core | M4-01 | M4-05, M4-10 | merged |
 | [M4-05-scene-compiler](M4-05-scene-compiler.md) | engine-core | M4-01, M4-04 | M4-03, M4-10 | em andamento |
 | [M4-10-demo-scene](M4-10-demo-scene.md) | wallpapers | M4-01, M4-02 | M4-03, M4-05 | em andamento |
