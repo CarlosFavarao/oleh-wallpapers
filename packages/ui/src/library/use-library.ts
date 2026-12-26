@@ -39,7 +39,8 @@ export type Library = {
 
 function withCompiledGraph(pkg: WallpaperPackage): WallpaperPackage {
   if (!pkg.graph) return pkg;
-  const compiled = compileGraph(pkg.graph, pkg.manifest);
+  const spriteNames = (pkg.sprites ?? []).map((sprite) => sprite.name);
+  const compiled = compileGraph(pkg.graph, pkg.manifest, spriteNames);
   return compiled.ok ? { ...pkg, code: compiled.value } : pkg;
 }
 

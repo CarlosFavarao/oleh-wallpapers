@@ -4,6 +4,7 @@ import {
   type Manifest,
   parseGraph,
   parseManifest,
+  parseSprite,
   writePackage,
 } from "@oleh-wallpapers/engine";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
@@ -367,6 +368,35 @@ test("importing a graph package replaces the code with the compiled graph", asyn
   await act(() => result.current.importFile(ohFile({ manifest, graph, code: "stale" })));
   expect(result.current.entries[0]?.pkg.code).toBe(compiled.value);
   expect(result.current.entries[0]?.pkg.graph).toEqual(graph);
+});
+
+test("importing a scene graph compiles it against the sprites of the package", async () => {
+  const manifest = manifestOf("pond", "Pond");
+  const parsedGraph = parseGraph({
+    graphVersion: 2,
+    nodes: [
+      { id: "fish", type: "spriteLayer", position: { x: 0, y: 0 }, values: { sprite: "fish" } },
+      { id: "out", type: "scene", position: { x: 200, y: 0 } },
+    ],
+    edges: [{ from: { node: "fish", port: "layer" }, to: { node: "out", port: "layer1" } }],
+  });
+  const sprite = parseSprite("fish", {
+    spriteVersion: 1,
+    width: 3,
+    height: 1,
+    chars: ["><>"],
+    fg: ["ff8800ff8800ff8800"],
+  });
+  assert(parsedGraph.ok && sprite.ok, "expected a valid scene and sprite");
+  const compiled = compileGraph(parsedGraph.value, manifest, ["fish"]);
+  assert(compiled.ok, "expected the scene to compile");
+  const { result } = await setup([]);
+  await act(() =>
+    result.current.importFile(
+      ohFile({ manifest, graph: parsedGraph.value, code: "stale", sprites: [sprite.value] }),
+    ),
+  );
+  expect(result.current.entries[0]?.pkg.code).toBe(compiled.value);
 });
 
 test("importing a graph that does not compile keeps the package as it came", async () => {
