@@ -8,6 +8,8 @@ import {
   type NodeSpec,
   parseGraph,
   parseManifest,
+  parseSprite,
+  type Sprite,
 } from "@oleh-wallpapers/engine";
 import { assert } from "vitest";
 
@@ -25,6 +27,19 @@ export function graphFolders(root: string = SRC): string[] {
 
 export function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8"));
+}
+
+export function readSprites(folder: string): Sprite[] {
+  const directory = join(folder, "sprites");
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory)
+    .filter((file) => file.endsWith(".json"))
+    .sort()
+    .map((file) => {
+      const sprite = parseSprite(file.slice(0, -".json".length), readJson(join(directory, file)));
+      assert(sprite.ok, `sprites/${file} must parse`);
+      return sprite.value;
+    });
 }
 
 export function compileFolder(folder: string): string {
