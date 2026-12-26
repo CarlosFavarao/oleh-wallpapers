@@ -42,6 +42,19 @@ export type { Result } from "./result";
 export type { GridShape, RuntimeError } from "./runtime/protocol";
 export type { StopReason, WallpaperHostOptions } from "./runtime/wallpaper-host";
 export { WallpaperHost } from "./runtime/wallpaper-host";
+export type {
+  ConvertError,
+  ConvertedSprite,
+  ConvertOptions,
+  RgbaImage,
+} from "./sprite/convert";
+export {
+  DEFAULT_ALPHA_THRESHOLD,
+  DEFAULT_CELL_ASPECT,
+  DEFAULT_RAMP,
+  imageToSprite,
+} from "./sprite/convert";
 export type { Sprite, SpriteError, SpriteFile } from "./sprite/sprite";
+export { encodeSprite, parseSprite } from "./sprite/sprite";
 
 export const API_VERSION = 1;
