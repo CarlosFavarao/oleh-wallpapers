@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #42 · `feat(engine): export the sprite helpers` |
-| **Em andamento** | M4-05 (compilador de cena, aprovado no review, ajustes finais), M4-10 (cena-demo, rodada de arte), M4-07 (painel de sprites) |
+| **Último PR mergeado** | #43 · `feat(engine): compile scene graphs to grid mode` |
+| **Em andamento** | M4-10 (cena-demo, aprovada, último ajuste de arte), M4-07 (painel de sprites, ajustes do review), M4-06 (grupos) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -206,7 +206,7 @@ Como usar:
 - [x] Sprites no pacote: schema de `sprites/<nome>.json`, `readPackage` e `writePackage`, `ctx.sprites` e `grid.sprite` no runtime
 - [x] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
 - [x] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
-- [ ] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
+- [x] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
 - [ ] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
 
 ### packages/ui e apps/web

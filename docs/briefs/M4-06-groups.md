@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-07, M4-10 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão |
-| Status | a fazer |
+| Status | em andamento |
 
 ## Objetivo
 
@@ -73,6 +73,7 @@ Um grafo `graphVersion: 2` pode definir grupos em `groups` e usá-los com nós `
 - **Taxa:** uma saída do grupo é por célula quando a entrada do grupo recebe um valor por célula, e é por frame quando não recebe. Isso vale para dois usos do mesmo grupo no mesmo grafo.
 - **Fuzz:** o `scene-fuzz.test.ts` passa a gerar grafos com grupos. Nenhuma mutação lança exceção.
 - **Determinismo:** o mesmo grafo dá o mesmo `main.js`.
+- **Catálogo** (sugestão do review do M4-05): um teste confere que todo nome em `dependsOn` é uma entrada do próprio nó, e outro que todo nó com `dependsOn` devolve `parts` no `emitNode`. Um erro de digitação em `dependsOn` faria um valor por célula ser calculado uma vez por frame.
 - Rode `/no-comments` antes do relatório.
 
 ## Relatório final
