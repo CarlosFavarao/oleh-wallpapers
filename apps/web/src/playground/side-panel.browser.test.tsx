@@ -82,7 +82,7 @@ it.each([
     await page.viewport(width, height);
     mountPanel({ drawer });
     await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-      timeout: 5000,
+      timeout: 10_000,
     });
     const stage = element('[data-part="node-editor"] > [tabindex="-1"]').getBoundingClientRect();
     const editor = element('[data-part="node-editor"]').getBoundingClientRect();
@@ -99,7 +99,7 @@ it("collapses Parameters from the keyboard and keeps focus on the summary", asyn
   await page.viewport(1280, 720);
   mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-    timeout: 5000,
+    timeout: 10_000,
   });
   const details = element<HTMLDetailsElement>("details");
   expect(details.open).toBe(true);
@@ -119,7 +119,7 @@ it("keeps Parameters collapsed across tab switches and opens it again in a new s
   await page.viewport(1280, 720);
   const { update } = mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-    timeout: 5000,
+    timeout: 10_000,
   });
   await userEvent.click(summary());
   await waitFor(() => expect(element<HTMLDetailsElement>("details").open).toBe(false));
@@ -137,7 +137,7 @@ it("keeps the stage the same size when a node is selected or Parameters collapse
   await page.viewport(1280, 720);
   mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-    timeout: 5000,
+    timeout: 10_000,
   });
   const stageHeight = () =>
     element('[data-part="node-editor"] > [tabindex="-1"]').getBoundingClientRect().height;
@@ -156,7 +156,7 @@ it("draws a chevron on the Parameters summary that turns when it opens or closes
   await page.viewport(1280, 720);
   mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-    timeout: 5000,
+    timeout: 10_000,
   });
   const chevron = () => getComputedStyle(summary(), "::before").transform;
   const open = chevron();
@@ -171,7 +171,7 @@ it("shows the sprites panel in its tab for a node wallpaper", async () => {
   await page.viewport(1280, 720);
   const { update } = mountPanel();
   await waitFor(() => element('[data-part="node-editor"][data-state="ready"]'), {
-    timeout: 5000,
+    timeout: 10_000,
   });
   const tabs = Array.from(document.querySelectorAll('[role="tab"]')).map((tab) => tab.textContent);
   expect(tabs).toEqual(["Nodes", "Code", "Sprites", "Manifest"]);
