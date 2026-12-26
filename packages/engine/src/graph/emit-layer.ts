@@ -1,12 +1,22 @@
 import { NODE_CATALOG, SPRITE_NAME_PATTERN } from "./catalog";
 import { CompileFailure } from "./compile-shared";
 import { type EmitScope, numberValue, textValue } from "./emit-node";
+import type { HelperName } from "./generated-helpers";
 import type { GraphNode } from "./graph";
 import { arrayLiteral, numberLiteral, stringLiteral } from "./literals";
 import { spriteTables } from "./sprite-art";
 
 const SPACE = 32;
 const ON = 0.5;
+const PARTICLE_KINDS = ["fall", "rise", "drift", "twinkle"] as const;
+const PARTICLE_HELPERS: Readonly<Record<(typeof PARTICLE_KINDS)[number], HelperName>> = {
+  fall: "fallParticles",
+  rise: "riseParticles",
+  drift: "driftParticles",
+  twinkle: "twinkleParticles",
+};
+const MIN_PARTICLES = 1;
+const MAX_PARTICLES = 2000;
 
 export type LayerEnv = {
   readonly scope: EmitScope;
@@ -44,6 +54,11 @@ function numberInput(env: LayerEnv, node: GraphNode, name: string): NumberInput 
   }
   env.scope.helpers.add("finite");
   return { code: `finite(${env.input(node, name) ?? "undefined"})`, constant: null };
+}
+
+function choice<T extends string>(node: GraphNode, name: string, options: readonly T[]): T {
+  const value = node.values?.[name];
+  return options.find((option) => option === value) ?? (options[0] as T);
 }
 
 function glyphCodes(text: string): string[] {
@@ -148,6 +163,39 @@ function spriteLayerCode(env: LayerEnv, { node, index }: LayerDraw): string[] {
   return [`drawArt(grid, ctx, ${table}, ${x.code}, ${y.code}, ${tint ?? env.defaultFg});`];
 }
 
+function particleGlyphs(env: LayerEnv, node: GraphNode, index: number): string {
+  const chars = textValue(node, "chars");
+  const name = `n${index}_glyphs`;
+  if (chars.length > 0) {
+    env.scope.tables.push(`const ${name} = ${arrayLiteral(glyphCodes(chars))};`);
+    return name;
+  }
+  if (env.isWired(node, "char")) return `[${env.input(node, "char")}.codePointAt(0) ?? ${SPACE}]`;
+  env.scope.tables.push(
+    `const ${name} = ${arrayLiteral([String(codePointOf(rawCharInput(node, "char")))])};`,
+  );
+  return name;
+}
+
+function particlesCode(env: LayerEnv, { node, index }: LayerDraw): string[] {
+  const kind = choice(node, "kind", PARTICLE_KINDS);
+  const helper = PARTICLE_HELPERS[kind];
+  env.scope.helpers.add(helper);
+  const count = Math.min(
+    Math.max(Math.trunc(numberValue(node, "count")) || 0, MIN_PARTICLES),
+    MAX_PARTICLES,
+  );
+  const seed = Math.trunc(numberValue(node, "seed")) || 0;
+  const [speed, left, right, top, bottom] = ["speed", "left", "right", "top", "bottom"].map(
+    (name) => numberInput(env, node, name).code,
+  );
+  const glyphs = particleGlyphs(env, node, index);
+  const color = env.input(node, "color") ?? env.defaultFg;
+  return [
+    `${helper}(grid, ctx, ${numberLiteral(count)}, ${numberLiteral(seed)}, ${glyphs}, ${speed}, ${left}, ${right}, ${top}, ${bottom}, ${color});`,
+  ];
+}
+
 function textCode(env: LayerEnv, { node }: LayerDraw): string[] {
   const x = numberInput(env, node, "x").code;
   const y = numberInput(env, node, "y").code;
@@ -163,9 +211,11 @@ export function layerCode(env: LayerEnv, draw: LayerDraw): string[] {
       return fillCode(env, draw);
     case "spriteLayer":
       return spriteLayerCode(env, draw);
+    case "particles":
+      return particlesCode(env, draw);
     case "text":
       return textCode(env, draw);
     default:
-      throw new CompileFailure(draw.node.id, `${draw.node.type} cannot be compiled yet`);
+      throw new CompileFailure(draw.node.id, `${draw.node.type} is not a drawable layer`);
   }
 }

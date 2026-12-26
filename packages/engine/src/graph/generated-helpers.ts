@@ -4,13 +4,47 @@ export type HelperName =
   | "smoothstep"
   | "remap"
   | "distance"
+  | "hash"
+  | "lerp"
   | "noise"
   | "mixColor"
   | "gradient"
   | "glyphAt"
-  | "drawArt";
+  | "drawArt"
+  | "fallParticles"
+  | "riseParticles"
+  | "driftParticles"
+  | "twinkleParticles";
 
 type Helper = { readonly requires: readonly HelperName[]; readonly source: string };
+
+function particleHelper(name: string, position: string): Helper {
+  return {
+    requires: ["hash"],
+    source: `function ${name}(grid, ctx, count, seed, glyphs, speed, left, right, top, bottom, color) {
+  const x0 = left * ctx.cols;
+  const x1 = right * ctx.cols;
+  const y0 = top * ctx.rows;
+  const y1 = bottom * ctx.rows;
+  const w = x1 - x0;
+  const h = y1 - y0;
+  if (w <= 0 || h <= 0) return;
+  for (let i = 0; i < count; i++) {
+    const r1 = hash(i, seed, 0);
+    const r2 = hash(i, seed, 1);
+    const r3 = hash(i, seed, 2);
+    ${position}
+    const column = Math.floor(x);
+    const row = Math.floor(y);
+    if (column >= 0 && column < ctx.cols && row >= 0 && row < ctx.rows) {
+      const index = row * ctx.cols + column;
+      grid.chars[index] = glyphs[Math.floor(r3 * glyphs.length)];
+      grid.fg[index] = color;
+    }
+  }
+}`,
+  };
+}
 
 const HELPERS: { readonly [N in HelperName]: Helper } = {
   finite: {
@@ -49,20 +83,24 @@ const HELPERS: { readonly [N in HelperName]: Helper } = {
   return Math.sqrt(dx * dx + dy * dy);
 }`,
   },
-  noise: {
+  hash: {
     requires: [],
     source: `function hash(i, j, k) {
   let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1103515245);
   h = h ^ (h >>> 16);
   return (h >>> 0) / 4294967296;
-}
-
-function lerp(a, b, t) {
+}`,
+  },
+  lerp: {
+    requires: [],
+    source: `function lerp(a, b, t) {
   return a + (b - a) * t;
-}
-
-function noise(x, y, z) {
+}`,
+  },
+  noise: {
+    requires: ["hash", "lerp"],
+    source: `function noise(x, y, z) {
   const fx0 = Math.floor(x);
   const fy0 = Math.floor(y);
   const fz0 = Math.floor(z);
@@ -141,6 +179,33 @@ function noise(x, y, z) {
   }
 }`,
   },
+  fallParticles: particleHelper(
+    "fallParticles",
+    `const v = speed * (4 + 8 * r3);
+    const t = r2 + ctx.time * v / h;
+    const x = x0 + r1 * w;
+    const y = y0 + (t - Math.floor(t)) * h;`,
+  ),
+  riseParticles: particleHelper(
+    "riseParticles",
+    `const v = speed * (4 + 8 * r3);
+    const t = r2 + ctx.time * v / h;
+    const x = x0 + r1 * w + Math.sin(ctx.time * 2 + r3 * 2 * Math.PI);
+    const y = y1 - (t - Math.floor(t)) * h;`,
+  ),
+  driftParticles: particleHelper(
+    "driftParticles",
+    `const v = speed * (4 + 8 * r3);
+    const t = r1 + ctx.time * v / w;
+    const x = x0 + (t - Math.floor(t)) * w;
+    const y = y0 + r2 * h + Math.sin(ctx.time + r3 * 2 * Math.PI);`,
+  ),
+  twinkleParticles: particleHelper(
+    "twinkleParticles",
+    `if (!(Math.sin(ctx.time * speed * (1 + r3) * 3 + r1 * 2 * Math.PI) > 0)) continue;
+    const x = x0 + r1 * w;
+    const y = y0 + r2 * h;`,
+  ),
 };
 
 const HELPER_ORDER: readonly HelperName[] = [
@@ -149,11 +214,17 @@ const HELPER_ORDER: readonly HelperName[] = [
   "smoothstep",
   "remap",
   "distance",
+  "hash",
+  "lerp",
   "noise",
   "mixColor",
   "gradient",
   "glyphAt",
   "drawArt",
+  "fallParticles",
+  "riseParticles",
+  "driftParticles",
+  "twinkleParticles",
 ];
 
 export function renderHelpers(used: ReadonlySet<HelperName>): string[] {
