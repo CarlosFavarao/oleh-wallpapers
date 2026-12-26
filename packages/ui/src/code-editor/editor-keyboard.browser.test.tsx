@@ -58,8 +58,12 @@ it("tells keyboard users how Tab behaves through aria-describedby", async () => 
 
   const input = document.activeElement as HTMLElement;
   const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
-  expect(hint?.textContent).toMatch(/^Tab leaves the editor\. Press Ctrl\+M to indent with Tab\./);
-  expect(hint?.getAttribute("data-visible")).toBe("true");
+  await waitFor(() => {
+    expect(hint?.textContent).toMatch(
+      /^Tab leaves the editor\. Press Ctrl\+M to indent with Tab\./,
+    );
+    expect(hint?.getAttribute("data-visible")).toBe("true");
+  });
 });
 
 it("indents with Tab after typing, and Ctrl+M switches back to leaving", async () => {
