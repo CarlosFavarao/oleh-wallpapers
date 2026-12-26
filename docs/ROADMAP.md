@@ -14,7 +14,7 @@ Como usar:
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
 | **Último PR mergeado** | #50 · `feat(wallpapers): rebuild the aquarium as a scene graph` |
-| **Em andamento** | Fechamento do M4: roteiro do operador |
+| **Em andamento** | Fechamento do M4: aguardando o roteiro do Windows (`docs/plans/M4.md`) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
