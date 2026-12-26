@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #43 · `feat(engine): compile scene graphs to grid mode` |
-| **Em andamento** | M4-10 (cena-demo, aprovada, último ajuste de arte), M4-07 (painel de sprites, ajustes do review), M4-06 (grupos) |
+| **Último PR mergeado** | #44 · `feat(wallpapers): add the lighthouse storm scene` |
+| **Em andamento** | M4-07 (PR #45), M4-06 (grupos, correções do review) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -218,7 +218,7 @@ Como usar:
 ### packages/wallpapers
 
 - [ ] Aquário refeito como cena, com até 25 nós visíveis e sprites coloridos
-- [ ] Cena-demo original em código, com fonte de 8 px, sprites e brilho, no nível de detalhe das referências
+- [x] Cena-demo original em código, com fonte de 8 px, sprites e brilho, no nível de detalhe das referências
 
 ### Verificação
 
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-05 (#43) e M4-10 (#44) integrados; M4-07 em PR (#45). Compilador de cena aprovado de novo depois da taxa por porta: 3000 cenas aleatórias iguais a uma referência por célula. Cena-demo Lighthouse: quatro rodadas de arte sobre capturas do renderer real (farol, casa e rocha com glifos que seguem a forma, céu sem linhas de varredura, mar sem listras, relâmpago localizado, espuma quebrada), p95 de 5,7 ms em 400×135, sem sprites porque a prévia ainda não os passava; entrou nos exemplos do playground. Painel de sprites: o review achou que o limite de 5 MB contava só os sprites e não o pacote inteiro; corrigido e provado no byte exato. Grupos (M4-06): o review achou colisão de uma entrada chamada `group` com o valor do nó (a spec passou a reservar o nome), grafos hostis de 10 s na thread principal e constantes sintetizadas que quebravam a equivalência; correções pedidas, junto com erros por instância e `graphRates` com grupos para o M4-08. |
 | 2026-12-26 | M4-03 integrado (#42): `imageToSprite` com filtro de área ponderado por alfa, modo meio-bloco e modo ASCII por luminância, limite de 200 linhas que reduz as colunas. M4-05 aprovado no review sem problemas: saída 1.1 byte a byte igual em mais de 1000 grafos aleatórios, sem caminho de injeção, cena com 200 partículas e 6 sprites a 3,9 ms de p95 em 480×135. O review achou um bug do M4-04: a taxa era por nó e não por porta (`wander.y` virava por célula quando só `x` era); a correção entrou no M4-05. A spec ganhou o limite de 1024 camadas desenhadas por cena. Cena-demo (M4-10): farol na tempestade a 4 ms de p95 em 400×135; capturas mostraram que farol e rocha liam como pixel art, então foi pedida uma rodada de glifos que seguem a forma, e o Lighthouse entra nos exemplos do playground. |
 | 2026-12-26 | M4-04 (#40) e M4-02 (#41) integrados. Contrato de cena: `graphVersion: 2`, catálogo de camadas, movimento e partículas, `graphRates` com erro `depends on the cell` por porta, nomes de sprite validados, fuzz dirigido de 10 mil mutações. Brilho: passada MRT + desfoque separável em meia resolução, +0,48 ms de GPU em 1080p e +1,8 ms em 4K (RX 580), pixels idênticos com `glow: 0`, recuo para desenho direto se o framebuffer não fecha. Cena-demo (M4-10) despachada em Opus pela direção de arte. |
 | 2026-12-26 | M4-01 integrado (#39): sprites no pacote (`sprites/<nome>.json`, até 32, 1,5 MB cada), validados no `readPackage` e de novo no schema da mensagem `load` do Worker; `ctx.sprites` congelado e `grid.sprite` com transparência, corte, `flip` e `tint`. O review achou que 400×200 não cabia em 512 KB: a spec subiu para 1,5 MB por arquivo. O review do M4-04 achou que as saídas do nó `sprite` são por célula mesmo sem ligação: a seção Taxa da spec passou a dizer isso. |
