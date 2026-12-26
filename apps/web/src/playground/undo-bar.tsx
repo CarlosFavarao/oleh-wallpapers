@@ -1,5 +1,5 @@
 import { Button } from "@oleh-wallpapers/ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./undo-bar.module.css";
 
 export const UNDO_BAR_MS = 6000;
@@ -12,6 +12,7 @@ export type UndoBarProps = {
 };
 
 export function UndoBar({ message, onUndo, onDismiss, durationMs = UNDO_BAR_MS }: UndoBarProps) {
+  const messageId = useId();
   const bar = useRef<HTMLDivElement>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -51,8 +52,10 @@ export function UndoBar({ message, onUndo, onDismiss, durationMs = UNDO_BAR_MS }
         dismissWithFocus();
       }}
     >
-      <p className={styles.text}>{message}</p>
-      <Button ref={undoButton} onClick={onUndo}>
+      <p id={messageId} className={styles.text}>
+        {message}
+      </p>
+      <Button ref={undoButton} onClick={onUndo} aria-describedby={messageId}>
         Undo
       </Button>
     </div>
