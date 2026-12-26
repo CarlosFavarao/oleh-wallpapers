@@ -18,6 +18,10 @@ export const SCENE_NODE_TYPES = [
 
 export type SceneNodeType = (typeof SCENE_NODE_TYPES)[number];
 
+export const GROUP_NODE_TYPES = ["groupInput", "groupOutput", "group"] as const;
+
+export type GroupNodeType = (typeof GROUP_NODE_TYPES)[number];
+
 const BASE_NODE_TYPES = [
   "cell",
   "time",
@@ -58,12 +62,16 @@ const BASE_NODE_TYPES = [
   "output",
 ] as const;
 
-export const NODE_TYPES = [...BASE_NODE_TYPES, ...SCENE_NODE_TYPES] as const;
+export const NODE_TYPES = [...BASE_NODE_TYPES, ...SCENE_NODE_TYPES, ...GROUP_NODE_TYPES] as const;
 
 export type NodeType = (typeof NODE_TYPES)[number];
 
 export function isSceneNodeType(type: NodeType): type is SceneNodeType {
   return (SCENE_NODE_TYPES as readonly NodeType[]).includes(type);
+}
+
+export function isGroupNodeType(type: NodeType): type is GroupNodeType {
+  return (GROUP_NODE_TYPES as readonly NodeType[]).includes(type);
 }
 
 const MIN_PARTICLES = 1;
@@ -138,7 +146,7 @@ export type OutputSpec = {
   readonly dependsOn?: readonly string[];
 };
 
-export type NodeCategory = "source" | "math" | "color" | "char" | "layer" | "motion";
+export type NodeCategory = "source" | "math" | "color" | "char" | "layer" | "motion" | "group";
 
 export type NodeSpec = {
   readonly type: NodeType;
@@ -198,7 +206,7 @@ function spec(
     type,
     label: labelOf(type),
     category,
-    graphVersion: isSceneNodeType(type) ? 2 : 1,
+    graphVersion: isSceneNodeType(type) || isGroupNodeType(type) ? 2 : 1,
     inputs: parts.inputs ?? [],
     values: parts.values ?? [],
     outputs: parts.outputs ?? [],
@@ -427,6 +435,22 @@ export const NODE_CATALOG: { readonly [T in NodeType]: NodeSpec } = {
     outputs: [
       output("x", "number", ["x", "radius", "speed"]),
       output("y", "number", ["y", "radius", "speed"]),
+    ],
+  }),
+  groupInput: spec("groupInput", "group", {}),
+  groupOutput: spec("groupOutput", "group", {}),
+  group: spec("group", "group", {
+    values: [
+      {
+        kind: "text",
+        name: "group",
+        label: "Group",
+        default: "",
+        minCodePoints: 1,
+        maxCodePoints: 32,
+        maxLines: 1,
+        required: true,
+      },
     ],
   }),
 };

@@ -1,8 +1,10 @@
 import { assert, describe, expect, it } from "vitest";
+import { NODE_CATALOG, NODE_TYPES } from "./catalog";
 import { compileGraph } from "./compile-graph";
 import { CompileFailure } from "./compile-shared";
 import { manifestWith } from "./compile-test-helpers";
 import { emitNode } from "./emit-node";
+import type { GraphNode, NodeId } from "./graph";
 import { compileScene, sceneGraph } from "./scene-test-helpers";
 
 const FRAME_SIGNATURE = "export function frame(ctx, state, grid) {";
@@ -224,5 +226,24 @@ describe("compileGraph for scene graphs", () => {
         isWired: () => false,
       }),
     ).toThrow(CompileFailure);
+  });
+
+  it("returns the parts of every node whose outputs name a dependsOn", () => {
+    const types = NODE_TYPES.filter((type) =>
+      NODE_CATALOG[type].outputs.some((output) => output.dependsOn !== undefined),
+    );
+    expect(types).toEqual(["pingpong", "wander"]);
+    for (const type of types) {
+      const node: GraphNode = { id: "n" as NodeId, type, position: { x: 0, y: 0 } };
+      const code = emitNode({
+        node,
+        index: 0,
+        manifest: manifestWith(),
+        scope: { tables: [], helpers: new Set<never>() },
+        input: () => "0",
+        isWired: () => false,
+      });
+      expect(code.parts, type).toBeDefined();
+    }
   });
 });

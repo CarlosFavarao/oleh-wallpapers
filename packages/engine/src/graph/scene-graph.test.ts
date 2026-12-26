@@ -60,11 +60,6 @@ describe("scene graphs", () => {
     expect(validateGraph(parsed(sceneJson()), manifest())).toEqual([]);
   });
 
-  it("refuses groups for now", () => {
-    const errors = parseErrors({ ...sceneJson(), groups: [] });
-    expect(errors[0]).toMatchObject({ path: "groups", message: "is not supported yet" });
-  });
-
   it("flags a scene node in a version 1 graph at the node", () => {
     const graph = parsed({ ...sceneJson(), graphVersion: 1 });
     const errors = validateGraph(graph, manifest());

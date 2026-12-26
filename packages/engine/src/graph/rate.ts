@@ -1,5 +1,6 @@
 import { findOutput } from "./catalog";
-import type { Graph } from "./graph";
+import { expandGroups } from "./expand";
+import type { Graph, NodeId } from "./graph";
 
 export type Rate = "frame" | "cell";
 
@@ -11,12 +12,14 @@ const CELL_RATE_PORTS: ReadonlySet<string> = new Set(["x", "y", "u", "v"]);
 
 type Source = { readonly node: string; readonly port: string; readonly input: string };
 
-export function graphRates(graph: Graph): GraphRates {
+export function flatGraphRates(graph: Graph): GraphRates {
   const types = new Map(graph.nodes.map((node) => [node.id as string, node.type]));
-  const incoming = new Map<string, readonly Source[]>();
+  const incoming = new Map<string, Source[]>();
   for (const edge of graph.edges) {
     const source = { ...edge.from, input: edge.to.port, node: edge.from.node as string };
-    incoming.set(edge.to.node, [...(incoming.get(edge.to.node) ?? []), source]);
+    const list = incoming.get(edge.to.node);
+    if (list) list.push(source);
+    else incoming.set(edge.to.node, [source]);
   }
   const resolved = new Map<string, Rate>();
   const visiting = new Set<string>();
@@ -49,4 +52,16 @@ export function graphRates(graph: Graph): GraphRates {
   }
 
   return portRate;
+}
+
+export function graphRates(graph: Graph): GraphRates {
+  const { flat } = expandGroups(graph);
+  const rates = flatGraphRates(flat.graph);
+  const known = new Set<string>(graph.nodes.map((node) => node.id));
+  return (node, port) => {
+    if (!known.has(node)) return "frame";
+    const resolution = flat.resolve({ node: node as NodeId, port });
+    if (resolution.kind === "ref") return rates(resolution.ref.node, resolution.ref.port);
+    return resolution.kind === "none" ? "none" : "frame";
+  };
 }
