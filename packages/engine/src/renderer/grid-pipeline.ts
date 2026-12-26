@@ -1,5 +1,6 @@
 import type { GridSize } from "../grid-buffers";
-import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
+import { createTexture, linkFullScreenProgram } from "./gl-program";
+import { FRAGMENT_SHADER } from "./shaders";
 
 export type GridDraw = {
   canvasSize: { width: number; height: number };
@@ -19,43 +20,6 @@ type TextureFormat = {
   type: number;
 };
 
-function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error("Could not create shader");
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(`Shader compile failed: ${gl.getShaderInfoLog(shader)}`);
-  }
-  return shader;
-}
-
-function link(gl: WebGL2RenderingContext): WebGLProgram {
-  const program = gl.createProgram();
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(`Program link failed: ${gl.getProgramInfoLog(program)}`);
-  }
-  return program;
-}
-
-function createTexture(gl: WebGL2RenderingContext, unit: number): WebGLTexture {
-  const texture = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0 + unit);
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return texture;
-}
-
 const UNITS = { atlas: 0, slots: 1, fg: 2, bg: 3 } as const;
 
 export class GridPipeline {
@@ -71,7 +35,7 @@ export class GridPipeline {
   constructor(private gl: WebGL2RenderingContext) {
     this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.program = link(gl);
+    this.program = linkFullScreenProgram(gl, FRAGMENT_SHADER);
     this.atlasTexture = createTexture(gl, UNITS.atlas);
     this.slotsTexture = createTexture(gl, UNITS.slots);
     this.fgTexture = createTexture(gl, UNITS.fg);
