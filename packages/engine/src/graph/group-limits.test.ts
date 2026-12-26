@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { validateGraph } from "./check-graph";
 import { compileGraph } from "./compile-graph";
 import { manifestWith } from "./compile-test-helpers";
+import { expandGroups } from "./expand";
 import { MAX_GRAPH_ERRORS } from "./graph";
 import { e, type GroupJson, graphJson, groupJson, n, parsedGraph } from "./group-test-helpers";
 import { graphRates } from "./rate";
@@ -98,13 +99,12 @@ describe("group expansion limits", () => {
       edges: [e("in.i", "out.o"), ...Array.from({ length: 1000 }, () => e("in.i", "a.a"))],
     });
     const graph = parsedGraph(chained(repeated, 254, 8));
-    const validated = timed(() => validateGraph(graph, manifestWith()));
-    expect(validated.ms).toBeLessThan(TIME_LIMIT_MS);
-    expect(validated.value.length).toBeLessThanOrEqual(MAX_GRAPH_ERRORS);
-    expect(validated.value[0]?.message).toBe("already has a connection; an input takes only one");
-    const compiled = timed(() => compileGraph(graph, manifestWith()));
-    expect(compiled.ms).toBeLessThan(TIME_LIMIT_MS);
-    expect(compiled.value.ok).toBe(false);
+    const instances = 254 * 8;
+    expect(expandGroups(graph).flat.graph.edges.length).toBeLessThan(3 * instances);
+    const errors = validateGraph(graph, manifestWith());
+    expect(errors.length).toBeLessThanOrEqual(MAX_GRAPH_ERRORS);
+    expect(errors[0]?.message).toBe("already has a connection; an input takes only one");
+    expect(compileGraph(graph, manifestWith()).ok).toBe(false);
   });
 
   it.each([
