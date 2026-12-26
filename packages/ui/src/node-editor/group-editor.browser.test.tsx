@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { FISH_SCENE_GRAPH } from "./sample-graphs";
+import { FISH_SCENE_GRAPH, SPEC_EXAMPLE_GRAPH } from "./sample-graphs";
 import { graphOf, mountEditor } from "./test-support";
 
 const FISH = graphOf(FISH_SCENE_GRAPH);
@@ -36,7 +36,11 @@ it("groups the selection in one edit and undoes it in one step", async () => {
   expect(grouped.groups).toHaveLength(1);
   expect(grouped.nodes.map((node) => node.id)).toContain("group");
   expect(grouped.nodes.map((node) => node.id)).not.toContain("swim");
-  expect(await screen.findByRole("group", { name: "Group node, 1 input connected" })).toBeTruthy();
+  expect(
+    await screen.findByRole("group", {
+      name: "Group group, 1 input connected, press Enter to open",
+    }),
+  ).toBeTruthy();
   expect(document.activeElement?.getAttribute("data-id")).toBe("group");
 
   await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
@@ -76,7 +80,7 @@ it("adds another use of a group from the palette", async () => {
   const { lastGraph } = mountEditor(FISH);
   await selectNodes(THREE);
   await userEvent.click(await screen.findByRole("button", { name: "Group selection" }));
-  await screen.findByRole("group", { name: "Group node, 1 input connected" });
+  await screen.findByRole("group", { name: "Group group, 1 input connected, press Enter to open" });
   await userEvent.click(screen.getByRole("button", { name: "Add node" }));
   await userEvent.type(await screen.findByRole("combobox", { name: "Search nodes" }), "group");
   const option = await screen.findByRole("option", { name: "Group (group)" });
@@ -84,7 +88,38 @@ it("adds another use of a group from the palette", async () => {
   await userEvent.keyboard("{Enter}");
   await waitFor(() => expect(lastGraph().nodes.at(-1)?.id).toBe("group-2"));
   expect(lastGraph().nodes.at(-1)?.values).toEqual({ group: "group" });
-  expect(await screen.findByRole("group", { name: "Group node, 0 inputs connected" })).toBeTruthy();
+  expect(
+    await screen.findByRole("group", {
+      name: "Group group, 0 inputs connected, press Enter to open",
+    }),
+  ).toBeTruthy();
+});
+
+it("offers no groups in a graph of version 1", async () => {
+  const { onChange } = mountEditor(graphOf(SPEC_EXAMPLE_GRAPH));
+  await selectNodes(["Sin node, 1 input connected", "Remap node, 1 input connected"]);
+  expect(screen.queryByRole("button", { name: "Group selection" })).toBeNull();
+  await userEvent.keyboard("{Control>}g{/Control}");
+  expect(onChange).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Add node" }));
+  const list = await screen.findByRole("listbox", { name: "Nodes" });
+  expect([...list.querySelectorAll("legend")].map((legend) => legend.textContent)).not.toContain(
+    "Groups",
+  );
+});
+
+it("puts the focus back on the canvas when undo removes the focused node", async () => {
+  const { lastGraph } = mountEditor(FISH);
+  await userEvent.click(await screen.findByRole("button", { name: "Add node" }));
+  await userEvent.type(await screen.findByRole("combobox", { name: "Search nodes" }), "Sin");
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() => expect(document.activeElement?.getAttribute("data-id")).toBe("sin"));
+  await userEvent.keyboard("{Control>}z{/Control}");
+  await waitFor(() => expect(lastGraph()).toEqual(FISH));
+  await waitFor(() => {
+    const stage = document.querySelector('[data-part="node-editor"] [tabindex="-1"]');
+    expect(document.activeElement).toBe(stage);
+  });
 });
 
 it("types the output of a group node by its definition", async () => {

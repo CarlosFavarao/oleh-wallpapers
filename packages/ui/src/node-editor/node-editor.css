@@ -267,13 +267,35 @@
   background: var(--color-accent);
 }
 
+[data-part="trail"] ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-part="trail"] li + li::before {
+  content: "›";
+  margin-right: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+[data-part="trail"] li {
+  display: flex;
+  align-items: center;
+}
+
+[data-part="trail-current"] {
+  padding: 0 var(--space-2);
+  font: italic 400 var(--text-lg) / 1.2 var(--font-display);
+}
+
 [data-part="editor-notice"] {
-  position: absolute;
-  top: 56px;
-  left: var(--space-3);
-  z-index: 5;
   box-sizing: border-box;
-  max-width: min(420px, calc(100% - 96px));
+  max-width: 420px;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
