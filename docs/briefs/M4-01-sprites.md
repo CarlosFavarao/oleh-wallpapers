@@ -50,7 +50,7 @@ Um `.oleh` com `sprites/<nome>.json` abre, valida cada sprite na fronteira, e o 
   - `encodeSprite(sprite)`, que volta ao formato de arquivo para o `writePackage`.
   - Os erros dizem o arquivo e o caminho do campo, no mesmo estilo dos erros de manifest e grafo.
 - **`package/`:**
-  - `readPackage` aceita a pasta `sprites/`, só com `<nome>.json` de nome válido, até 32 arquivos de até 512 KB cada.
+  - `readPackage` aceita a pasta `sprites/`, só com `<nome>.json` de nome válido, até 32 arquivos de até 1,5 MB cada (a spec subiu de 512 KB no review: 400×200 não cabia).
   - O resultado traz os sprites decodificados, junto com manifest e grafo.
   - `writePackage` grava os sprites de volta. Um pacote lido e regravado preserva os sprites byte a byte, se o JSON vier na forma canônica do `encodeSprite`.
   - Os limites de 5 MB do pacote continuam valendo.

@@ -176,7 +176,7 @@ Qualquer caractere do Plano Multilíngue Básico funciona. O runtime rasteriza c
 
 ## Sprites (API 1.2)
 
-Um sprite é um desenho colorido de até 400×200 células que o wallpaper desenha onde quiser. Fica no pacote em `sprites/<nome>.json`, com nome `^[a-z0-9][a-z0-9-]{0,31}$`. São até 32 sprites, e cada arquivo tem até 512 KB. O editor cria sprites a partir de imagens PNG; o pacote guarda só o JSON.
+Um sprite é um desenho colorido de até 400×200 células que o wallpaper desenha onde quiser. Fica no pacote em `sprites/<nome>.json`, com nome `^[a-z0-9][a-z0-9-]{0,31}$`. São até 32 sprites, e cada arquivo tem até 1,5 MB (um sprite de 400×200 com `fg` e `bg` ocupa cerca de 1,2 MB). O limite de 5 MB do pacote continua valendo. O editor cria sprites a partir de imagens PNG; o pacote guarda só o JSON.
 
 ```json
 {
