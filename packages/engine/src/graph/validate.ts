@@ -181,6 +181,21 @@ function checkRates(
   });
 }
 
+function checkSpriteNames(graph: Graph, spriteNames: ReadonlySet<string>): GraphError[] {
+  return graph.nodes.flatMap((node, index) => {
+    const name = node.values?.sprite;
+    if (node.type !== "spriteLayer" || typeof name !== "string" || spriteNames.has(name)) return [];
+    return [
+      {
+        node: node.id,
+        port: "sprite",
+        path: `nodes.${index}.values.sprite`,
+        message: `refers to the sprite "${name}", which is not in the package`,
+      },
+    ];
+  });
+}
+
 function checkCycles(graph: Graph): GraphError[] {
   const outgoing = new Map<string, number[]>();
   graph.edges.forEach((edge, index) => {
@@ -227,7 +242,11 @@ function byGraphOrder(a: GraphError, b: GraphError): number {
   return groupA - groupB || indexA - indexB;
 }
 
-export function validateGraph(graph: Graph, manifest: Manifest): GraphError[] {
+export function validateGraph(
+  graph: Graph,
+  manifest: Manifest,
+  spriteNames: readonly string[] = [],
+): GraphError[] {
   const nodes: Nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const wired = new Set<string>();
   const errors = [
@@ -235,6 +254,7 @@ export function validateGraph(graph: Graph, manifest: Manifest): GraphError[] {
     ...checkNodeVersions(graph),
     ...checkRequiredValues(graph),
     ...checkSpriteLayers(graph),
+    ...checkSpriteNames(graph, new Set(spriteNames)),
     ...checkOutputCount(graph),
     ...graph.edges.flatMap((edge, index) => checkEdge(edge, index, nodes, manifest, wired)),
     ...checkCycles(graph),
