@@ -10,13 +10,20 @@ function host(): HTMLElement {
   return element;
 }
 
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
 async function addHiddenSin(): Promise<void> {
   await userEvent.click(await screen.findByRole("button", { name: "Add node" }));
   await userEvent.type(await screen.findByRole("combobox", { name: "Search nodes" }), "sin");
   const option = await screen.findByRole("option", { name: /sin/i });
   host().inert = true;
   option.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-  await waitFor(() => expect(document.querySelectorAll(".react-flow__node")).toHaveLength(9));
+  await waitFor(() => {
+    const added = document.querySelector<HTMLElement>('.react-flow__node[data-id="sin-2"]');
+    expect(added?.style.visibility).toBe("visible");
+  });
+  await nextFrame();
+  await nextFrame();
 }
 
 const selectedIds = () =>
@@ -46,7 +53,8 @@ it("does not pull focus back to the added node after the user chose another node
   const focused: (string | null)[] = [];
   const record = (event: FocusEvent) =>
     focused.push((event.target as Element).getAttribute("data-id"));
-  document.addEventListener("focusin", record);
+  const startRecording = () => document.addEventListener("focusin", record);
+  document.addEventListener("pointerdown", startRecording, { capture: true, once: true });
   host().inert = false;
   await userEvent.click(document.querySelector('.react-flow__node[data-id="wave"]') as Element);
   await userEvent.click(screen.getByRole("button", { name: "Add node" }));
