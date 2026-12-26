@@ -1,15 +1,14 @@
-import {
-  type Graph,
-  type GraphError,
-  type GraphNode,
-  type GraphRates,
-  type Manifest,
-  type NodeSpec,
-  outputType,
-  type PortType,
+import type {
+  Graph,
+  GraphError,
+  GraphNode,
+  GraphRates,
+  Manifest,
+  NodeSpec,
+  PortType,
 } from "@oleh-wallpapers/engine";
 import type { Edge, Node } from "@xyflow/react";
-import { connectedInputs, isPermanentNode, specOf } from "./graph-ops";
+import { connectedInputs, isPermanentNode, outputTypeOf, specOf } from "./graph-ops";
 
 export type ValueSummary = { readonly label: string; readonly text: string };
 
@@ -93,13 +92,15 @@ export function buildNodes(
 ): FlowNode[] {
   const before = new Map(previous.map((node) => [node.id, node]));
   return graph.nodes.map((node): FlowNode => {
-    const spec = specOf(node);
+    const spec = specOf(node, graph);
     const wired = new Set(
       graph.edges.filter((edge) => edge.to.node === node.id).map((edge) => edge.to.port),
     );
     const last = before.get(node.id);
     const outputTypes: Record<string, PortType | null> = {};
-    for (const out of spec.outputs) outputTypes[out.name] = outputType(node, out.name, manifest);
+    for (const out of spec.outputs) {
+      outputTypes[out.name] = outputTypeOf(graph, node, out.name, manifest);
+    }
     const own = nodeErrors(errors, node.id);
     const messages = own.map(errorLine);
     return {

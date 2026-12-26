@@ -267,6 +267,22 @@
   background: var(--color-accent);
 }
 
+[data-part="editor-notice"] {
+  position: absolute;
+  top: 56px;
+  left: var(--space-3);
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: min(420px, calc(100% - 96px));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+  color: var(--color-text);
+  font: var(--text-sm) / 1.4 var(--font-body);
+}
+
 [data-part="palette"] {
   position: absolute;
   top: 56px;

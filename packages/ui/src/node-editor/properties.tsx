@@ -289,7 +289,7 @@ export function Properties({
       </section>
     );
   }
-  const spec = specOf(node);
+  const spec = specOf(node, graph);
   const own = nodeErrors(errors, node.id);
   const messages = own.map(errorLine);
   const portErrors = portErrorsOf(own);

@@ -1,11 +1,17 @@
 import {
+  type GroupId,
   NODE_CATALOG,
   type NodeCategory,
-  type NodeSpec,
   type NodeType,
 } from "@oleh-wallpapers/engine";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import styles from "./layout.module.css";
+
+export type NodeChoice = { readonly type: NodeType; readonly group?: GroupId };
+
+export type PaletteGroupEntry = { readonly id: GroupId; readonly name: string };
+
+type PaletteItem = { readonly key: string; readonly label: string; readonly choice: NodeChoice };
 
 const CATEGORIES: readonly { readonly id: NodeCategory; readonly label: string }[] = [
   { id: "source", label: "Sources" },
@@ -14,6 +20,7 @@ const CATEGORIES: readonly { readonly id: NodeCategory; readonly label: string }
   { id: "char", label: "Character" },
   { id: "layer", label: "Layers" },
   { id: "motion", label: "Motion" },
+  { id: "group", label: "Groups" },
 ];
 
 const HIDDEN: ReadonlySet<NodeType> = new Set([
@@ -24,43 +31,68 @@ const HIDDEN: ReadonlySet<NodeType> = new Set([
   "groupOutput",
 ]);
 
-type Group = { readonly id: NodeCategory; readonly label: string; readonly specs: NodeSpec[] };
+type Group = { readonly id: NodeCategory; readonly label: string; readonly items: PaletteItem[] };
 
-export function paletteGroups(query: string, graphVersion: 1 | 2 = 1): readonly Group[] {
+function catalogItems(graphVersion: 1 | 2): (PaletteItem & { category: NodeCategory })[] {
+  return Object.values(NODE_CATALOG)
+    .filter((spec) => !HIDDEN.has(spec.type) && spec.graphVersion <= graphVersion)
+    .map((spec) => ({
+      key: spec.type,
+      label: spec.label,
+      category: spec.category,
+      choice: { type: spec.type },
+    }));
+}
+
+export function paletteGroups(
+  query: string,
+  graphVersion: 1 | 2 = 1,
+  usable: readonly PaletteGroupEntry[] = [],
+): readonly Group[] {
   const needle = query.trim().toLowerCase();
-  const available = Object.values(NODE_CATALOG).filter(
-    (spec) =>
-      !HIDDEN.has(spec.type) &&
-      spec.graphVersion <= graphVersion &&
-      (needle === "" ||
-        spec.label.toLowerCase().includes(needle) ||
-        spec.type.toLowerCase().includes(needle)),
+  const available = [
+    ...catalogItems(graphVersion),
+    ...usable.map((entry) => ({
+      key: `group:${entry.id}`,
+      label: `${entry.name} (group)`,
+      category: "group" as const,
+      choice: { type: "group" as const, group: entry.id },
+    })),
+  ].filter(
+    (item) =>
+      needle === "" ||
+      item.label.toLowerCase().includes(needle) ||
+      item.choice.type.toLowerCase().includes(needle),
   );
   return CATEGORIES.map((category) => ({
     ...category,
-    specs: available.filter((spec) => spec.category === category.id),
-  })).filter((group) => group.specs.length > 0);
+    items: available.filter((item) => item.category === category.id),
+  })).filter((group) => group.items.length > 0);
 }
 
 const KEEP_SCROLL = { preventScroll: true };
 
 export type PaletteProps = {
   readonly graphVersion: 1 | 2;
-  readonly onAdd: (type: NodeType) => void;
+  readonly groups: readonly PaletteGroupEntry[];
+  readonly onAdd: (choice: NodeChoice) => void;
   readonly onClose: () => void;
 };
 
-export function Palette({ graphVersion, onAdd, onClose }: PaletteProps) {
+export function Palette({ graphVersion, groups: usable, onAdd, onClose }: PaletteProps) {
   const id = useId();
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => search.current?.focus(KEEP_SCROLL), []);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const groups = useMemo(() => paletteGroups(query, graphVersion), [query, graphVersion]);
-  const flat = groups.flatMap((group) => group.specs);
+  const groups = useMemo(
+    () => paletteGroups(query, graphVersion, usable),
+    [query, graphVersion, usable],
+  );
+  const flat = groups.flatMap((group) => group.items);
   const current = flat[Math.min(active, flat.length - 1)];
-  const optionId = (type: NodeType) => `${id}-option-${type}`;
-  const activeType = current?.type;
+  const optionId = (key: string) => `${id}-option-${key}`;
+  const activeType = current?.key;
 
   const followActive = useRef(false);
 
@@ -95,7 +127,7 @@ export function Palette({ graphVersion, onAdd, onClose }: PaletteProps) {
       setActive((index) => (Math.min(index, flat.length - 1) + step + flat.length) % flat.length);
     } else if (event.key === "Enter" && current) {
       event.preventDefault();
-      onAdd(current.type);
+      onAdd(current.choice);
     }
   };
 
@@ -108,7 +140,7 @@ export function Palette({ graphVersion, onAdd, onClose }: PaletteProps) {
         aria-label="Search nodes"
         aria-expanded="true"
         aria-controls={`${id}-list`}
-        aria-activedescendant={current ? optionId(current.type) : undefined}
+        aria-activedescendant={current ? optionId(current.key) : undefined}
         aria-autocomplete="list"
         autoComplete="off"
         spellCheck={false}
@@ -126,25 +158,25 @@ export function Palette({ graphVersion, onAdd, onClose }: PaletteProps) {
         {groups.map((group) => (
           <fieldset key={group.id} data-part="palette-section">
             <legend data-part="palette-group">{group.label}</legend>
-            {group.specs.map((spec) => (
+            {group.items.map((item) => (
               <div
-                key={spec.type}
+                key={item.key}
                 tabIndex={-1}
-                id={optionId(spec.type)}
+                id={optionId(item.key)}
                 role="option"
-                aria-selected={spec.type === current?.type}
+                aria-selected={item.key === current?.key}
                 data-part="palette-option"
-                data-active={spec.type === current?.type || undefined}
+                data-active={item.key === current?.key || undefined}
                 onMouseMove={() => {
                   followActive.current = false;
-                  setActive(flat.indexOf(spec));
+                  setActive(flat.indexOf(item));
                 }}
                 onMouseDown={(event) => {
                   event.preventDefault();
-                  onAdd(spec.type);
+                  onAdd(item.choice);
                 }}
               >
-                {spec.label}
+                {item.label}
               </div>
             ))}
           </fieldset>

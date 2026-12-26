@@ -1,11 +1,4 @@
-import {
-  type Graph,
-  graphRates,
-  NODE_CATALOG,
-  type NodeId,
-  type NodeType,
-  type Sprite,
-} from "@oleh-wallpapers/engine";
+import { type GraphNode, graphRates, type NodeId, type Sprite } from "@oleh-wallpapers/engine";
 import {
   Background,
   BackgroundVariant,
@@ -20,7 +13,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../primitives";
 import { buildEdges, buildNodes, edgeId, type FlowNode } from "./flow-model";
 import {
@@ -32,15 +25,18 @@ import {
   moveNodes,
   removeEdges,
   removeNodes,
+  specOf,
 } from "./graph-ops";
+import { createGroup } from "./group-ops";
 import { estimateHeight, type FrameBox, initialFrame, MIN_ZOOM, SUBSET_ZOOM } from "./initial-view";
 import styles from "./layout.module.css";
 import "./node-editor.css";
 import { NodeCard } from "./node-card";
 import { type PlacementBox, placeNode } from "./node-placement";
-import { Palette } from "./palette";
+import { type NodeChoice, Palette } from "./palette";
 import { Properties } from "./properties";
 import type { NodeEditorProps } from "./props";
+import { useEditHistory } from "./use-edit-history";
 
 const NODE_TYPES = { oleh: NodeCard };
 const KEEP_SCROLL = { preventScroll: true };
@@ -73,6 +69,10 @@ function Workspace({
   const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, [], errors));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const usableGroups = useMemo(
+    () => (graph.groups ?? []).map((group) => ({ id: group.id, name: group.name })),
+    [graph.groups],
+  );
   const selected = nodes.filter((node) => node.selected);
   const selectedNode =
     selected.length === 1
@@ -169,13 +169,23 @@ function Workspace({
     setAnnouncement((current) => ({ text, count: current.count + 1 }));
   }, []);
 
-  const commit = useCallback(
-    (next: Graph, message: string) => {
-      onChange(next);
-      announce(message);
-    },
-    [onChange, announce],
-  );
+  const { commit, undo, canUndo } = useEditHistory(graph, onChange, announce);
+  const [refusal, setRefusal] = useState<{ text: string; selection: string } | null>(null);
+  const selection = selected.map((node) => node.id).join("\u0000");
+  const notice = refusal?.selection === selection ? refusal.text : null;
+
+  const groupSelection = useCallback(() => {
+    const ids = new Set(
+      latest.current.nodes.filter((node) => node.selected).map((node) => node.id),
+    );
+    const result = createGroup(latest.current.graph, ids, latest.current.manifest);
+    if (!result.ok) {
+      setRefusal({ text: result.reason, selection: ids.size === 0 ? "" : [...ids].join("\u0000") });
+      return;
+    }
+    pendingFocus.current = result.nodeId;
+    commit(result.graph, `Grouped ${ids.size} nodes into ${result.nodeId}`);
+  }, [commit]);
 
   const onNodesChange = useCallback(
     (changes: NodeChangeset<FlowNode>) => {
@@ -256,7 +266,7 @@ function Workspace({
     commit(next, `Deleted ${parts.join(" and ")}`);
   }, [edges, commit, announce]);
 
-  const addFromPalette = (type: NodeType) => {
+  const addFromPalette = (choice: NodeChoice) => {
     const bounds = stage.current?.getBoundingClientRect();
     const left = bounds?.left ?? 0;
     const top = bounds?.top ?? 0;
@@ -283,18 +293,27 @@ function Workspace({
       width: node.measured?.width ?? NODE_WIDTH,
       height: node.measured?.height ?? estimateHeight(node.data.spec),
     }));
+    const probe: GraphNode = {
+      id: "probe" as NodeId,
+      type: choice.type,
+      position: center,
+      ...(choice.group ? { values: { group: choice.group } } : {}),
+    };
+    const spec = specOf(probe, latest.current.graph);
     const position = placeNode(
       center,
-      { width: NODE_WIDTH, height: estimateHeight(NODE_CATALOG[type]) },
+      { width: NODE_WIDTH, height: estimateHeight(spec) },
       taken,
       visible,
       NODE_GAP,
     );
-    const next = addNode(latest.current.graph, type, position);
+    const next = addNode(latest.current.graph, choice.type, position, {
+      ...(choice.group ? { idBase: choice.group, values: probe.values } : {}),
+    });
     const added = next.nodes.at(-1);
     pendingFocus.current = added?.id ?? null;
     setPaletteOpen(false);
-    commit(next, `Added ${NODE_CATALOG[type].label} node ${added?.id}`);
+    commit(next, `Added ${spec.label} node ${added?.id}`);
   };
 
   const focusStageUnlessInside = () => {
@@ -315,6 +334,14 @@ function Workspace({
       target === stage.current ||
       (target instanceof HTMLElement && target.closest(".react-flow__node") !== null);
     if (onCanvas && (event.key === "Delete" || event.key === "Backspace")) deleteSelection();
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      undo();
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "g") {
+      event.preventDefault();
+      groupSelection();
+    }
     if (event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "a") {
       event.preventDefault();
       setPaletteOpen(true);
@@ -344,11 +371,22 @@ function Workspace({
           if (target.matches(":focus-visible")) touchView();
         }}
       >
-        <div className={styles.addNode}>
+        <div className={styles.toolbar}>
           <Button ref={addButton} onClick={() => setPaletteOpen(true)}>
             Add node
           </Button>
+          <Button disabled={selected.length < 2} onClick={groupSelection}>
+            Group selection
+          </Button>
+          <Button disabled={!canUndo} onClick={undo}>
+            Undo
+          </Button>
         </div>
+        {notice ? (
+          <p data-part="editor-notice" role="status">
+            {notice}
+          </p>
+        ) : null}
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -396,6 +434,7 @@ function Workspace({
         {paletteOpen ? (
           <Palette
             graphVersion={graph.graphVersion}
+            groups={usableGroups}
             onAdd={addFromPalette}
             onClose={closePalette}
           />
