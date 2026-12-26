@@ -28,6 +28,7 @@ export function initialFrame(
   boxes: readonly FrameBox[],
   size: { width: number; height: number },
   padding: FramePadding,
+  smallestWholeZoom = MIN_ZOOM,
 ): readonly string[] | null {
   const output = boxes.find((box) => box.isOutput);
   if (!output || boxes.length === 0) return null;
@@ -40,7 +41,7 @@ export function initialFrame(
   const top = Math.min(...boxes.map((box) => box.y));
   const bottom = Math.max(...boxes.map((box) => box.y + box.height));
   const wholeZoom = Math.min(availableWidth / (right - left), availableHeight / (bottom - top));
-  if (wholeZoom >= MIN_ZOOM) return null;
+  if (wholeZoom >= smallestWholeZoom) return null;
 
   const windowWidth = availableWidth / SUBSET_ZOOM;
   const windowHeight = availableHeight / SUBSET_ZOOM;

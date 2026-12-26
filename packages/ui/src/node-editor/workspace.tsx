@@ -168,7 +168,8 @@ export function Workspace({
       height: node.measured?.height ?? estimateHeight(node.data.spec),
     }));
     const padding = framePadding();
-    const subset = initialFrame(boxes, { width, height }, padding);
+    const smallestWholeZoom = graph.graphVersion === 2 ? SUBSET_ZOOM : MIN_ZOOM;
+    const subset = initialFrame(boxes, { width, height }, padding, smallestWholeZoom);
     void flow.fitView(
       subset
         ? {
