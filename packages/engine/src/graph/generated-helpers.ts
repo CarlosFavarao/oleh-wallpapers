@@ -7,7 +7,8 @@ export type HelperName =
   | "noise"
   | "mixColor"
   | "gradient"
-  | "glyphAt";
+  | "glyphAt"
+  | "drawArt";
 
 type Helper = { readonly requires: readonly HelperName[]; readonly source: string };
 
@@ -121,6 +122,25 @@ function noise(x, y, z) {
   return line[column];
 }`,
   },
+  drawArt: {
+    requires: [],
+    source: `function drawArt(grid, ctx, rows, x, y, color) {
+  const left = Math.floor(x);
+  const top = Math.floor(y);
+  for (let r = 0; r < rows.length; r++) {
+    const row = top + r;
+    if (row < 0 || row >= ctx.rows) continue;
+    const line = rows[r];
+    for (let c = 0; c < line.length; c++) {
+      const column = left + c;
+      if (line[c] === 32 || column < 0 || column >= ctx.cols) continue;
+      const index = row * ctx.cols + column;
+      grid.chars[index] = line[c];
+      grid.fg[index] = color;
+    }
+  }
+}`,
+  },
 };
 
 const HELPER_ORDER: readonly HelperName[] = [
@@ -133,6 +153,7 @@ const HELPER_ORDER: readonly HelperName[] = [
   "mixColor",
   "gradient",
   "glyphAt",
+  "drawArt",
 ];
 
 export function renderHelpers(used: ReadonlySet<HelperName>): string[] {

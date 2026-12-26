@@ -204,10 +204,10 @@ describe("scene graphs", () => {
     expect(error).toMatchObject({ node: "t", port: "text", path: "nodes.3.values.text" });
   });
 
-  it("refuses to compile a version 2 graph until scenes have a compiler", () => {
+  it("compiles a scene graph to a grid mode module", () => {
     const result = compileGraph(parsed(sceneJson()), manifest());
-    assert(!result.ok, "expected a refusal");
-    expect(result.error[0]?.message).toBe("graphVersion 2 graphs cannot be compiled yet");
+    assert(result.ok, "expected the scene to compile");
+    expect(result.value).toContain("export function frame(ctx, state, grid) {");
   });
 });
 

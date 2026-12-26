@@ -35,9 +35,13 @@ function split(ref: string): [string, string] {
   return [node, port];
 }
 
-export function buildGraph(nodes: Record<string, NodeEntry>, wires: readonly Wire[]): Graph {
+export function buildGraph(
+  nodes: Record<string, NodeEntry>,
+  wires: readonly Wire[],
+  graphVersion: 1 | 2 = 1,
+): Graph {
   const result = parseGraph({
-    graphVersion: 1,
+    graphVersion,
     nodes: Object.entries(nodes).map(([id, [type, values]], index) => ({
       id,
       type,
@@ -62,16 +66,21 @@ export function compileOrThrow(graph: Graph, manifest: Manifest = manifestWith()
 
 const importModule = new Function("url", "return import(url)") as (url: string) => Promise<unknown>;
 
-export async function loadMain(code: string): Promise<MainFunction> {
+export async function loadExport(code: string, name: "main" | "frame"): Promise<unknown> {
   const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
   try {
     const exports = await importModule(url);
-    assert(typeof exports === "object" && exports !== null && "main" in exports);
-    assert(typeof exports.main === "function");
-    return exports.main as MainFunction;
+    assert(typeof exports === "object" && exports !== null && name in exports);
+    const value = (exports as Record<string, unknown>)[name];
+    assert(typeof value === "function");
+    return value;
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export async function loadMain(code: string): Promise<MainFunction> {
+  return (await loadExport(code, "main")) as MainFunction;
 }
 
 export function makeCell(overrides: Partial<CellInfo> = {}): CellInfo {
