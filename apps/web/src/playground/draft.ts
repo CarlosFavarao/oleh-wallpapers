@@ -67,9 +67,17 @@ export function formatManifest(manifest: Manifest): string {
   return JSON.stringify(manifest, null, 2);
 }
 
-function graphProblems(graph: Graph | null, manifest: Manifest): readonly GraphError[] {
+function spriteNames(sprites: readonly Sprite[]): string[] {
+  return sprites.map((sprite) => sprite.name);
+}
+
+function graphProblems(
+  graph: Graph | null,
+  manifest: Manifest,
+  sprites: readonly Sprite[],
+): readonly GraphError[] {
   if (!graph) return [];
-  const compiled = compileGraph(graph, manifest);
+  const compiled = compileGraph(graph, manifest, spriteNames(sprites));
   return compiled.ok ? [] : compiled.error;
 }
 
@@ -79,7 +87,7 @@ export function draftFromEntry(entry: LibraryEntry): Draft {
     entry,
     code,
     graph,
-    graphErrors: graphProblems(graph, manifest),
+    graphErrors: graphProblems(graph, manifest, sprites),
     sprites,
     manifestText: formatManifest(manifest),
     manifest,
@@ -127,7 +135,7 @@ export function draftEntry(draft: Draft, updatedAt: number): LibraryEntry {
 
 function recompiled(draft: Draft): Draft {
   if (!draft.graph) return draft;
-  const compiled = compileGraph(draft.graph, draft.manifest);
+  const compiled = compileGraph(draft.graph, draft.manifest, spriteNames(draft.sprites));
   if (!compiled.ok) return { ...draft, graphErrors: compiled.error };
   return { ...draft, code: compiled.value, graphErrors: [] };
 }
@@ -237,11 +245,10 @@ function editSprites(
   if (sprites === draft.sprites) return state;
   const forking = draft.entry.origin === "example";
   const base = forking ? forkDraft(draft, draft.manifest, fork) : draft;
-  return afterEdit(
-    state,
-    { ...base, sprites },
-    { forked: forking, identityPending: state.identityPending },
-  );
+  return afterEdit(state, recompiled({ ...base, sprites }), {
+    forked: forking,
+    identityPending: state.identityPending,
+  });
 }
 
 function convertToCode(state: PlaygroundState, fork: Fork): PlaygroundState {

@@ -634,3 +634,59 @@ describe("edit sprites", () => {
     expect(state).toBe(start);
   });
 });
+
+describe("scene graphs that use the sprites of the package", () => {
+  const SCENE_GRAPH = {
+    graphVersion: 2,
+    nodes: [
+      {
+        id: "body",
+        type: "spriteLayer",
+        position: { x: 0, y: 0 },
+        values: { sprite: "hero" },
+      },
+      { id: "scene", type: "scene", position: { x: 300, y: 0 } },
+    ],
+    edges: [{ from: { node: "body", port: "layer" }, to: { node: "scene", port: "layer1" } }],
+  };
+
+  function sceneEntry(sprites: Sprite[]): LibraryEntry {
+    const graph = parseGraph(SCENE_GRAPH);
+    assert(graph.ok);
+    const base = entry("user");
+    return { ...base, pkg: { ...base.pkg, graph: graph.value, sprites } };
+  }
+
+  test("opens without errors when the sprite is in the package", () => {
+    expect(initialState(sceneEntry([spriteNamed("hero")])).draft.graphErrors).toEqual([]);
+  });
+
+  test("flags a sprite that is not in the package and clears it when it is imported", () => {
+    const missing = initialState(sceneEntry([]));
+    expect(missing.draft.graphErrors.map((error) => error.message)).toEqual([
+      'refers to the sprite "hero", which is not in the package',
+    ]);
+    const imported = run(missing, {
+      type: "edit-sprites",
+      sprites: [spriteNamed("hero")],
+      fork: fork(),
+    });
+    expect(imported.draft.graphErrors).toEqual([]);
+    expect(imported.draft.code).toContain("hero");
+  });
+
+  test("keeps editing the graph valid while the sprite is in the package", () => {
+    const state = run(initialState(sceneEntry([spriteNamed("hero")])), {
+      type: "edit-graph",
+      graph: parseGraphOf(SCENE_GRAPH),
+      fork: fork(),
+    });
+    expect(state.draft.graphErrors).toEqual([]);
+  });
+});
+
+function parseGraphOf(json: unknown): Graph {
+  const parsed = parseGraph(json);
+  assert(parsed.ok);
+  return parsed.value;
+}
