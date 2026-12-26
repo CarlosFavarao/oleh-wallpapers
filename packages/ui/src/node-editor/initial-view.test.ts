@@ -1,9 +1,10 @@
 import { NODE_CATALOG, parseGraph } from "@oleh-wallpapers/engine";
 import aquariumGraphJson from "@oleh-wallpapers/wallpapers/aquarium/graph.json";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
+import sceneGraphJson from "@oleh-wallpapers/wallpapers/templates/scene/graph.json";
 import { assert, expect, test } from "vitest";
 import { isSinkNode } from "./graph-ops";
-import { estimateHeight, type FrameBox, initialFrame } from "./initial-view";
+import { estimateHeight, type FrameBox, initialFrame, SUBSET_ZOOM } from "./initial-view";
 
 const PADDING = { top: 72, right: 24, bottom: 24, left: 64 };
 const SIZE = { width: 800, height: 600 };
@@ -33,6 +34,12 @@ test("a large graph keeps the output and the columns next to it", () => {
 test("the output is kept even when nothing else is close", () => {
   const boxes = [box("far", 0, 0), box("out", 9000, 0, true)];
   expect(initialFrame(boxes, SIZE, PADDING)).toEqual(["out"]);
+});
+
+test("a graph that only fits below the subset zoom frames its output when asked to", () => {
+  const boxes = [box("far", 0, 0), box("out", 1800, 0, true)];
+  expect(initialFrame(boxes, SIZE, PADDING)).toBeNull();
+  expect(initialFrame(boxes, SIZE, PADDING, SUBSET_ZOOM)).toEqual(["out"]);
 });
 
 test("a container with no room is left alone", () => {
@@ -69,4 +76,20 @@ test("the aquarium opens on its scene node and the nodes next to it", () => {
   expect(subset).toContain(sceneId);
   expect(subset.length).toBeGreaterThan(1);
   expect(subset.length).toBeLessThan(graph.value.nodes.length);
+});
+
+const EDITOR_STAGE = { width: 840, height: 480 };
+
+test("in the editor stage the aquarium opens on its scene node, not whole", () => {
+  const graph = parseGraph(aquariumGraphJson);
+  assert(graph.ok);
+  const subset = initialFrame(boxesOf(aquariumGraphJson), EDITOR_STAGE, PADDING, SUBSET_ZOOM);
+  assert(subset);
+  expect(subset).toContain("scene");
+  expect(subset.length).toBeGreaterThan(1);
+  expect(subset.length).toBeLessThan(graph.value.nodes.length);
+});
+
+test("in the editor stage the scene template opens whole", () => {
+  expect(initialFrame(boxesOf(sceneGraphJson), EDITOR_STAGE, PADDING, SUBSET_ZOOM)).toBeNull();
 });
