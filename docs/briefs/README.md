@@ -73,5 +73,5 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M4-07-sprites-panel](M4-07-sprites-panel.md) | ui | M4-01, M4-03 | M4-05, M4-06, M4-10 | merged |
 | [M4-08-scene-editor](M4-08-scene-editor.md) | ui | M4-04, M4-06, M4-07 | M4-09 | merged |
 | [M4-09-aquarium-scene](M4-09-aquarium-scene.md) | wallpapers | M4-05, M4-06, M4-07 | M4-08 | merged |
-| [M4-11-group-view](M4-11-group-view.md) | ui | M4-08, M4-09 | nada | em andamento |
+| [M4-11-group-view](M4-11-group-view.md) | ui | M4-08, M4-09 | nada | merged |
 | [M4-12-browser-flakes](M4-12-browser-flakes.md) | ui | nada | M4-11 | em andamento |
