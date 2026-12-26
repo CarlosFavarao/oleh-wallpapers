@@ -1,6 +1,9 @@
 import { compileGraph, type Graph, type GroupId, validateGraph } from "@oleh-wallpapers/engine";
+import sceneTemplateJson from "@oleh-wallpapers/wallpapers/templates/scene/graph.json";
 import { expect, it } from "vitest";
+import { specOf } from "./graph-ops";
 import { createGroup } from "./group-ops";
+import { estimateHeight } from "./initial-view";
 import { FISH_SCENE_GRAPH, SPEC_EXAMPLE_GRAPH } from "./sample-graphs";
 import { graphOf, manifestOf } from "./test-support";
 
@@ -58,6 +61,41 @@ it("produces a graph without validation errors that compiles to the same code", 
   const after = compileGraph(graph, manifest);
   expect(before.ok && after.ok).toBe(true);
   if (before.ok && after.ok) expect(after.value).toBe(before.value);
+});
+
+it("places the group node where it overlaps no node left outside the group", () => {
+  const template = graphOf(sceneTemplateJson);
+  const cases: [Graph, string[]][] = [
+    [SCENE, ["swim", "body"]],
+    [SCENE, ["body", "snow"]],
+    [SCENE, ["swim", "bob", "body"]],
+    [template, ["swim", "fish"]],
+    [template, ["bubbles", "swim"]],
+    [template, ["fish", "water"]],
+  ];
+  for (const [source, ids] of cases) {
+    const result = createGroup(source, new Set(ids), manifest);
+    if (!result.ok) throw new Error(result.reason);
+    const graph = result.graph;
+    const boxes = graph.nodes.map((node) => ({
+      id: node.id as string,
+      x: node.position.x,
+      y: node.position.y,
+      width: 184,
+      height: estimateHeight(specOf(node, graph)),
+    }));
+    for (const a of boxes) {
+      for (const b of boxes) {
+        if (a.id !== "group" || b.id === "group") continue;
+        const apart =
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y;
+        expect(apart, `${a.id} overlaps ${b.id} grouping ${ids.join(",")}`).toBe(true);
+      }
+    }
+  }
 });
 
 it("shares one group input between links from the same source and keeps names unique", () => {
