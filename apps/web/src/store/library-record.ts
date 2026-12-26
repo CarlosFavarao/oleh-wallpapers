@@ -1,10 +1,21 @@
-import { type Graph, type Manifest, parseGraph, parseManifest } from "@oleh-wallpapers/engine";
+import {
+  encodeSprite,
+  type Graph,
+  type Manifest,
+  parseGraph,
+  parseManifest,
+  parseSprite,
+  type Sprite,
+  type SpriteFile,
+} from "@oleh-wallpapers/engine";
 import {
   type LibraryEntry,
   type LibraryStoreError,
   type LibraryStoreResult,
   parseWallpaperId,
 } from "@oleh-wallpapers/ui/library-store";
+
+export type SpriteRecord = { readonly name: string; readonly file: SpriteFile };
 
 export type LibraryRecord = {
   readonly id: string;
@@ -13,12 +24,13 @@ export type LibraryRecord = {
   readonly manifest: Manifest;
   readonly code: string;
   readonly graph?: Graph;
+  readonly sprites?: readonly SpriteRecord[];
   readonly preview?: ArrayBuffer;
   readonly readme?: string;
 };
 
 export function toRecord(entry: LibraryEntry): LibraryRecord {
-  const { manifest, code, graph, preview, readme } = entry.pkg;
+  const { manifest, code, graph, sprites, preview, readme } = entry.pkg;
   return {
     id: entry.id,
     origin: entry.origin,
@@ -26,11 +38,16 @@ export function toRecord(entry: LibraryEntry): LibraryRecord {
     manifest,
     code,
     ...(graph && { graph }),
+    ...(sprites && sprites.length > 0 && { sprites: sprites.map(toSpriteRecord) }),
     ...(preview && {
       preview: preview.buffer.slice(preview.byteOffset, preview.byteOffset + preview.byteLength),
     }),
     ...(readme !== undefined && { readme }),
   };
+}
+
+function toSpriteRecord(sprite: Sprite): SpriteRecord {
+  return { name: sprite.name, file: encodeSprite(sprite) };
 }
 
 function corrupt(reason: string): LibraryStoreError {
@@ -39,6 +56,23 @@ function corrupt(reason: string): LibraryStoreError {
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+const MAX_SPRITES = 32;
+
+function parseSprites(raw: unknown): Sprite[] | null {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_SPRITES) return null;
+  const sprites: Sprite[] = [];
+  const names = new Set<string>();
+  for (const item of raw) {
+    if (!isObject(item) || typeof item.name !== "string") return null;
+    const parsed = parseSprite(item.name, item.file);
+    if (!parsed.ok || names.has(item.name)) return null;
+    names.add(item.name);
+    sprites.push(parsed.value);
+  }
+  return sprites;
 }
 
 export function fromRecord(raw: unknown): LibraryStoreResult<LibraryEntry> {
@@ -62,6 +96,8 @@ export function fromRecord(raw: unknown): LibraryStoreResult<LibraryEntry> {
   if (!manifest.ok) return { ok: false, error: corrupt("manifest") };
   const graph = raw.graph === undefined ? undefined : parseGraph(raw.graph);
   if (graph && !graph.ok) return { ok: false, error: corrupt("graph") };
+  const sprites = parseSprites(raw.sprites);
+  if (!sprites) return { ok: false, error: corrupt("sprites") };
 
   return {
     ok: true,
@@ -73,6 +109,7 @@ export function fromRecord(raw: unknown): LibraryStoreResult<LibraryEntry> {
         manifest: manifest.value,
         code: raw.code,
         ...(graph && { graph: graph.value }),
+        ...(sprites.length > 0 && { sprites }),
         ...(raw.preview && { preview: new Uint8Array(raw.preview) }),
         ...(raw.readme !== undefined && { readme: raw.readme }),
       },

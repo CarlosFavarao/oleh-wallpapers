@@ -186,6 +186,7 @@ export function Playground({ boot }: { boot: Boot }) {
         preview={{
           manifest: preview.manifest,
           code: preview.code,
+          sprites: preview.sprites,
           params: draft.params,
           onGoToLine: goToLine,
           onProblem: setProblem,

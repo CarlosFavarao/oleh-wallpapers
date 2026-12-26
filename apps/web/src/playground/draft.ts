@@ -6,6 +6,7 @@ import {
   type ManifestError,
   type ParamValues,
   resolveParams,
+  type Sprite,
   type WallpaperPackage,
 } from "@oleh-wallpapers/engine";
 import {
@@ -23,6 +24,7 @@ export type Draft = {
   readonly code: string;
   readonly graph: Graph | null;
   readonly graphErrors: readonly GraphError[];
+  readonly sprites: readonly Sprite[];
   readonly manifestText: string;
   readonly manifest: Manifest;
   readonly manifestErrors: readonly ManifestError[];
@@ -53,6 +55,7 @@ export type PlaygroundAction =
   | { type: "edit-code"; code: string; fork: Fork }
   | { type: "edit-manifest"; text: string; parsed: ManifestParse; fork: Fork }
   | { type: "edit-graph"; graph: Graph; fork: Fork }
+  | { type: "edit-sprites"; sprites: readonly Sprite[]; fork: Fork }
   | { type: "convert-to-code"; fork: Fork }
   | { type: "undo-convert" }
   | { type: "dismiss-convert-undo" }
@@ -71,12 +74,13 @@ function graphProblems(graph: Graph | null, manifest: Manifest): readonly GraphE
 }
 
 export function draftFromEntry(entry: LibraryEntry): Draft {
-  const { manifest, code, graph = null } = entry.pkg;
+  const { manifest, code, graph = null, sprites = [] } = entry.pkg;
   return {
     entry,
     code,
     graph,
     graphErrors: graphProblems(graph, manifest),
+    sprites,
     manifestText: formatManifest(manifest),
     manifest,
     manifestErrors: [],
@@ -107,9 +111,14 @@ export function hasUnsavedEdits(state: PlaygroundState): boolean {
 }
 
 function packageOf(draft: Draft): WallpaperPackage {
-  const { graph: _previous, ...rest } = draft.entry.pkg;
-  const pkg = { ...rest, manifest: draft.manifest, code: draft.code };
-  return draft.graph ? { ...pkg, graph: draft.graph } : pkg;
+  const { graph: _graph, sprites: _sprites, ...rest } = draft.entry.pkg;
+  return {
+    ...rest,
+    manifest: draft.manifest,
+    code: draft.code,
+    ...(draft.graph && { graph: draft.graph }),
+    ...(draft.sprites.length > 0 && { sprites: [...draft.sprites] }),
+  };
 }
 
 export function draftEntry(draft: Draft, updatedAt: number): LibraryEntry {
@@ -219,6 +228,22 @@ function editGraph(state: PlaygroundState, graph: Graph, fork: Fork): Playground
   });
 }
 
+function editSprites(
+  state: PlaygroundState,
+  sprites: readonly Sprite[],
+  fork: Fork,
+): PlaygroundState {
+  const { draft } = state;
+  if (sprites === draft.sprites) return state;
+  const forking = draft.entry.origin === "example";
+  const base = forking ? forkDraft(draft, draft.manifest, fork) : draft;
+  return afterEdit(
+    state,
+    { ...base, sprites },
+    { forked: forking, identityPending: state.identityPending },
+  );
+}
+
 function convertToCode(state: PlaygroundState, fork: Fork): PlaygroundState {
   const { draft } = state;
   if (!draft.graph) return state;
@@ -257,6 +282,8 @@ export function playgroundReducer(
       return editManifest(state, action.text, action.parsed, action.fork);
     case "edit-graph":
       return editGraph(state, action.graph, action.fork);
+    case "edit-sprites":
+      return editSprites(state, action.sprites, action.fork);
     case "convert-to-code":
       return convertToCode(state, action.fork);
     case "undo-convert":
