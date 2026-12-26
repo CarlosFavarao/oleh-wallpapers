@@ -5,6 +5,7 @@ import type {
   GraphValue,
   InputSpec,
   Manifest,
+  Sprite,
   ValueSpec,
 } from "@oleh-wallpapers/engine";
 import { Button, ColorField, TextField } from "../primitives";
@@ -13,11 +14,13 @@ import {
   compatibleSources,
   connect,
   disconnect,
+  isPermanentNode,
   removeNodes,
   setValue,
   sourceOf,
   specOf,
 } from "./graph-ops";
+import { SpriteField } from "./sprite-field";
 import { NumberField, SelectField, StopsField, TextAreaField, toHex } from "./value-fields";
 
 export type PropertiesProps = {
@@ -25,6 +28,7 @@ export type PropertiesProps = {
   readonly manifest: Manifest;
   readonly errors: readonly GraphError[];
   readonly node: GraphNode | null;
+  readonly sprites: readonly Sprite[];
   readonly onEdit: (graph: Graph, message: string) => void;
   readonly onDeleted: () => void;
 };
@@ -63,6 +67,7 @@ function InputRow({
     onEdit(setValue(graph, node.id, input.name, value), `Set ${input.label} of ${node.id}`);
 
   const valueField = () => {
+    if (input.type === "layer") return null;
     if (input.type === "number") {
       return (
         <NumberField
@@ -146,12 +151,14 @@ function ValueRow({
   node,
   graph,
   manifest,
+  sprites,
   onEdit,
 }: {
   spec: ValueSpec;
   node: GraphNode;
   graph: Graph;
   manifest: Manifest;
+  sprites: readonly Sprite[];
   onEdit: PropertiesProps["onEdit"];
 }) {
   const stored = node.values?.[spec.name];
@@ -194,6 +201,37 @@ function ValueRow({
           onChange={edit}
         />
       );
+    case "integer":
+      return (
+        <NumberField
+          label={spec.label}
+          value={typeof stored === "number" ? stored : undefined}
+          placeholder={String(spec.default)}
+          step={1}
+          integer
+          {...(spec.min === undefined ? {} : { min: spec.min })}
+          {...(spec.max === undefined ? {} : { max: spec.max })}
+          onChange={edit}
+        />
+      );
+    case "choice":
+      return (
+        <SelectField
+          label={spec.label}
+          value={typeof stored === "string" ? stored : spec.default}
+          options={spec.options.map((option) => ({ value: option, label: option }))}
+          onChange={edit}
+        />
+      );
+    case "sprite":
+      return (
+        <SpriteField
+          label={spec.label}
+          value={typeof stored === "string" ? stored : ""}
+          sprites={sprites}
+          onChange={edit}
+        />
+      );
     case "param": {
       const names = Object.keys(manifest.params);
       const current = typeof stored === "string" ? stored : "";
@@ -222,7 +260,15 @@ function ValueRow({
   }
 }
 
-export function Properties({ graph, manifest, errors, node, onEdit, onDeleted }: PropertiesProps) {
+export function Properties({
+  graph,
+  manifest,
+  errors,
+  node,
+  sprites,
+  onEdit,
+  onDeleted,
+}: PropertiesProps) {
   if (!node) {
     return (
       <section data-part="properties" aria-label="Node properties">
@@ -240,15 +286,16 @@ export function Properties({ graph, manifest, errors, node, onEdit, onDeleted }:
         <span data-part="properties-id" translate="no">
           {node.id}
         </span>
-        <Button
-          disabled={node.type === "output"}
-          onClick={() => {
-            onEdit(removeNodes(graph, new Set([node.id])), `Deleted ${node.id}`);
-            onDeleted();
-          }}
-        >
-          Delete node
-        </Button>
+        {isPermanentNode(node.type) ? null : (
+          <Button
+            onClick={() => {
+              onEdit(removeNodes(graph, new Set([node.id])), `Deleted ${node.id}`);
+              onDeleted();
+            }}
+          >
+            Delete node
+          </Button>
+        )}
       </header>
       {messages.length > 0 ? (
         <ul data-part="properties-errors" aria-label="Errors">
@@ -265,6 +312,7 @@ export function Properties({ graph, manifest, errors, node, onEdit, onDeleted }:
             node={node}
             graph={graph}
             manifest={manifest}
+            sprites={sprites}
             onEdit={onEdit}
           />
         ))}
