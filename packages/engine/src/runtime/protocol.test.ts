@@ -10,6 +10,7 @@ const load = {
   shape: { cols: 4, rows: 3, aspect: 0.5 },
   colors: { fg: 0xffffff, bg: 0 },
   params: { speed: 1, trails: true, tint: 0x7fd4ff, style: "thin" },
+  sprites: [],
 };
 
 const frame = {
@@ -20,6 +21,15 @@ const frame = {
   params: { speed: 1 },
   restart: false,
   buffers,
+};
+
+const spriteFixture = {
+  name: "fish",
+  width: 2,
+  height: 2,
+  chars: new Uint32Array(4),
+  fg: new Int32Array(4),
+  bg: new Int32Array(4).fill(-1),
 };
 
 describe("hostMessageSchema", () => {
@@ -46,6 +56,46 @@ describe("hostMessageSchema", () => {
     ["a zero-column shape", { ...load, shape: { cols: 0, rows: 3, aspect: 0.5 } }],
   ])("rejects %s", (_name, message) => {
     expect(hostMessageSchema.safeParse(message).success).toBe(false);
+  });
+
+  it("accepts well-formed sprites in load", () => {
+    const result = hostMessageSchema.safeParse({ ...load, sprites: [spriteFixture] });
+    assert(result.success);
+    assert(result.data.type === "load");
+    expect(result.data.sprites[0]?.chars).toBe(spriteFixture.chars);
+  });
+
+  it.each([
+    ["a missing sprites list", { ...load, sprites: undefined }],
+    ["a short chars array", { ...spriteFixture, chars: new Uint32Array(3) }],
+    ["a long fg array", { ...spriteFixture, fg: new Int32Array(5) }],
+    ["a short bg array", { ...spriteFixture, bg: new Int32Array(1) }],
+    ["a plain array for chars", { ...spriteFixture, chars: [0, 0, 0, 0] }],
+    ["an unsigned fg array", { ...spriteFixture, fg: new Uint32Array(4) }],
+    ["an uppercase name", { ...spriteFixture, name: "Fish" }],
+    ["a name with a dot", { ...spriteFixture, name: "fish.json" }],
+    ["a 33 character name", { ...spriteFixture, name: "a".repeat(33) }],
+    ["a zero width", { ...spriteFixture, width: 0, chars: new Uint32Array(0) }],
+    ["a width above 400", { ...spriteFixture, width: 401, height: 1 }],
+    ["a fractional height", { ...spriteFixture, height: 1.5 }],
+    ["an extra key", { ...spriteFixture, extra: 1 }],
+    [
+      "a code point above the BMP",
+      { ...spriteFixture, chars: new Uint32Array([0x10000, 0, 0, 0]) },
+    ],
+    ["a fg below -1", { ...spriteFixture, fg: new Int32Array([-2, 0, 0, 0]) }],
+    ["a bg above 0xffffff", { ...spriteFixture, bg: new Int32Array([0x1000000, 0, 0, 0]) }],
+  ])("rejects a load with %s", (_name, override) => {
+    const sprites = "type" in override ? undefined : [override];
+    const message = "type" in override ? override : { ...load, sprites };
+    expect(hostMessageSchema.safeParse(message).success).toBe(false);
+  });
+
+  it("rejects duplicate sprite names and more than 32 sprites", () => {
+    const duplicate = { ...load, sprites: [spriteFixture, spriteFixture] };
+    expect(hostMessageSchema.safeParse(duplicate).success).toBe(false);
+    const many = Array.from({ length: 33 }, (_, i) => ({ ...spriteFixture, name: `s${i}` }));
+    expect(hostMessageSchema.safeParse({ ...load, sprites: many }).success).toBe(false);
   });
 
   it("rejects buffers that are not Uint32Array", () => {

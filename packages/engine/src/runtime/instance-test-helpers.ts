@@ -4,12 +4,13 @@ import { createGridBuffers, type GridBuffers } from "../grid-buffers";
 import type { ParamValues } from "../manifest/manifest";
 import { createWallpaperInstance, type FrameRequest, type FrameResult } from "./wallpaper-instance";
 import { parseWallpaperModule, type WallpaperModule } from "./wallpaper-module";
+import type { Sprite } from "./wallpaper-types";
 
 export const MODULE_URL = "blob:http://localhost/wallpaper";
 export const DEFAULT_FG = 0xc8d3e0;
 export const DEFAULT_BG = 0x05070a;
 
-type Options = { cols?: number; rows?: number; params?: ParamValues };
+type Options = { cols?: number; rows?: number; params?: ParamValues; sprites?: Sprite[] };
 
 export function parseModule(exports: unknown): WallpaperModule {
   const result = parseWallpaperModule(exports);
@@ -31,6 +32,7 @@ export function createInstance(exports: unknown, options: Options = {}) {
     shape: { cols: options.cols ?? 4, rows: options.rows ?? 3, aspect: 0.5 },
     colors: { fg: DEFAULT_FG, bg: DEFAULT_BG },
     params: options.params ?? {},
+    sprites: options.sprites ?? [],
     moduleUrl: MODULE_URL,
   });
   return result;

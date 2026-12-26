@@ -1,13 +1,15 @@
 import type { GridBuffers } from "../grid-buffers";
 import type { ColorResolver } from "./color-resolver";
 import type { DefaultColors } from "./draw-cells";
-import type { ColorInput, GridApi, GridCell } from "./wallpaper-types";
+import { drawSprite, requireSprite } from "./draw-sprite";
+import type { ColorInput, GridApi, GridCell, Sprite, SpriteOptions } from "./wallpaper-types";
 
 const SPACE = 0x20;
 const REPLACEMENT_CHAR = "?";
 const MAX_CODE_POINT = 0x10ffff;
 const FIRST_SURROGATE = 0xd800;
 const LAST_SURROGATE = 0xdfff;
+const MAX_QUOTED_NAME = 40;
 
 export function clearGrid(buffers: GridBuffers, defaults: DefaultColors) {
   buffers.chars.fill(SPACE);
@@ -34,14 +36,19 @@ export class GridCanvas implements GridApi {
   readonly #rows: number;
   readonly #defaults: DefaultColors;
   readonly #colors: ColorResolver;
+  readonly #sprites: Readonly<Record<string, Sprite>>;
+  readonly #buffers: GridBuffers;
   readonly #onKeep: () => void;
 
   constructor(
     buffers: GridBuffers,
     defaults: DefaultColors,
     colors: ColorResolver,
+    sprites: Readonly<Record<string, Sprite>>,
     onKeep: () => void,
   ) {
+    this.#buffers = buffers;
+    this.#sprites = sprites;
     this.chars = buffers.chars;
     this.fg = buffers.fg;
     this.bg = buffers.bg;
@@ -97,11 +104,35 @@ export class GridCanvas implements GridApi {
     }
   }
 
+  sprite(sprite: Sprite | string, x: number, y: number, options?: SpriteOptions): void {
+    const resolved = typeof sprite === "string" ? this.#named(sprite) : requireSprite(sprite);
+    if (resolved === null) return;
+    const tint = options?.tint;
+    drawSprite(this.#buffers, this.#defaults, resolved, {
+      x,
+      y,
+      flip: options?.flip === true,
+      tint: tint === undefined ? null : this.#colors.resolve(tint, this.#defaults.fg),
+    });
+  }
+
   fill(char: string, fg?: ColorInput, bg?: ColorInput): void {
     const codePoint = toCodePoint(char);
     this.chars.fill(codePoint);
     this.fg.fill(this.#colors.resolve(fg, this.#defaults.fg));
     this.bg.fill(this.#colors.resolve(bg, this.#defaults.bg));
+  }
+
+  #named(name: string): Sprite | null {
+    const found = Object.hasOwn(this.#sprites, name) ? this.#sprites[name] : undefined;
+    if (found === undefined) {
+      this.#colors.warnOnce(
+        `sprite:${name}`,
+        `Unknown sprite "${name.slice(0, MAX_QUOTED_NAME)}": nothing was drawn. Add it to sprites/ in the package`,
+      );
+      return null;
+    }
+    return found;
   }
 
   #contains(column: number, row: number): boolean {

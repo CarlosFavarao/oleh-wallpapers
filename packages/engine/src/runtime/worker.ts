@@ -63,6 +63,7 @@ async function importWallpaper(message: LoadMessage) {
       shape: message.shape,
       colors: message.colors,
       params: message.params,
+      sprites: message.sprites,
       moduleUrl,
     });
     if (!created.ok) return failLoad(created.error);

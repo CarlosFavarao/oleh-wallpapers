@@ -91,6 +91,7 @@ export function makeContext(overrides: Partial<WallpaperContext> = {}): Wallpape
     rgb,
     hsl,
     input: {},
+    sprites: {},
     ...overrides,
   };
 }

@@ -19,6 +19,7 @@ export type WallpaperContext = {
   readonly rgb: (r: number, g: number, b: number) => number;
   readonly hsl: (h: number, s: number, l: number) => number;
   readonly input: Readonly<Record<string, never>>;
+  readonly sprites: Readonly<Record<string, Sprite>>;
 };
 
 export type Sprite = {
@@ -50,6 +51,7 @@ export type GridApi = {
   get(x: number, y: number): GridCell | null;
   text(x: number, y: number, text: string, fg?: ColorInput, bg?: ColorInput): void;
   fill(char: string, fg?: ColorInput, bg?: ColorInput): void;
+  sprite(sprite: Sprite | string, x: number, y: number, options?: SpriteOptions): void;
   keep(): void;
   readonly chars: Uint32Array;
   readonly fg: Uint32Array;

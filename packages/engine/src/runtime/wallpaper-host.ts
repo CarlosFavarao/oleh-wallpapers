@@ -1,6 +1,7 @@
 import { hexColorToNumber } from "../color";
 import type { GridBuffers } from "../grid-buffers";
 import { type Manifest, type ParamValues, resolveParams } from "../manifest/manifest";
+import type { Sprite } from "../sprite/sprite";
 import { BufferExchange } from "./buffer-exchange";
 import { createFrameClock } from "./frame-clock";
 import { createIsolatedWorker, type IsolatedWorker } from "./isolated-worker";
@@ -27,6 +28,7 @@ export type WallpaperHostOptions = {
   code: string;
   shape: GridShape;
   overrides: Record<string, unknown>;
+  sprites?: readonly Sprite[];
   onFrame(buffers: GridBuffers): void;
   onError(error: RuntimeError): void;
   onWarning(message: string): void;
@@ -221,6 +223,7 @@ export class WallpaperHost {
         bg: hexColorToNumber(manifest.render.background),
       },
       params: this.#params,
+      sprites: [...(this.#options.sprites ?? [])],
     };
     this.#isolated.worker.postMessage(message);
   }
