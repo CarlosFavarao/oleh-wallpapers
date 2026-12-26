@@ -1,5 +1,6 @@
 import type { Manifest } from "../manifest/manifest";
 import { err, ok, type Result } from "../result";
+import { checkGraph } from "./check-graph";
 import { compileScene } from "./compile-scene";
 import {
   CompileFailure,
@@ -13,7 +14,6 @@ import {
 import { type EmitScope, emitNode } from "./emit-node";
 import { renderHelpers } from "./generated-helpers";
 import type { Graph, GraphError } from "./graph";
-import { checkGraph } from "./validate";
 
 function outputObject(fields: Readonly<Record<string, string | undefined>>): string {
   const entries = Object.entries(fields).flatMap(([key, value]) =>

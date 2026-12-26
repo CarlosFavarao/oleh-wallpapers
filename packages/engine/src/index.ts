@@ -8,6 +8,7 @@ export type {
   ValueSpec,
 } from "./graph/catalog";
 export { NODE_CATALOG, outputType } from "./graph/catalog";
+export { validateGraph } from "./graph/check-graph";
 export { compileGraph } from "./graph/compile-graph";
 export type {
   GradientStop,
@@ -26,7 +27,6 @@ export type {
 export { parseGraph } from "./graph/graph";
 export type { GraphRates, PortRate, Rate } from "./graph/rate";
 export { graphRates } from "./graph/rate";
-export { validateGraph } from "./graph/validate";
 export type { GridBuffers, GridSize } from "./grid-buffers";
 export type {
   Manifest,

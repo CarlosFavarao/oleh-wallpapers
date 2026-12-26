@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { validateGraph } from "./check-graph";
 import { compileGraph } from "./compile-graph";
 import { manifestWith } from "./compile-test-helpers";
 import { MAX_GRAPH_ERRORS } from "./graph";
 import { e, type GroupJson, graphJson, groupJson, n, parsedGraph } from "./group-test-helpers";
 import { graphRates } from "./rate";
-import { validateGraph } from "./validate";
 
 const TIME_LIMIT_MS = 1500;
 

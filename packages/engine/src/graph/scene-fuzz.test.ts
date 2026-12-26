@@ -1,8 +1,8 @@
 import { assert, describe, expect, it } from "vitest";
 import { parseManifest } from "../manifest/manifest";
+import { validateGraph } from "./check-graph";
 import { compileGraph } from "./compile-graph";
 import { parseGraph } from "./graph";
-import { validateGraph } from "./validate";
 
 const MUTATIONS = 10000;
 

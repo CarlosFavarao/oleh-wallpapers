@@ -1,8 +1,8 @@
 import { assert, describe, expect, it } from "vitest";
 import { type Manifest, parseManifest } from "../manifest/manifest";
+import { validateGraph } from "./check-graph";
 import { type Graph, parseGraph } from "./graph";
 import { SPEC_EXAMPLE_GRAPH } from "./spec-example.fixture";
-import { validateGraph } from "./validate";
 
 type Json = typeof SPEC_EXAMPLE_GRAPH;
 
