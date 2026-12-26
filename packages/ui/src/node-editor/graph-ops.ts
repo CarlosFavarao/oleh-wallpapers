@@ -4,13 +4,14 @@ import {
   type GraphNode,
   type GraphValue,
   type Manifest,
-  NODE_CATALOG,
   type NodeId,
   type NodeSpec,
   outputType,
   type PortRef,
   type PortType,
 } from "@oleh-wallpapers/engine";
+
+import { resolveSpec, type ScopedGraph } from "./node-spec";
 
 type Position = GraphNode["position"];
 
@@ -27,21 +28,34 @@ export function isPermanentNode(type: GraphNode["type"]): boolean {
   return isSinkNode(type) || type === "groupInput";
 }
 
-export function specOf(node: GraphNode): NodeSpec {
-  return NODE_CATALOG[node.type];
+export function specOf(node: GraphNode, graph: ScopedGraph): NodeSpec {
+  return resolveSpec(node, graph);
 }
 
-export function nextNodeId(graph: Graph, type: GraphNode["type"]): NodeId {
-  const taken = new Set(graph.nodes.map((node) => node.id));
-  if (!taken.has(type as NodeId)) return type as NodeId;
+export function uniqueId(base: string, taken: ReadonlySet<string>): NodeId {
+  if (!taken.has(base)) return base as NodeId;
   for (let n = 2; ; n++) {
-    const candidate = `${type}-${n}` as NodeId;
-    if (!taken.has(candidate)) return candidate;
+    const candidate = `${base}-${n}`;
+    if (!taken.has(candidate)) return candidate as NodeId;
   }
 }
 
-export function addNode(graph: Graph, type: GraphNode["type"], position: Position): Graph {
-  const node: GraphNode = { id: nextNodeId(graph, type), type, position };
+export function nextNodeId(graph: Graph, base: string): NodeId {
+  return uniqueId(base, new Set(graph.nodes.map((node) => node.id)));
+}
+
+export function addNode(
+  graph: Graph,
+  type: GraphNode["type"],
+  position: Position,
+  options: { readonly idBase?: string; readonly values?: GraphNode["values"] } = {},
+): Graph {
+  const node: GraphNode = {
+    id: nextNodeId(graph, options.idBase ?? type),
+    type,
+    position,
+    ...(options.values ? { values: options.values } : {}),
+  };
   return { ...graph, nodes: [...graph.nodes, node] };
 }
 
@@ -107,29 +121,47 @@ export function setValue(
   };
 }
 
-export function inputTypeOf(node: GraphNode, port: string): PortType | null {
-  return specOf(node).inputs.find((input) => input.name === port)?.type ?? null;
+export function inputTypeOf(graph: ScopedGraph, node: GraphNode, port: string): PortType | null {
+  return specOf(node, graph).inputs.find((input) => input.name === port)?.type ?? null;
 }
 
-export function canConnect(graph: Graph, manifest: Manifest, from: PortRef, to: PortRef): boolean {
+export function outputTypeOf(
+  graph: ScopedGraph,
+  node: GraphNode,
+  port: string,
+  manifest: Manifest,
+): PortType | null {
+  if (node.type !== "group" && node.type !== "groupInput") {
+    return outputType(node, port, manifest);
+  }
+  const type = specOf(node, graph).outputs.find((out) => out.name === port)?.type;
+  return type === undefined || type === "param" ? null : type;
+}
+
+export function canConnect(
+  graph: ScopedGraph,
+  manifest: Manifest,
+  from: PortRef,
+  to: PortRef,
+): boolean {
   if (from.node === to.node) return false;
   const source = graph.nodes.find((node) => node.id === from.node);
   const target = graph.nodes.find((node) => node.id === to.node);
   if (!source || !target) return false;
-  const sourceType = outputType(source, from.port, manifest);
-  const targetType = inputTypeOf(target, to.port);
+  const sourceType = outputTypeOf(graph, source, from.port, manifest);
+  const targetType = inputTypeOf(graph, target, to.port);
   return sourceType !== null && sourceType === targetType;
 }
 
 export function compatibleSources(
-  graph: Graph,
+  graph: ScopedGraph,
   manifest: Manifest,
   target: GraphNode,
   port: string,
 ): readonly Source[] {
   const sources: Source[] = [];
   for (const node of graph.nodes) {
-    for (const out of specOf(node).outputs) {
+    for (const out of specOf(node, graph).outputs) {
       const ref = { node: node.id, port: out.name };
       if (canConnect(graph, manifest, ref, { node: target.id, port })) {
         sources.push({ ref, label: `${node.id} · ${out.label}` });

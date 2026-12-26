@@ -83,3 +83,31 @@ export const SPRITE_GRAPH = {
     { from: { node: "glow", port: "value" }, to: { node: "out", port: "fg" } },
   ],
 };
+
+export const FISH_SCENE_GRAPH = {
+  graphVersion: 2,
+  nodes: [
+    { id: "speed", type: "number", position: { x: 0, y: 0 }, values: { value: 30 } },
+    { id: "swim", type: "pingpong", position: { x: 220, y: 0 }, values: { to: 60 } },
+    { id: "bob", type: "wave", position: { x: 220, y: 160 }, values: { center: 10 } },
+    {
+      id: "body",
+      type: "spriteLayer",
+      position: { x: 440, y: 0 },
+      values: { art: "><>" },
+    },
+    { id: "snow", type: "particles", position: { x: 440, y: 200 } },
+    { id: "backdrop", type: "fill", position: { x: 440, y: 400 } },
+    { id: "scene", type: "scene", position: { x: 700, y: 0 } },
+  ],
+  edges: [
+    { from: { node: "speed", port: "value" }, to: { node: "swim", port: "period" } },
+    { from: { node: "swim", port: "value" }, to: { node: "body", port: "x" } },
+    { from: { node: "swim", port: "back" }, to: { node: "body", port: "flip" } },
+    { from: { node: "swim", port: "back" }, to: { node: "snow", port: "speed" } },
+    { from: { node: "bob", port: "value" }, to: { node: "body", port: "y" } },
+    { from: { node: "backdrop", port: "layer" }, to: { node: "scene", port: "layer1" } },
+    { from: { node: "body", port: "layer" }, to: { node: "scene", port: "layer2" } },
+    { from: { node: "snow", port: "layer" }, to: { node: "scene", port: "layer3" } },
+  ],
+};
