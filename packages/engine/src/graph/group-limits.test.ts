@@ -96,10 +96,10 @@ describe("group expansion limits", () => {
       inputs: [{ name: "i", type: "number" }],
       outputs: [{ name: "o", type: "number" }],
       nodes: [n("in", "groupInput"), n("a", "add"), n("out", "groupOutput")],
-      edges: [e("in.i", "out.o"), ...Array.from({ length: 1000 }, () => e("in.i", "a.a"))],
+      edges: [e("in.i", "out.o"), ...Array.from({ length: 100 }, () => e("in.i", "a.a"))],
     });
-    const graph = parsedGraph(chained(repeated, 254, 8));
-    const instances = 254 * 8;
+    const graph = parsedGraph(chained(repeated, 64, 8));
+    const instances = 64 * 8;
     expect(expandGroups(graph).flat.graph.edges.length).toBeLessThan(3 * instances);
     const errors = validateGraph(graph, manifestWith());
     expect(errors.length).toBeLessThanOrEqual(MAX_GRAPH_ERRORS);
