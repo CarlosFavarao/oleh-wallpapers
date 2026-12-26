@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-01, M4-04 |
 | Modelo sugerido | Opus (shader e perf) |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged |
 
 ## Objetivo
 

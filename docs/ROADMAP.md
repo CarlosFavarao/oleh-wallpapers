@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #39 · `feat(engine): add colored sprites to packages and grid mode` |
-| **Em andamento** | M4-02 (brilho, reforço), M4-04 (PR #40), M4-03 (conversor) |
+| **Último PR mergeado** | #41 · `feat(renderer): add a glow pass around bright glyphs` |
+| **Em andamento** | M4-03 (PR #42), M4-05 (compilador de cena), M4-10 (cena-demo) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -205,7 +205,7 @@ Como usar:
 
 - [x] Sprites no pacote: schema de `sprites/<nome>.json`, `readPackage` e `writePackage`, `ctx.sprites` e `grid.sprite` no runtime
 - [ ] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
-- [ ] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
+- [x] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
 - [ ] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
 - [ ] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
 
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-04 (#40) e M4-02 (#41) integrados. Contrato de cena: `graphVersion: 2`, catálogo de camadas, movimento e partículas, `graphRates` com erro `depends on the cell` por porta, nomes de sprite validados, fuzz dirigido de 10 mil mutações. Brilho: passada MRT + desfoque separável em meia resolução, +0,48 ms de GPU em 1080p e +1,8 ms em 4K (RX 580), pixels idênticos com `glow: 0`, recuo para desenho direto se o framebuffer não fecha. Cena-demo (M4-10) despachada em Opus pela direção de arte. |
 | 2026-12-26 | M4-01 integrado (#39): sprites no pacote (`sprites/<nome>.json`, até 32, 1,5 MB cada), validados no `readPackage` e de novo no schema da mensagem `load` do Worker; `ctx.sprites` congelado e `grid.sprite` com transparência, corte, `flip` e `tint`. O review achou que 400×200 não cabia em 512 KB: a spec subiu para 1,5 MB por arquivo. O review do M4-04 achou que as saídas do nó `sprite` são por célula mesmo sem ligação: a seção Taxa da spec passou a dizer isso. |
 | 2026-12-25 | M3 fechado: o operador rodou o roteiro de 12 passos e respondeu que tudo funcionou. Mas achou o grafo do Aquário complexo demais (213 nós, sem caber na tela) e mostrou as referências que motivaram o projeto (ascii-lab e leo.code.art). Análise: as duas renderizam vídeo offline em Python, com células pequenas, cor por célula, brilho e desenhos pré-calculados. Já temos fonte de 8 px, 400 colunas e cor por célula; faltam brilho, sprites de PNG e nós de alto nível. O operador aprovou o M4 · Cenas antes da Vitrine (ADR 0011, spec 1.2): sprites no pacote, `render.glow`, grafo de cena com camadas, movimento, partículas, taxa por porta e grupos, Aquário refeito e uma cena-demo original. Vitrine, Desktop MVP, Desktop completo e Release passam a M5, M6, M7 e M8; mouse e áudio passam à API 1.3. O item de performance "calcular por frame o que é por frame" entrou no compilador de cena. |
 | 2026-12-25 | M3-07 integrado (#38): na aba Nodes a tela fica com 60% da área do editor e propriedades e parâmetros dividem 40% fixos com rolagem própria, então selecionar nó ou recolher Parameters não mexe na vista. Parameters virou seção recolhível com chevron e alvo de 32 px. Nó da paleta vai para o espaço livre mais perto do centro visível. O React Flow cancelava o Espaço na página inteira: `panActivationKeyCode={null}` (perde-se Espaço+arrastar). Review com `/web-design-guidelines` sobre as telas do M3-05 e do M3-07 e simulação do roteiro do operador no navegador, que corrigiu 9 passos. Todos os briefs do M3 integrados; roteiro entregue ao operador. Dívidas em `docs/plans/M3.md`. |
