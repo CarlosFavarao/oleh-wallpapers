@@ -7,10 +7,23 @@ import type { GradientStop, GraphNode } from "./graph";
 import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
 import { spriteTables } from "./sprite-art";
 
+export type StatementPart = {
+  readonly rateOf: string;
+  readonly uses: readonly string[];
+  readonly statements: readonly string[];
+};
+
 export type NodeCode = {
   readonly statements: readonly string[];
   readonly outputs: Readonly<Record<string, string>>;
+  readonly parts?: readonly StatementPart[];
 };
+
+export function statementParts(code: NodeCode): readonly StatementPart[] {
+  if (code.parts) return code.parts;
+  const names = Object.keys(code.outputs);
+  return [{ rateOf: names[0] ?? "", uses: names, statements: code.statements }];
+}
 
 export type EmitScope = {
   readonly tables: string[];
@@ -239,26 +252,47 @@ function travelCode(prefix: string, input: Input, bounce: boolean): NodeCode {
   const [from, to, period, phase] = ["from", "to", "period", "phase"].map(input);
   const progress = `${prefix}_progress`;
   const shape = bounce ? `1 - Math.abs(2 * ${progress} - 1)` : progress;
-  const statements = [
+  const cycle = [
     `const ${prefix}_cycle = ctx.time / ${period} + ${phase};`,
     `const ${progress} = ${prefix}_cycle - Math.floor(${prefix}_cycle);`,
+  ];
+  const value = [
     `const ${prefix}_value = ${period} === 0 ? ${from} : ${from} + (${to} - ${from}) * (${shape});`,
   ];
-  if (!bounce) return { statements, outputs: { value: `${prefix}_value` } };
-  statements.push(`const ${prefix}_back = ${period} !== 0 && ${progress} >= 0.5 ? 1 : 0;`);
-  return { statements, outputs: { value: `${prefix}_value`, back: `${prefix}_back` } };
+  if (!bounce) return { statements: [...cycle, ...value], outputs: { value: `${prefix}_value` } };
+  const back = [`const ${prefix}_back = ${period} !== 0 && ${progress} >= 0.5 ? 1 : 0;`];
+  const parts: StatementPart[] = [
+    { rateOf: "back", uses: ["back", "value"], statements: cycle },
+    { rateOf: "value", uses: ["value"], statements: value },
+    { rateOf: "back", uses: ["back"], statements: back },
+  ];
+  return {
+    statements: parts.flatMap((part) => part.statements),
+    outputs: { value: `${prefix}_value`, back: `${prefix}_back` },
+    parts,
+  };
 }
 
 function wanderCode(node: GraphNode, prefix: string, input: Input, scope: EmitScope): NodeCode {
   const seed = numberLiteral(Math.trunc(numberValue(node, "seed")));
   const offset = (z: number) => `(noise(ctx.time * ${input("speed")}, ${seed}, ${z}) * 2 - 1)`;
   scope.helpers.add("noise");
+  const parts: StatementPart[] = [
+    {
+      rateOf: "x",
+      uses: ["x"],
+      statements: [`const ${prefix}_x = ${input("x")} + ${offset(0)} * ${input("radius")};`],
+    },
+    {
+      rateOf: "y",
+      uses: ["y"],
+      statements: [`const ${prefix}_y = ${input("y")} + ${offset(7)} * ${input("radius")};`],
+    },
+  ];
   return {
-    statements: [
-      `const ${prefix}_x = ${input("x")} + ${offset(0)} * ${input("radius")};`,
-      `const ${prefix}_y = ${input("y")} + ${offset(7)} * ${input("radius")};`,
-    ],
+    statements: parts.flatMap((part) => part.statements),
     outputs: { x: `${prefix}_x`, y: `${prefix}_y` },
+    parts,
   };
 }
 

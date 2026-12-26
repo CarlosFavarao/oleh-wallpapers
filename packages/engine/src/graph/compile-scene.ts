@@ -1,6 +1,6 @@
 import { hexColorToNumber } from "../color";
 import type { Manifest } from "../manifest/manifest";
-import { NODE_CATALOG } from "./catalog";
+import { findOutput } from "./catalog";
 import {
   CompileFailure,
   graphWires,
@@ -11,7 +11,13 @@ import {
   wireKey,
 } from "./compile-shared";
 import { block, type LayerDraw, type LayerEnv, layerCode } from "./emit-layer";
-import { type EmitScope, emitNode, isLayerNodeType } from "./emit-node";
+import {
+  type EmitScope,
+  emitNode,
+  isLayerNodeType,
+  type StatementPart,
+  statementParts,
+} from "./emit-node";
 import { renderHelpers } from "./generated-helpers";
 import type { Graph, GraphNode } from "./graph";
 import { colorLiteral } from "./literals";
@@ -32,15 +38,11 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
   const scope: EmitScope = { tables: [], helpers: new Set() };
   const order = stableTopologicalOrder(graph, reachableFrom(graph, scene));
 
-  const isCellRate = (node: GraphNode): boolean =>
-    node.type !== "cell" &&
-    NODE_CATALOG[node.type].outputs.some(
-      (output) => output.type !== "layer" && rates(node.id, output.name) === "cell",
-    );
+  const portKey = (node: string, port: string) => `${node}\u0000${port}`;
 
-  function emitValue(index: number): string[] {
+  function emitParts(index: number, wanted: (part: StatementPart, node: GraphNode) => boolean) {
     const node = graph.nodes[index];
-    if (!node) return [];
+    if (!node || isLayerNodeType(node.type)) return [];
     const resolve = inputResolver(node, wires, produced);
     const code = emitNode({
       node,
@@ -51,30 +53,40 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
       isWired: (name) => wires.has(wireKey(node.id, name)),
     });
     produced.set(node.id, code.outputs);
-    return [...code.statements];
+    return statementParts(code)
+      .filter((part) => wanted(part, node))
+      .flatMap((part) => part.statements);
   }
 
   const frameValues = order.flatMap((index) => {
-    const node = graph.nodes[index];
-    return node && !isLayerNodeType(node.type) && !isCellRate(node) ? emitValue(index) : [];
+    return emitParts(index, (part, owner) => rates(owner.id, part.rateOf) !== "cell");
   });
 
   function cellStatements(layer: GraphNode): string[] {
     const needed = new Set<string>();
-    const pending = [layer.id as string];
-    for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
+    const pending: { node: string; dependsOn: readonly string[] | undefined }[] = [
+      { node: layer.id, dependsOn: undefined },
+    ];
+    for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
       for (const edge of graph.edges) {
-        if (edge.to.node !== id) continue;
+        if (edge.to.node !== item.node) continue;
+        if (item.dependsOn && !item.dependsOn.includes(edge.to.port)) continue;
+        const key = portKey(edge.from.node, edge.from.port);
+        if (rates(edge.from.node, edge.from.port) !== "cell" || needed.has(key)) continue;
+        needed.add(key);
         const source = nodeAt(edge.from.node);
-        if (!source || !isCellRate(source) || needed.has(source.id)) continue;
-        needed.add(source.id);
-        pending.push(source.id);
+        const dependsOn = source && findOutput(source.type, edge.from.port)?.dependsOn;
+        pending.push({ node: edge.from.node, dependsOn });
       }
     }
-    return order.flatMap((index) => {
-      const node = graph.nodes[index];
-      return node && needed.has(node.id) ? emitValue(index) : [];
-    });
+    return order.flatMap((index) =>
+      emitParts(
+        index,
+        (part, owner) =>
+          rates(owner.id, part.rateOf) === "cell" &&
+          part.uses.some((port) => needed.has(portKey(owner.id, port))),
+      ),
+    );
   }
 
   const defaultFg = colorLiteral(hexColorToNumber(manifest.render.foreground));

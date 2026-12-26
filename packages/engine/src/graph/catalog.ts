@@ -135,6 +135,7 @@ export type OutputSpec = {
   readonly name: string;
   readonly label: string;
   readonly type: PortType | "param";
+  readonly dependsOn?: readonly string[];
 };
 
 export type NodeCategory = "source" | "math" | "color" | "char" | "layer" | "motion";
@@ -180,8 +181,8 @@ function perFrame(...inputs: InputSpec[]): InputSpec[] {
   return inputs.map((input) => ({ ...input, perFrame: true }));
 }
 
-function output(name: string, type: OutputSpec["type"]): OutputSpec {
-  return { name, label: labelOf(name), type };
+function output(name: string, type: OutputSpec["type"], dependsOn?: readonly string[]): OutputSpec {
+  return { name, label: labelOf(name), type, ...(dependsOn ? { dependsOn } : {}) };
 }
 
 function spec(
@@ -418,12 +419,15 @@ export const NODE_CATALOG: { readonly [T in NodeType]: NodeSpec } = {
   travel: motion("travel", travelInputs(), [output("value", "number")]),
   pingpong: motion("pingpong", travelInputs(), [
     output("value", "number"),
-    output("back", "number"),
+    output("back", "number", ["period", "phase"]),
   ]),
   wander: spec("wander", "motion", {
     inputs: [number("x", 0), number("y", 0), number("radius", 4), number("speed", 0.2)],
     values: [SEED],
-    outputs: [output("x", "number"), output("y", "number")],
+    outputs: [
+      output("x", "number", ["x", "radius", "speed"]),
+      output("y", "number", ["y", "radius", "speed"]),
+    ],
   }),
 };
 
