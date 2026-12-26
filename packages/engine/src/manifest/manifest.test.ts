@@ -151,6 +151,19 @@ describe("render", () => {
     }
   });
 
+  it("leaves glow unset when it is missing", () => {
+    expect(accepted(base).render.glow).toBeUndefined();
+  });
+
+  it("validates glow", () => {
+    for (const glow of [0, 0.5, 1]) {
+      expect(accepted({ ...base, render: { glow } }).render.glow).toBe(glow);
+    }
+    for (const glow of [-0.01, 1.01, Number.POSITIVE_INFINITY, Number.NaN, "0.5", null]) {
+      expect(errorPaths({ ...base, render: { glow } })).toEqual(["render.glow"]);
+    }
+  });
+
   it("rejects a non-object render", () => {
     expect(errorPaths({ ...base, render: 3 })).toEqual(["render"]);
   });

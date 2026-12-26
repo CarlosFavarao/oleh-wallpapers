@@ -105,6 +105,7 @@ const render = z.object({
   cols: z.int().min(20).max(400).optional(),
   background: hexColor.default("#000000"),
   foreground: hexColor.default("#ffffff"),
+  glow: z.number().min(0).max(1).optional(),
 });
 
 export const manifestSchema = z.object({
