@@ -7,7 +7,7 @@ export type { Sprite };
 
 export const SPRITE_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
 export const MAX_SPRITES = 32;
-export const MAX_SPRITE_FILE_BYTES = 512 * 1024;
+export const MAX_SPRITE_FILE_BYTES = 1.5 * 1024 * 1024;
 export const MAX_SPRITE_WIDTH = 400;
 export const MAX_SPRITE_HEIGHT = 200;
 export const SPRITE_FILE_VERSION = 1;

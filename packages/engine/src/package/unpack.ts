@@ -1,5 +1,6 @@
 import { Unzip, type UnzipFile, UnzipInflate } from "fflate";
 import { err, ok, type Result } from "../result";
+import { MAX_SPRITE_FILE_BYTES, MAX_SPRITES, SPRITE_NAME } from "../sprite/sprite";
 
 export type PackageError = { file: string | null; message: string };
 
@@ -7,7 +8,7 @@ const KB = 1024;
 const MB = 1024 * KB;
 const MAX_PACKAGE_BYTES = 5 * MB;
 const MAX_UNPACKED_BYTES = 5 * MB;
-const MAX_ERRORS = 20;
+export const MAX_ERRORS = 20;
 const MAX_QUOTED_NAME = 80;
 const MAX_UNPACK_MS = 3000;
 const CHUNK_BYTES = KB;
@@ -21,12 +22,25 @@ const FILE_LIMITS = {
   "preview.webp": 512 * KB,
   "README.md": MAX_UNPACKED_BYTES,
 };
-export type PackageFileName = keyof typeof FILE_LIMITS;
+const SPRITE_ENTRY = /^sprites\/([^/]+)\.json$/;
+const SPRITES_FOLDER = "sprites/";
+
+type FixedFileName = keyof typeof FILE_LIMITS;
+export type PackageFileName = FixedFileName | `sprites/${string}.json`;
 
 const NOT_A_ZIP: PackageError = { file: null, message: "not a valid zip file" };
 
-function isAllowedName(name: string): name is PackageFileName {
+export function spriteNameOf(entry: string): string | null {
+  const name = SPRITE_ENTRY.exec(entry)?.[1];
+  return name !== undefined && SPRITE_NAME.test(name) ? name : null;
+}
+
+function isFixedName(name: string): name is FixedFileName {
   return Object.hasOwn(FILE_LIMITS, name);
+}
+
+function isAllowedName(name: string): name is PackageFileName {
+  return isFixedName(name) || spriteNameOf(name) !== null;
 }
 
 function formatLimit(bytes: number): string {
@@ -34,15 +48,18 @@ function formatLimit(bytes: number): string {
 }
 
 function describeRejectedName(name: string, fullName: string): string {
+  if (fullName.startsWith(SPRITES_FOLDER)) {
+    return `"${name}" is not allowed; sprites must be sprites/<name>.json with a name matching ${SPRITE_NAME.source}`;
+  }
   const base = fullName.split(/[\\/]/).pop() ?? "";
-  if (isAllowedName(base)) {
+  if (isFixedName(base)) {
     return `"${name}" is inside a folder; files must be at the root of the zip`;
   }
   return `"${name}" is not allowed; accepted files are ${Object.keys(FILE_LIMITS).join(", ")}`;
 }
 
 export function fileLimitMessage(name: PackageFileName, size: number): string | null {
-  const limit = FILE_LIMITS[name];
+  const limit = isFixedName(name) ? FILE_LIMITS[name] : MAX_SPRITE_FILE_BYTES;
   return size > limit ? `is larger than the ${formatLimit(limit)} limit` : null;
 }
 
@@ -72,6 +89,7 @@ class Unpacker {
   readonly files = new Map<PackageFileName, Uint8Array<ArrayBuffer>>();
   readonly errors: PackageError[] = [];
   #seen = new Set<string>();
+  #spriteCount = 0;
   #unpackedBytes = 0;
   #aborted = false;
 
@@ -91,8 +109,13 @@ class Unpacker {
       return;
     }
     this.#seen.add(entry.name);
+    if (entry.name === SPRITES_FOLDER) return;
     if (!isAllowedName(entry.name)) {
       this.errors.push({ file: name, message: describeRejectedName(name, entry.name) });
+      return;
+    }
+    if (spriteNameOf(entry.name) !== null && ++this.#spriteCount > MAX_SPRITES) {
+      this.errors.push({ file: name, message: `exceeds the limit of ${MAX_SPRITES} sprites` });
       return;
     }
     if (entry.compression !== STORED && entry.compression !== DEFLATE) {

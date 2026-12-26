@@ -3,10 +3,20 @@ import { type Graph, parseGraph } from "../graph/graph";
 import { type Manifest, parseManifest } from "../manifest/manifest";
 import { err, ok, type Result } from "../result";
 import {
+  encodeSprite,
+  MAX_SPRITES,
+  parseSprite,
+  SPRITE_NAME,
+  type Sprite,
+  spriteFileName,
+} from "../sprite/sprite";
+import {
   fileLimitMessage,
+  MAX_ERRORS,
   type PackageError,
   type PackageFileName,
   packageLimitMessage,
+  spriteNameOf,
   unpack,
   unpackedLimitMessage,
 } from "./unpack";
@@ -17,6 +27,7 @@ export type WallpaperPackage = {
   manifest: Manifest;
   code: string;
   graph?: Graph;
+  sprites?: Sprite[];
   preview?: Uint8Array<ArrayBuffer>;
   readme?: string;
 };
@@ -52,14 +63,17 @@ export function readPackage(bytes: Uint8Array): Result<WallpaperPackage, Package
   }
   if (errors.length > 0 || !manifestText.ok || !code.ok) return err(errors);
 
+  const sprites = readSprites(files);
+  if (!sprites.ok) errors.push(...sprites.error);
   const manifest = readManifest(manifestText.value);
   if (!manifest.ok) errors.push(...manifest.error);
   const graph = graphText?.ok ? readGraph(graphText.value) : null;
   if (graph && !graph.ok) errors.push(...graph.error);
-  if (errors.length > 0 || !manifest.ok) return err(errors);
+  if (errors.length > 0 || !manifest.ok || !sprites.ok) return err(errors);
 
   const pkg: WallpaperPackage = { manifest: manifest.value, code: code.value };
   if (graph?.ok) pkg.graph = graph.value;
+  if (sprites.value.length > 0) pkg.sprites = sprites.value;
   const preview = files.get("preview.webp");
   if (preview) pkg.preview = preview;
   if (readme?.ok) pkg.readme = readme.value;
@@ -101,6 +115,68 @@ function readGraph(text: string): Result<Graph, PackageError[]> {
   );
 }
 
+function readSprites(
+  files: ReadonlyMap<PackageFileName, Uint8Array>,
+): Result<Sprite[], PackageError[]> {
+  const errors: PackageError[] = [];
+  const sprites: Sprite[] = [];
+  const entries = [...files].flatMap(([entry, bytes]) => {
+    const name = spriteNameOf(entry);
+    return name === null ? [] : [{ entry, name, bytes }];
+  });
+  entries.sort((a, b) => (a.name < b.name ? -1 : 1));
+  for (const { entry, name, bytes } of entries) {
+    if (errors.length >= MAX_ERRORS) break;
+    const text = decodeText(bytes, entry);
+    if (!text.ok) {
+      errors.push(text.error);
+      continue;
+    }
+    const json = parseJson(text.value, entry);
+    if (!json.ok) {
+      errors.push(...json.error);
+      continue;
+    }
+    const sprite = parseSprite(name, json.value);
+    if (sprite.ok) sprites.push(sprite.value);
+    else {
+      errors.push(
+        ...sprite.error.map((e) => ({
+          file: e.file,
+          message: e.path ? `${e.path}: ${e.message}` : e.message,
+        })),
+      );
+    }
+  }
+  return errors.length > 0 ? err(errors.slice(0, MAX_ERRORS)) : ok(sprites);
+}
+
+function spriteEntries(
+  sprites: readonly Sprite[],
+): Result<[PackageFileName, Uint8Array][], PackageError[]> {
+  const errors: PackageError[] = [];
+  const names = new Set<string>();
+  const entries: [PackageFileName, Uint8Array][] = [];
+  for (const sprite of sprites) {
+    const file = spriteFileName(sprite.name);
+    if (!SPRITE_NAME.test(sprite.name)) {
+      errors.push({ file, message: `name must match ${SPRITE_NAME.source}` });
+    } else if (names.has(sprite.name)) {
+      errors.push({ file, message: "appears more than once" });
+    } else {
+      names.add(sprite.name);
+      entries.push([
+        `sprites/${sprite.name}.json`,
+        strToU8(JSON.stringify(encodeSprite(sprite), null, 2)),
+      ]);
+    }
+  }
+  if (sprites.length > MAX_SPRITES) {
+    errors.push({ file: null, message: `has more than ${MAX_SPRITES} sprites` });
+  }
+  return errors.length > 0 ? err(errors) : ok(entries);
+}
+
 export function writePackage(
   pkg: WallpaperPackage,
 ): Result<Uint8Array<ArrayBuffer>, PackageError[]> {
@@ -111,6 +187,9 @@ export function writePackage(
   if (pkg.graph) entries.push(["graph.json", strToU8(JSON.stringify(pkg.graph, null, 2))]);
   if (pkg.preview) entries.push(["preview.webp", pkg.preview]);
   if (pkg.readme !== undefined) entries.push(["README.md", strToU8(pkg.readme)]);
+  const sprites = spriteEntries(pkg.sprites ?? []);
+  if (!sprites.ok) return sprites;
+  entries.push(...sprites.value);
 
   const errors: PackageError[] = [];
   let unpackedBytes = 0;
