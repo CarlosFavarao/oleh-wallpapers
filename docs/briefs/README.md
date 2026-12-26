@@ -63,3 +63,6 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M3-05-playground-nodes](M3-05-playground-nodes.md) | web | M3-03, M3-04 | nenhum | merged |
 | [M3-06-sprite-lookup-perf](M3-06-sprite-lookup-perf.md) | engine-core | M3-04 | M3-05 | merged |
 | [M3-07-node-stage-height](M3-07-node-stage-height.md) | web | M3-05 | nenhum | merged |
+| [M4-01-sprites](M4-01-sprites.md) | engine-core + runtime | nada | M4-02, M4-04 | em andamento |
+| [M4-02-glow](M4-02-glow.md) | renderer | nada | M4-01, M4-04 | em andamento |
+| [M4-04-scene-contract](M4-04-scene-contract.md) | engine-core | nada | M4-01, M4-02 | em andamento |

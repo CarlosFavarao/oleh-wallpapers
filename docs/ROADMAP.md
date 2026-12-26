@@ -12,11 +12,11 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M3 · Nós (em andamento) |
+| **Marco** | M4 · Cenas (em andamento) |
 | **Último PR mergeado** | #38 · `feat(web): give the node stage the height of the panel` |
-| **Em andamento** | Fechamento do M3: roteiro do Windows com o operador (`docs/plans/M3.md`) |
+| **Em andamento** | M4-01, M4-02, M4-03 e M4-04 (primeira onda do M4) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Seguir `docs/plans/M3.md` |
+| **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-25 |
 
@@ -28,10 +28,11 @@ Como usar:
 | M1 · Engine | Formato, runtime em Worker, renderer WebGL2 | não |
 | M2 · Playground | Editor web com preview, parâmetros, import/export, online | **sim**, primeiro post |
 | M3 · Nós | Editor de nós no playground: wallpaper sem escrever código, com sprites | **sim** |
-| M4 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
-| M5 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
-| M6 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
-| M7 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
+| M4 · Cenas | Sprites coloridos de PNG, brilho, nós de camada e grupos, cena-demo detalhada | **sim** |
+| M5 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
+| M6 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
+| M7 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
+| M8 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
 | Futuro | Mouse, áudio, TS, galeria, conversor de vídeo | conforme sair |
 
 ---
@@ -191,12 +192,46 @@ Como usar:
 - [x] O compilador gera, a partir de um grafo, um wallpaper que desenha igual ao código escrito à mão (teste no navegador)
 - [x] Lighthouse de performance ≥ 90 na página inicial continua valendo
 - [x] Todo brief de UI passou por `/web-design-guidelines` no review
-- [ ] Operador monta um wallpaper só com nós no site publicado, sem tocar em código, exporta e importa de volta
-- [ ] Operador liga nós só com o teclado
+- [x] Operador monta um wallpaper só com nós no site publicado, sem tocar em código, exporta e importa de volta
+- [x] Operador liga nós só com o teclado
 
 ---
 
-## M4 · Vitrine
+## M4 · Cenas
+
+**Objetivo:** montar uma cena (fundo, peixes nadando, bolhas, luz) com poucos nós, e chegar perto do detalhe das referências (ascii-lab, leo.code.art) rodando ao vivo (ADR 0011, spec 1.2).
+
+### packages/engine
+
+- [ ] Sprites no pacote: schema de `sprites/<nome>.json`, `readPackage` e `writePackage`, `ctx.sprites` e `grid.sprite` no runtime
+- [ ] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
+- [ ] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
+- [ ] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
+- [ ] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
+
+### packages/ui e apps/web
+
+- [ ] Painel de sprites no playground: importar PNG, escolher largura e modo, ver a prévia, nomear, apagar
+- [ ] Editor de nós com camadas (porta `layer`), seletor de sprite, erro de taxa e grupos (criar da seleção, entrar e sair)
+- [ ] "+" com modelo de cena
+
+### packages/wallpapers
+
+- [ ] Aquário refeito como cena, com até 25 nós visíveis e sprites coloridos
+- [ ] Cena-demo original em código, com fonte de 8 px, sprites e brilho, no nível de detalhe das referências
+
+### Verificação
+
+- [ ] O compilador de cena gera, para o mesmo grafo, o mesmo desenho que um `main.js` de modo grade escrito à mão (teste no navegador)
+- [ ] Aquário e cena-demo a 30 fps em 1080p com fonte de 8 px, com p95 medido
+- [ ] Lighthouse de performance ≥ 90 na página inicial continua valendo
+- [ ] Todo brief de UI passou por `/web-design-guidelines` no review
+- [ ] Operador monta uma cena com um PNG importado, um sprite que nada e partículas, só com nós
+- [ ] Operador compara a cena-demo com as referências e aprova o nível de detalhe
+
+---
+
+## M5 · Vitrine
 
 **Objetivo:** wallpapers que dão vontade de usar e provam que a API aguenta cenas complexas.
 
@@ -212,7 +247,6 @@ Como usar:
 ### Performance
 
 - [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
-- [ ] Código gerado do grafo calcula uma vez por frame o que só depende de `ctx` (tempo, grade), em vez de por célula. O Aquário está em ~6,2 ms em 1080p e ~25 ms em 4K depois do M3-06; o perfil aponta os `Math.sin` do tempo como o maior custo restante
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
 
@@ -224,7 +258,7 @@ Como usar:
 
 ---
 
-## M5 · Desktop MVP
+## M6 · Desktop MVP
 
 **Objetivo:** o operador usa o Oleh Wallpapers como wallpaper de verdade no próprio PC.
 
@@ -256,7 +290,7 @@ Como usar:
 
 ---
 
-## M6 · Desktop completo
+## M7 · Desktop completo
 
 **Objetivo:** o app se comporta como um app de wallpaper maduro.
 
@@ -276,7 +310,7 @@ Como usar:
 
 ---
 
-## M7 · Release 1.0
+## M8 · Release 1.0
 
 - [ ] `docs/authoring.md`: guia de criação de wallpapers com tutorial passo a passo
 - [ ] README em inglês com GIFs, link do playground e download do instalador
@@ -295,13 +329,13 @@ Como usar:
 
 Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quando começar, com ADR quando mexer na spec.
 
-### Interação (API 1.2)
+### Interação (API 1.3)
 
 - [ ] **Mouse:** `ctx.input.mouse` conforme a seção Planejado da spec. Web: eventos do canvas. Desktop: polling de `GetCursorPos` no Rust no ritmo do fps, enviado à janela de wallpaper só quando o manifest declara `"inputs": ["mouse"]`
 - [ ] **Clique:** `mouse.down` no desktop via polling do estado do botão, sem hook global
 - [ ] Wallpaper de exemplo que reage ao mouse (ex.: partículas que fogem do cursor)
 
-### Áudio (API 1.2)
+### Áudio (API 1.3)
 
 - [ ] **Captura:** loopback WASAPI do áudio do sistema no Rust (`cpal`), só quando o manifest declara `"inputs": ["audio"]`
 - [ ] **Análise:** FFT (`realfft`), 32 bandas logarítmicas, nível e detecção de batida, enviados por evento a 30–60 Hz
@@ -320,6 +354,7 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 - [ ] Compartilhar wallpaper por link (código comprimido na URL do playground)
 - [ ] Galeria comunitária (GitHub como backend: PRs em uma pasta `community/`)
 - [ ] Conversor de vídeo/GIF para wallpaper ASCII
+- [ ] Quadros pré-renderizados: sequência de grades tocada como vídeo, para cenas pesadas demais para rodar ao vivo (ADR 0011, Alternativas)
 
 ### Interface
 
@@ -332,7 +367,7 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 - [ ] Modo protetor de tela
 - [ ] Export para pacote do Lively Wallpaper
 - [ ] Suporte a macOS e Linux. Linux: X11 é viável; no Wayland só onde há `wlr-layer-shell` (KDE, Hyprland, Sway), o GNOME não tem jeito oficial de pôr janela atrás dos ícones
-- [ ] Motor em Rust que roda o `graph.json` sem WebView, para gastar menos memória por monitor (sugestão de um colega do operador). Reavaliar com a memória medida no M5. Só cobre wallpapers de nós; código JS continua precisando de WebView
+- [ ] Motor em Rust que roda o `graph.json` sem WebView, para gastar menos memória por monitor (sugestão de um colega do operador). Reavaliar com a memória medida no M6. Só cobre wallpapers de nós; código JS continua precisando de WebView
 
 ---
 
@@ -342,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3 fechado: o operador rodou o roteiro de 12 passos e respondeu que tudo funcionou. Mas achou o grafo do Aquário complexo demais (213 nós, sem caber na tela) e mostrou as referências que motivaram o projeto (ascii-lab e leo.code.art). Análise: as duas renderizam vídeo offline em Python, com células pequenas, cor por célula, brilho e desenhos pré-calculados. Já temos fonte de 8 px, 400 colunas e cor por célula; faltam brilho, sprites de PNG e nós de alto nível. O operador aprovou o M4 · Cenas antes da Vitrine (ADR 0011, spec 1.2): sprites no pacote, `render.glow`, grafo de cena com camadas, movimento, partículas, taxa por porta e grupos, Aquário refeito e uma cena-demo original. Vitrine, Desktop MVP, Desktop completo e Release passam a M5, M6, M7 e M8; mouse e áudio passam à API 1.3. O item de performance "calcular por frame o que é por frame" entrou no compilador de cena. |
 | 2026-12-25 | M3-07 integrado (#38): na aba Nodes a tela fica com 60% da área do editor e propriedades e parâmetros dividem 40% fixos com rolagem própria, então selecionar nó ou recolher Parameters não mexe na vista. Parameters virou seção recolhível com chevron e alvo de 32 px. Nó da paleta vai para o espaço livre mais perto do centro visível. O React Flow cancelava o Espaço na página inteira: `panActivationKeyCode={null}` (perde-se Espaço+arrastar). Review com `/web-design-guidelines` sobre as telas do M3-05 e do M3-07 e simulação do roteiro do operador no navegador, que corrigiu 9 passos. Todos os briefs do M3 integrados; roteiro entregue ao operador. Dívidas em `docs/plans/M3.md`. |
 | 2026-12-25 | M3-05 integrado (#37): wallpaper de nós no playground (aba Nodes, código gerado só leitura, "Convert to code" com desfazer, modelo de nós no "+", Aquário semeado, `graph.json` em rascunhos, biblioteca e importação). Seis rodadas de review, quase todas sobre o enquadramento inicial: o editor enquadra sozinho (grafo inteiro se couber em zoom ≥ 25%, senão 50% ao redor do `output`), reenquadra ao redimensionar até o usuário tocar na vista, e o foco espera a gaveta abrir. Modelo de nós refeito em 4 colunas. Escopo alargado e aceito: `packages/ui/src/node-editor`, o modelo de nós e um timeout de teste do engine. Lighthouse 0,99. Aberto o M3-07: a tela de nós fica com 241 a 387 px em notebook, e a paleta põe nó novo fora da vista. Sugestões não bloqueantes registradas: teste para a limpeza de foco pendente no `touchView`. |
 | 2026-12-25 | M3-06 integrado (#36): `glyphAt` só lê dentro dos limites. Aquário de 13,7 para 6,2 ms por frame em 1080p (55,7 para 24,9 ms em 4K), resultado idêntico célula a célula; script de medição em `packages/engine/scripts/measure-frames.mjs`. Próxima alavanca registrada no M4 (Performance). |

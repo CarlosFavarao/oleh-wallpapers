@@ -92,14 +92,14 @@ Cada thread do catálogo tem um escopo fixo. O brief de cada tarefa diz qual thr
 | Thread | Escopo de arquivos | Escopo de commit | Lê antes | Marcos |
 | --- | --- | --- | --- | --- |
 | **repo** | raiz, `.github/`, configs compartilhadas, esqueletos dos pacotes | `repo` (tipos `build`, `ci`, `chore`) | CONVENTIONS, ARCHITECTURE (Ferramentas) | M0 |
-| **engine-core** | `packages/engine/src/{manifest,package,graph}` e os tipos compartilhados em `src/` | `engine` | wallpaper-api (manifest, pacote), ARCHITECTURE (engine) | M1, M3 |
-| **runtime** | `packages/engine/src/runtime` | `runtime` | wallpaper-api (main.js inteiro, erros), ADR 0003 | M1, Futuro |
-| **renderer** | `packages/engine/src/renderer` | `renderer` | ARCHITECTURE (renderer), ADR 0004 | M1 |
-| **ui** | `packages/ui` | `ui` | ARCHITECTURE (ui), wallpaper-api (params), `docs/design.md` | M2, M5 |
+| **engine-core** | `packages/engine/src/{manifest,package,graph,sprite}` e os tipos compartilhados em `src/` | `engine` | wallpaper-api (manifest, pacote), ARCHITECTURE (engine) | M1, M3, M4 |
+| **runtime** | `packages/engine/src/runtime` | `runtime` | wallpaper-api (main.js inteiro, erros), ADR 0003 | M1, M4, Futuro |
+| **renderer** | `packages/engine/src/renderer` | `renderer` | ARCHITECTURE (renderer), ADR 0004 | M1, M4 |
+| **ui** | `packages/ui` | `ui` | ARCHITECTURE (ui), wallpaper-api (params), `docs/design.md` | M2, M3, M4, M6 |
 | **web** | `apps/web` | `web` | ARCHITECTURE (web), `docs/design.md` | M1 (demo), M2 |
-| **wallpapers** | `packages/wallpapers`, `scripts/bench` | `wallpapers` | wallpaper-api inteiro | M4 |
-| **tauri** | `apps/desktop/src-tauri` | `tauri` | ARCHITECTURE (desktop), ADR 0005 | M5, M6, Futuro |
-| **desktop-front** | `apps/desktop/src` | `desktop` | ARCHITECTURE (desktop), `docs/design.md` | M5, M6 |
+| **wallpapers** | `packages/wallpapers`, `scripts/bench` | `wallpapers` | wallpaper-api inteiro | M3, M4, M5 |
+| **tauri** | `apps/desktop/src-tauri` | `tauri` | ARCHITECTURE (desktop), ADR 0005 | M6, M7, Futuro |
+| **desktop-front** | `apps/desktop/src` | `desktop` | ARCHITECTURE (desktop), `docs/design.md` | M6, M7 |
 
 As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/frontend-design`, sempre dentro da direção visual de `docs/design.md`. O brief delas lista a skill no campo Skills. No review de um brief de UI, o orquestrador roda também `/web-design-guidelines` nos arquivos de interface alterados: quem escreveu o código não faz essa revisão. O primeiro brief do M2 é criar o `design.md`; nenhum componente começa antes de ele ser aprovado pelo operador.
 
@@ -111,7 +111,7 @@ As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/fro
 - **renderer:** cálculo de grade, atlas de glyphs, texturas, shader. Testes de unidade para cálculo e atlas. O relatório inclui o que precisa de verificação visual.
 - **ui:** `Preview`, `CodeEditor`, `ParamsPanel`, editor de manifest, `Library`, interface `LibraryStore`. Testes de comportamento com Testing Library.
 - **web:** página de demo (M1), layout do playground, `LibraryStore` em IndexedDB, deploy no Pages. Verifica rodando `pnpm dev:web` e descrevendo o que viu.
-- **wallpapers:** um wallpaper por brief (`manifest.json`, `main.js`, `preview.webp`, `README.md` com créditos) e o script de benchmark. No M4 roda em `/swarm`, uma thread por wallpaper.
+- **wallpapers:** um wallpaper por brief (`manifest.json`, `main.js`, `preview.webp`, `README.md` com créditos) e o script de benchmark. No M5 roda em `/swarm`, uma thread por wallpaper.
 - **tauri:** módulos Rust (`underlay`, `monitors`, `library`, `power`, `settings`, `tray`) e comandos. `cargo test`, `cargo clippy -- -D warnings`. O relatório inclui o roteiro de verificação manual no Windows.
 - **desktop-front:** rotas `/` e `/wallpaper`, `LibraryStore` via comandos Tauri, integração com eventos. Reaproveita `packages/ui` sem duplicar componente.
 
@@ -123,9 +123,10 @@ As threads de interface (**ui**, **web** e **desktop-front**) usam a skill `/fro
 | M1 | PR de contrato (**engine-core**: `Result`, `GridBuffers`, tipos do manifest) → em paralelo **engine-core** (manifest + package), **runtime**, **renderer** → **web** (demo) |
 | M2 | **ui** em paralelo por componente (`Preview`, `CodeEditor`, `ParamsPanel`, `Library`) → **web** (layout, IndexedDB, deploy) |
 | M3 | **engine-core** (schema e catálogo do grafo) → em paralelo **engine-core** (compilador) e **ui** (`NodeEditor`) → **wallpapers** (exemplo de nós, depois do compilador) → **web** (integração) |
-| M4 | `/swarm` com uma thread **wallpapers** por wallpaper + uma para o benchmark |
-| M5 | **tauri** (spike, com o operador) → em paralelo **tauri** (library, settings, comandos) e **desktop-front** |
-| M6 | **tauri** em paralelo por módulo (`monitors`, `power`, `tray`), com merge sequencial por causa do `lib.rs` |
+| M4 | Em paralelo **engine-core + runtime** (sprites), **renderer** (brilho) e **engine-core** (contrato de cena) → conversor, compilador de cena e cena-demo → grupos e painel de sprites → editor de cena e Aquário (ver `docs/plans/M4.md`) |
+| M5 | `/swarm` com uma thread **wallpapers** por wallpaper + uma para o benchmark |
+| M6 | **tauri** (spike, com o operador) → em paralelo **tauri** (library, settings, comandos) e **desktop-front** |
+| M7 | **tauri** em paralelo por módulo (`monitors`, `power`, `tray`), com merge sequencial por causa do `lib.rs` |
 
 ## Prompt de despacho
 
@@ -176,7 +177,7 @@ Relatório: PASS, ISSUES ou BLOCKED, com evidência (saída dos comandos), lista
 Coisas que nenhum teste prova: o wallpaper está atrás dos ícones, os ícones continuam clicáveis, a pausa em tela cheia funciona, o visual está bonito.
 
 1. A thread (ou o orquestrador) escreve um roteiro curto: passos exatos e o resultado esperado de cada um.
-2. O orquestrador não segura o merge esperando o operador: integra com a verificação automática passando e junta os roteiros. No fechamento do marco, entrega todos de uma vez, numerados. Exceção: o spike do underlay no M5, que depende do operador para seguir.
+2. O orquestrador não segura o merge esperando o operador: integra com a verificação automática passando e junta os roteiros. No fechamento do marco, entrega todos de uma vez, numerados. Exceção: o spike do underlay no M6, que depende do operador para seguir.
 3. O operador responde com `ok` ou o número do passo que falhou, e um print se ajudar.
 4. Só com o `ok` o item de Verificação é marcado no ROADMAP. Se um passo falhar, vira um brief de correção.
 

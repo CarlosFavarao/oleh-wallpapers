@@ -29,7 +29,7 @@ Forças:
 - **Grafo que gera modo grade, com estado e partículas:** cobre chuva e cardumes, mas exige laços e memória entre frames no grafo, o que complica a semântica e uma futura implementação em Rust. Fica para uma versão seguinte do grafo.
 - **Editor de nós próprio, sem biblioteca:** controle total do visual, mas arrastar, conectar, dar zoom e mover com teclado já estão resolvidos no React Flow, que aceita tema por CSS.
 - **Litegraph, Rete.js:** Litegraph desenha em canvas e não dá acessibilidade nem tema por CSS; Rete.js tem mais camadas de plugin que o necessário.
-- **Motor em Rust já agora:** reduz memória por monitor, mas dobra o motor. Reavaliar depois do desktop no Windows (M5), com memória medida.
+- **Motor em Rust já agora:** reduz memória por monitor, mas dobra o motor. Reavaliar depois do desktop no Windows (M6), com memória medida.
 
 ## Consequências
 
