@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { parseManifest } from "@oleh-wallpapers/engine";
 import { createMemoryLibraryStore, newWallpaperId } from "@oleh-wallpapers/ui/library-store";
 import { assert, expect, test } from "vitest";
@@ -48,4 +50,36 @@ test("seedExamples overwrites an edited example and keeps user entries", async (
   expect(entries.find((entry) => entry.id === mine.id)).toEqual(mine);
   const restored = entries.find((entry) => entry.id === example.id);
   expect(restored?.pkg.code).not.toBe("x");
+});
+
+const AQUARIUM_SPRITES = join(
+  import.meta.dirname,
+  "../../../../packages/wallpapers/src/aquarium/sprites",
+);
+
+test("the seeded aquarium carries its graph and every sprite of its folder", async () => {
+  const store = createMemoryLibraryStore();
+  await seedExamples(store);
+  const aquarium = (await listOf(store)).find((entry) => entry.id === "example-aquarium");
+  expect(aquarium?.pkg.graph?.nodes.length).toBeGreaterThan(0);
+  expect(aquarium?.pkg.sprites?.map((sprite) => `${sprite.name}.json`)).toEqual(
+    readdirSync(AQUARIUM_SPRITES).sort(),
+  );
+});
+
+test("seeding again restores the aquarium sprites without duplicating them", async () => {
+  const store = createMemoryLibraryStore();
+  await seedExamples(store);
+  const aquarium = (await listOf(store)).find((entry) => entry.id === "example-aquarium");
+  assert(aquarium?.pkg.sprites);
+  const [kept] = aquarium.pkg.sprites;
+  assert(kept);
+  await store.put({ ...aquarium, pkg: { ...aquarium.pkg, sprites: [kept] } });
+
+  await seedExamples(store);
+
+  const entries = await listOf(store);
+  const restored = entries.filter((entry) => entry.id === "example-aquarium");
+  expect(restored).toHaveLength(1);
+  expect(restored[0]?.pkg.sprites).toHaveLength(aquarium.pkg.sprites.length);
 });
