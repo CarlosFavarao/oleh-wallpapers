@@ -31,7 +31,7 @@ export function errorLine(error: GraphError): string {
 }
 
 export function nodeErrors(errors: readonly GraphError[], id: string): GraphError[] {
-  return errors.filter((error) => error.node === id && (error.groups?.length ?? 0) === 0);
+  return errors.filter((error) => error.node === id);
 }
 
 export function portErrorsOf(errors: readonly GraphError[]): Record<string, string> {
@@ -78,9 +78,21 @@ function summarize(node: GraphNode, spec: NodeSpec, connected: ReadonlySet<strin
   return entries;
 }
 
-export function ariaLabelOf(spec: NodeSpec, linked: number, invalid: boolean): string {
+export function ariaLabelOf(
+  spec: NodeSpec,
+  linked: number,
+  invalid: boolean,
+  opensGroup = false,
+): string {
   const noun = linked === 1 ? "input" : "inputs";
-  return `${spec.label} node, ${linked} ${noun} connected${invalid ? ", has errors" : ""}`;
+  const kind = opensGroup ? "group" : "node";
+  return [
+    `${spec.label} ${kind}, ${linked} ${noun} connected`,
+    invalid ? "has errors" : null,
+    opensGroup ? "press Enter to open" : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function buildNodes(
@@ -111,7 +123,12 @@ export function buildNodes(
       dragging: last?.dragging ?? false,
       ...(last?.measured ? { measured: last.measured } : {}),
       deletable: !isPermanentNode(node.type),
-      ariaLabel: ariaLabelOf(spec, connectedInputs(graph, node.id), messages.length > 0),
+      ariaLabel: ariaLabelOf(
+        spec,
+        connectedInputs(graph, node.id),
+        messages.length > 0,
+        node.type === "group",
+      ),
       data: {
         node,
         spec,

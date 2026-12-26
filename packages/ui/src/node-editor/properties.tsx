@@ -31,6 +31,7 @@ export type PropertiesProps = {
   readonly node: GraphNode | null;
   readonly sprites: readonly Sprite[];
   readonly onEdit: (graph: Graph, message: string) => void;
+  readonly onOpenGroup: (id: string) => void;
   readonly onDeleted: () => void;
 };
 
@@ -280,6 +281,7 @@ export function Properties({
   node,
   sprites,
   onEdit,
+  onOpenGroup,
   onDeleted,
 }: PropertiesProps) {
   if (!node) {
@@ -301,6 +303,9 @@ export function Properties({
         <span data-part="properties-id" translate="no">
           {node.id}
         </span>
+        {node.type === "group" ? (
+          <Button onClick={() => onOpenGroup(node.id)}>Open group</Button>
+        ) : null}
         {isPermanentNode(node.type) ? null : (
           <Button
             onClick={() => {
