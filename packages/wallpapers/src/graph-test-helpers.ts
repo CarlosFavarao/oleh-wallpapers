@@ -3,6 +3,8 @@ import { join } from "node:path";
 import {
   compileGraph,
   type Graph,
+  type GraphEdge,
+  type GraphGroup,
   type GraphNode,
   NODE_CATALOG,
   type NodeSpec,
@@ -47,13 +49,35 @@ export function compileFolder(folder: string): string {
   assert(graph.ok, "graph.json must parse");
   const manifest = parseManifest(readJson(join(folder, "manifest.json")));
   assert(manifest.ok, "manifest.json must parse");
-  const compiled = compileGraph(graph.value, manifest.value);
+  const spriteNames = readSprites(folder).map((sprite) => sprite.name);
+  const compiled = compileGraph(graph.value, manifest.value, spriteNames);
   assert(compiled.ok, "graph.json must compile");
   return compiled.value;
 }
 
 export const NODE_WIDTH = 184;
 export const NODE_GAP = 24;
+
+export type Rectangle = { id: string; left: number; top: number; right: number; bottom: number };
+
+export type Scope = {
+  readonly name: string;
+  readonly nodes: readonly GraphNode[];
+  readonly edges: readonly GraphEdge[];
+  readonly owner: GraphGroup | null;
+};
+
+export function graphScopes(graph: Graph): Scope[] {
+  return [
+    { name: "graph", nodes: graph.nodes, edges: graph.edges, owner: null },
+    ...(graph.groups ?? []).map((group) => ({
+      name: `group ${group.id}`,
+      nodes: group.nodes,
+      edges: group.edges,
+      owner: group,
+    })),
+  ];
+}
 
 function valueLines(node: GraphNode, spec: NodeSpec, wired: ReadonlySet<string>): number {
   const unwired = spec.inputs.filter((input) => !wired.has(`${node.id}.${input.name}`)).length;
@@ -66,14 +90,32 @@ function valueLines(node: GraphNode, spec: NodeSpec, wired: ReadonlySet<string>)
   return unwired + lines.reduce((sum, count) => sum + count, 0);
 }
 
-export type Rectangle = { id: string; left: number; top: number; right: number; bottom: number };
+function cardShape(
+  node: GraphNode,
+  scope: Scope,
+  groups: readonly GraphGroup[],
+  wired: ReadonlySet<string>,
+): { ports: number; lines: number } {
+  if (node.type === "groupInput") return { ports: scope.owner?.inputs.length ?? 0, lines: 0 };
+  if (node.type === "groupOutput") return { ports: scope.owner?.outputs.length ?? 0, lines: 0 };
+  if (node.type === "group") {
+    const group = groups.find((candidate) => candidate.id === node.values?.group);
+    const inputs = group?.inputs ?? [];
+    const unwired = inputs.filter((input) => !wired.has(`${node.id}.${input.name}`)).length;
+    return { ports: Math.max(inputs.length, group?.outputs.length ?? 0), lines: 1 + unwired };
+  }
+  const spec = NODE_CATALOG[node.type];
+  return {
+    ports: Math.max(spec.inputs.length, spec.outputs.length),
+    lines: valueLines(node, spec, wired),
+  };
+}
 
-export function nodeRectangles(graph: Graph): Rectangle[] {
-  const wired = new Set(graph.edges.map((edge) => `${edge.to.node}.${edge.to.port}`));
-  return graph.nodes.map((node) => {
-    const spec = NODE_CATALOG[node.type];
-    const ports = Math.max(spec.inputs.length, spec.outputs.length);
-    const height = 40 + 20 * ports + 16 * valueLines(node, spec, wired);
+export function nodeRectangles(scope: Scope, groups: readonly GraphGroup[] = []): Rectangle[] {
+  const wired = new Set(scope.edges.map((edge) => `${edge.to.node}.${edge.to.port}`));
+  return scope.nodes.map((node) => {
+    const { ports, lines } = cardShape(node, scope, groups, wired);
+    const height = 40 + 20 * ports + 16 * lines;
     const { x, y } = node.position;
     return {
       id: node.id,

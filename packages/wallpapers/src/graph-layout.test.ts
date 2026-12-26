@@ -3,6 +3,7 @@ import { parseGraph } from "@oleh-wallpapers/engine";
 import { assert, describe, expect, test } from "vitest";
 import {
   graphFolders,
+  graphScopes,
   NODE_GAP,
   nodeRectangles,
   overlappingPairs,
@@ -10,37 +11,46 @@ import {
   SRC,
 } from "./graph-test-helpers";
 
+const LAST_COLUMN_TYPES = new Set(["output", "scene", "groupOutput"]);
+
 describe.each(graphFolders().map((folder) => relative(SRC, folder).replaceAll("\\", "/")))(
   "%s layout",
   (name) => {
     const parsed = parseGraph(readJson(join(SRC, name, "graph.json")));
     assert(parsed.ok, "graph.json must parse");
     const graph = parsed.value;
+    const scopes = graphScopes(graph);
 
-    test("no node card overlaps another", () => {
-      expect(overlappingPairs(nodeRectangles(graph))).toEqual([]);
+    test.each(scopes)("no node card overlaps another in the $name", (scope) => {
+      expect(overlappingPairs(nodeRectangles(scope, graph.groups))).toEqual([]);
     });
 
-    test("every wire runs to a column on the right, or wraps down to a later row", () => {
-      const at = new Map(graph.nodes.map((node) => [node.id, node.position]));
-      for (const edge of graph.edges) {
-        const from = at.get(edge.from.node);
-        const to = at.get(edge.to.node);
-        expect(
-          from && to && (from.x < to.x || from.y < to.y),
-          `${edge.from.node} -> ${edge.to.node}`,
-        ).toBe(true);
-      }
+    test.each(scopes)(
+      "every wire in the $name runs to a column on the right, or wraps down to a later row",
+      (scope) => {
+        const at = new Map(scope.nodes.map((node) => [node.id, node.position]));
+        for (const edge of scope.edges) {
+          const from = at.get(edge.from.node);
+          const to = at.get(edge.to.node);
+          expect(
+            from && to && (from.x < to.x || from.y < to.y),
+            `${edge.from.node} -> ${edge.to.node}`,
+          ).toBe(true);
+        }
+      },
+    );
+
+    test.each(scopes)("the end node of the $name sits in the last column", (scope) => {
+      const end = scope.nodes.find((node) => LAST_COLUMN_TYPES.has(node.type));
+      expect(end?.position.x).toBe(Math.max(...scope.nodes.map((node) => node.position.x)));
     });
 
-    test("the output node sits in the last column", () => {
-      const output = graph.nodes.find((node) => node.type === "output");
-      expect(output?.position.x).toBe(Math.max(...graph.nodes.map((node) => node.position.x)));
-    });
     test.runIf(name === "templates/nodes")(
       "opens whole at a readable zoom in the web panel",
       () => {
-        const rectangles = nodeRectangles(graph);
+        const [topLevel] = scopes;
+        assert(topLevel);
+        const rectangles = nodeRectangles(topLevel, graph.groups);
         const width = Math.max(...rectangles.map((r) => r.right)) - NODE_GAP;
         const height = Math.max(...rectangles.map((r) => r.bottom)) - NODE_GAP;
         const stage = { width: 663, height: 307 };

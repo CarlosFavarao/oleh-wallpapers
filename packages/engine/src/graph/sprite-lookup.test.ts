@@ -32,16 +32,16 @@ function loadMain(moduleCode: string): MainFunction {
   return evaluate<MainFunction>(code, "main");
 }
 
-const AQUARIUM = fileURLToPath(new URL("../../../wallpapers/src/aquarium/", import.meta.url));
+const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
 
 function readJson(name: string): unknown {
-  return JSON.parse(readFileSync(`${AQUARIUM}${name}`, "utf8"));
+  return JSON.parse(readFileSync(`${FIXTURES}${name}`, "utf8"));
 }
 
 function compileAquarium(): { code: string; manifest: Manifest } {
-  const graph = parseGraph(readJson("graph.json"));
+  const graph = parseGraph(readJson("legacy-aquarium.graph.json"));
   assert(graph.ok, "the aquarium graph must parse");
-  const manifest = parseManifest(readJson("manifest.json"));
+  const manifest = parseManifest(readJson("legacy-aquarium.manifest.json"));
   assert(manifest.ok, "the aquarium manifest must parse");
   const compiled = compileGraph(graph.value, manifest.value);
   assert(compiled.ok, "the aquarium graph must compile");

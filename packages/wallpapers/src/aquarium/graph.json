@@ -1,5377 +1,4470 @@
 {
-  "graphVersion": 1,
+  "graphVersion": 2,
   "nodes": [
     {
-      "id": "cell",
-      "type": "cell",
+      "id": "waterColor",
+      "type": "param",
       "position": {
         "x": 0,
         "y": 0
-      }
-    },
-    {
-      "id": "time",
-      "type": "time",
-      "position": {
-        "x": 0,
-        "y": 204
-      }
-    },
-    {
-      "id": "speed",
-      "type": "param",
-      "position": {
-        "x": 0,
-        "y": 308
-      },
-      "values": {
-        "name": "speed"
-      }
-    },
-    {
-      "id": "water",
-      "type": "param",
-      "position": {
-        "x": 0,
-        "y": 408
       },
       "values": {
         "name": "water"
       }
     },
     {
-      "id": "fishTint",
+      "id": "water",
+      "type": "group",
+      "position": {
+        "x": 240,
+        "y": 0
+      },
+      "values": {
+        "group": "water"
+      }
+    },
+    {
+      "id": "snow",
+      "type": "particles",
+      "position": {
+        "x": 0,
+        "y": 116
+      },
+      "values": {
+        "kind": "drift",
+        "count": 90,
+        "seed": 3,
+        "chars": "·.",
+        "speed": 0.12,
+        "top": 0.04,
+        "bottom": 0.86,
+        "color": "#5d8fae"
+      }
+    },
+    {
+      "id": "school",
+      "type": "group",
+      "position": {
+        "x": 240,
+        "y": 116
+      },
+      "values": {
+        "group": "school",
+        "row": 0.36,
+        "period": 140,
+        "phase": 0.4
+      }
+    },
+    {
+      "id": "kelpFarLeft",
+      "type": "group",
+      "position": {
+        "x": 480,
+        "y": 116
+      },
+      "values": {
+        "group": "kelp",
+        "x": 0.03,
+        "phase": 0,
+        "sink": -6
+      }
+    },
+    {
+      "id": "kelpFarMid",
+      "type": "group",
+      "position": {
+        "x": 720,
+        "y": 116
+      },
+      "values": {
+        "group": "kelp",
+        "x": 0.4,
+        "phase": 0.35,
+        "sink": -5
+      }
+    },
+    {
+      "id": "far",
+      "type": "stack",
+      "position": {
+        "x": 960,
+        "y": 116
+      }
+    },
+    {
+      "id": "bubbleAmount",
       "type": "param",
       "position": {
-        "x": 5280,
+        "x": 0,
+        "y": 512
+      },
+      "values": {
+        "name": "bubbles"
+      }
+    },
+    {
+      "id": "bubblesLeft",
+      "type": "group",
+      "position": {
+        "x": 240,
+        "y": 512
+      },
+      "values": {
+        "group": "bubbles",
+        "x": 0.11,
+        "bottom": 0.94
+      }
+    },
+    {
+      "id": "bubblesRight",
+      "type": "group",
+      "position": {
+        "x": 480,
+        "y": 512
+      },
+      "values": {
+        "group": "bubbles",
+        "x": 0.67,
+        "bottom": 0.86
+      }
+    },
+    {
+      "id": "bubbleStreams",
+      "type": "stack",
+      "position": {
+        "x": 960,
+        "y": 512
+      }
+    },
+    {
+      "id": "seabed",
+      "type": "group",
+      "position": {
+        "x": 720,
+        "y": 512
+      },
+      "values": {
+        "group": "seabed"
+      }
+    },
+    {
+      "id": "angel",
+      "type": "group",
+      "position": {
+        "x": 0,
+        "y": 704
+      },
+      "values": {
+        "group": "fish",
+        "species": 2,
+        "row": 0.3,
+        "period": 110,
+        "phase": 0.1
+      }
+    },
+    {
+      "id": "azureHigh",
+      "type": "group",
+      "position": {
+        "x": 240,
+        "y": 704
+      },
+      "values": {
+        "group": "fish",
+        "species": 1,
+        "row": 0.5,
+        "period": 70,
+        "phase": 0.55
+      }
+    },
+    {
+      "id": "emberLow",
+      "type": "group",
+      "position": {
+        "x": 480,
+        "y": 704
+      },
+      "values": {
+        "group": "fish",
+        "species": 0,
+        "row": 0.64,
+        "period": 56,
+        "phase": 0.3
+      }
+    },
+    {
+      "id": "emberHigh",
+      "type": "group",
+      "position": {
+        "x": 480,
+        "y": 944
+      },
+      "values": {
+        "group": "fish",
+        "species": 0,
+        "row": 0.18,
+        "period": 64,
+        "phase": 0.8
+      }
+    },
+    {
+      "id": "azureLow",
+      "type": "group",
+      "position": {
+        "x": 720,
+        "y": 944
+      },
+      "values": {
+        "group": "fish",
+        "species": 1,
+        "row": 0.72,
+        "period": 84,
+        "phase": 0.05
+      }
+    },
+    {
+      "id": "fishBehind",
+      "type": "stack",
+      "position": {
+        "x": 960,
+        "y": 704
+      }
+    },
+    {
+      "id": "kelpNearLeft",
+      "type": "group",
+      "position": {
+        "x": 0,
+        "y": 944
+      },
+      "values": {
+        "group": "kelp",
+        "x": 0.16,
+        "phase": 0.6,
+        "sink": 1
+      }
+    },
+    {
+      "id": "kelpNearRight",
+      "type": "group",
+      "position": {
+        "x": 240,
+        "y": 944
+      },
+      "values": {
+        "group": "kelp",
+        "x": 0.88,
+        "phase": 0.2,
+        "sink": 3
+      }
+    },
+    {
+      "id": "kelpNear",
+      "type": "stack",
+      "position": {
+        "x": 960,
+        "y": 944
+      }
+    },
+    {
+      "id": "fishFront",
+      "type": "stack",
+      "position": {
+        "x": 960,
+        "y": 1136
+      }
+    },
+    {
+      "id": "scene",
+      "type": "scene",
+      "position": {
+        "x": 1200,
         "y": 0
-      },
-      "values": {
-        "name": "fish"
-      }
-    },
-    {
-      "id": "sway",
-      "type": "param",
-      "position": {
-        "x": 960,
-        "y": 0
-      },
-      "values": {
-        "name": "sway"
-      }
-    },
-    {
-      "id": "clock",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 0
-      }
-    },
-    {
-      "id": "waterDrift",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 532
-      },
-      "values": {
-        "b": 0.35
-      }
-    },
-    {
-      "id": "waterX",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 532
-      },
-      "values": {
-        "b": 0.09
-      }
-    },
-    {
-      "id": "waterXShift",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 532
-      }
-    },
-    {
-      "id": "waterY",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 652
-      },
-      "values": {
-        "b": 0.42
-      }
-    },
-    {
-      "id": "waterZ",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 652
-      },
-      "values": {
-        "b": 0.25
-      }
-    },
-    {
-      "id": "swell",
-      "type": "noise",
-      "position": {
-        "x": 960,
-        "y": 532
-      }
-    },
-    {
-      "id": "crest",
-      "type": "smoothstep",
-      "position": {
-        "x": 1200,
-        "y": 532
-      },
-      "values": {
-        "edge0": 0.45,
-        "edge1": 0.88
-      }
-    },
-    {
-      "id": "depthFade",
-      "type": "remap",
-      "position": {
-        "x": 240,
-        "y": 772
-      },
-      "values": {
-        "inMin": 0,
-        "inMax": 1,
-        "outMin": 1,
-        "outMax": 0.3
-      }
-    },
-    {
-      "id": "light",
-      "type": "multiply",
-      "position": {
-        "x": 1440,
-        "y": 532
-      }
-    },
-    {
-      "id": "waterChars",
-      "type": "ramp",
-      "position": {
-        "x": 1680,
-        "y": 532
-      },
-      "values": {
-        "chars": " .·~≈"
-      }
-    },
-    {
-      "id": "waterGlow",
-      "type": "mixColor",
-      "position": {
-        "x": 1680,
-        "y": 632
-      },
-      "values": {
-        "b": "#9fe6ff"
-      }
-    },
-    {
-      "id": "waterBg",
-      "type": "mixColor",
-      "position": {
-        "x": 240,
-        "y": 1000
-      },
-      "values": {
-        "b": "#01060d"
-      }
-    },
-    {
-      "id": "bigRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 1164
-      },
-      "values": {
-        "b": 3.4
-      }
-    },
-    {
-      "id": "bigPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 1164
-      },
-      "values": {
-        "b": 14
-      }
-    },
-    {
-      "id": "bigSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 1164
-      },
-      "values": {
-        "b": 60
-      }
-    },
-    {
-      "id": "bigWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 1164
-      }
-    },
-    {
-      "id": "bigX",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 1164
-      },
-      "values": {
-        "b": 30
-      }
-    },
-    {
-      "id": "bigRow",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 1284
-      },
-      "values": {
-        "b": 0.36
-      }
-    },
-    {
-      "id": "bigBobArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 1284
-      },
-      "values": {
-        "b": 0.9
-      }
-    },
-    {
-      "id": "bigBob",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 1284
-      }
-    },
-    {
-      "id": "bigBobAmp",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 1268
-      },
-      "values": {
-        "b": 1.8
-      }
-    },
-    {
-      "id": "bigY",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 1284
-      }
-    },
-    {
-      "id": "bigEyeX",
-      "type": "add",
-      "position": {
-        "x": 1440,
-        "y": 1164
-      },
-      "values": {
-        "b": 24
-      }
-    },
-    {
-      "id": "bigEyeY",
-      "type": "add",
-      "position": {
-        "x": 1440,
-        "y": 1284
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "eyeTint",
-      "type": "color",
-      "position": {
-        "x": 5760,
-        "y": 1164
-      },
-      "values": {
-        "value": "#ffffff"
-      }
-    },
-    {
-      "id": "bigEye",
-      "type": "sprite",
-      "position": {
-        "x": 1680,
-        "y": 1164
-      },
-      "values": {
-        "art": "O",
-        "flip": 0
-      }
-    },
-    {
-      "id": "scaleTint",
-      "type": "color",
-      "position": {
-        "x": 5520,
-        "y": 1164
-      },
-      "values": {
-        "value": "#ffd59a"
-      }
-    },
-    {
-      "id": "bigScales",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 1404
-      },
-      "values": {
-        "art": "\n             ;:;:;:;:;:;:\n          :;:;:;:;:;:;:;:;:\n         ;:;:;:;:;:;:;:   :;\n         :;:;:;:;:;:;:;:;:;:\n              ;:;:;:;:;\n",
-        "flip": 0
-      }
-    },
-    {
-      "id": "bigBody",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 1656
-      },
-      "values": {
-        "art": "           __.--\"\"\"\"--.__\n    |\\    .-\";:;:;:;:;:;:\"-.\n    | \\  /:;:;:;:;:;:;:;:;:\\\n    |  \\/;:;:;:;:;:;:;: O :;)>\n    |  /\\:;:;:;:;:;:;:;:;:;:/\n    | /  \"-.__;:;:;:;:;__.-\"\"\"\n    |/         \"\"\"\"\"\"\"\"",
-        "flip": 0
-      }
-    },
-    {
-      "id": "midRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 1932
-      },
-      "values": {
-        "b": 5.2
-      }
-    },
-    {
-      "id": "midPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 1932
-      },
-      "values": {
-        "b": 31
-      }
-    },
-    {
-      "id": "midSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 1932
-      },
-      "values": {
-        "b": 22
-      }
-    },
-    {
-      "id": "midWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 1932
-      }
-    },
-    {
-      "id": "midEdge",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 2052
-      },
-      "values": {
-        "b": 11
-      }
-    },
-    {
-      "id": "midX",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 1932
-      }
-    },
-    {
-      "id": "midRow",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 2172
-      },
-      "values": {
-        "b": 0.58
-      }
-    },
-    {
-      "id": "midBobArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2052
-      },
-      "values": {
-        "b": 1.3
-      }
-    },
-    {
-      "id": "midBob",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 2052
-      }
-    },
-    {
-      "id": "midBobAmp",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 2036
-      },
-      "values": {
-        "b": 1.3
-      }
-    },
-    {
-      "id": "midY",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 2036
-      }
-    },
-    {
-      "id": "midTint",
-      "type": "color",
-      "position": {
-        "x": 5040,
-        "y": 1932
-      },
-      "values": {
-        "value": "#ff6b9d"
-      }
-    },
-    {
-      "id": "midBody",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 1932
-      },
-      "values": {
-        "art": "    ___\n |\\/:.:.\\_\n |/\\:.o:_/>\n     \"\"",
-        "flip": 1
-      }
-    },
-    {
-      "id": "smallRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2316
-      },
-      "values": {
-        "b": 8.6
-      }
-    },
-    {
-      "id": "smallPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 2316
-      },
-      "values": {
-        "b": 40
-      }
-    },
-    {
-      "id": "smallSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 2316
-      },
-      "values": {
-        "b": 14
-      }
-    },
-    {
-      "id": "smallWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 2316
-      }
-    },
-    {
-      "id": "smallX",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 2316
-      },
-      "values": {
-        "b": 7
-      }
-    },
-    {
-      "id": "smallRow",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 2436
-      },
-      "values": {
-        "b": 0.2
-      }
-    },
-    {
-      "id": "smallBobArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2436
-      },
-      "values": {
-        "b": 1.7
-      }
-    },
-    {
-      "id": "smallBob",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 2436
-      }
-    },
-    {
-      "id": "smallBobAmp",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 2420
-      },
-      "values": {
-        "b": 0.8
-      }
-    },
-    {
-      "id": "smallY",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 2436
-      }
-    },
-    {
-      "id": "smallTint",
-      "type": "color",
-      "position": {
-        "x": 4800,
-        "y": 2316
-      },
-      "values": {
-        "value": "#ffe66d"
-      }
-    },
-    {
-      "id": "smallBody",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 2316
-      },
-      "values": {
-        "art": "><(((°>",
-        "flip": 0
-      }
-    },
-    {
-      "id": "tinyRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2580
-      },
-      "values": {
-        "b": 6.4
-      }
-    },
-    {
-      "id": "tinyPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 2580
-      },
-      "values": {
-        "b": 5
-      }
-    },
-    {
-      "id": "tinySpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 2580
-      },
-      "values": {
-        "b": 6
-      }
-    },
-    {
-      "id": "tinyWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 2580
-      }
-    },
-    {
-      "id": "tinyEdge",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 2700
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "tinyX",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 2580
-      }
-    },
-    {
-      "id": "tinyRow",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 2820
-      },
-      "values": {
-        "b": 0.8
-      }
-    },
-    {
-      "id": "tinyBobArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2700
-      },
-      "values": {
-        "b": 2.1
-      }
-    },
-    {
-      "id": "tinyBob",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 2700
-      }
-    },
-    {
-      "id": "tinyBobAmp",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 2684
-      },
-      "values": {
-        "b": 0.6
-      }
-    },
-    {
-      "id": "tinyY",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 2684
-      }
-    },
-    {
-      "id": "tinyTint",
-      "type": "color",
-      "position": {
-        "x": 4560,
-        "y": 2580
-      },
-      "values": {
-        "value": "#a29bfe"
-      }
-    },
-    {
-      "id": "tinyBody",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 2580
-      },
-      "values": {
-        "art": "><>",
-        "flip": 1
-      }
-    },
-    {
-      "id": "schoolRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 2964
-      },
-      "values": {
-        "b": 4.2
-      }
-    },
-    {
-      "id": "schoolPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 2964
-      },
-      "values": {
-        "b": 22
-      }
-    },
-    {
-      "id": "schoolSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 2964
-      },
-      "values": {
-        "b": 11
-      }
-    },
-    {
-      "id": "schoolWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 2964
-      }
-    },
-    {
-      "id": "schoolX",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 2964
-      },
-      "values": {
-        "b": 8
-      }
-    },
-    {
-      "id": "schoolRow",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 3084
-      },
-      "values": {
-        "b": 0.5
-      }
-    },
-    {
-      "id": "schoolBobArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3084
-      },
-      "values": {
-        "b": 1.1
-      }
-    },
-    {
-      "id": "schoolBob",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 3084
-      }
-    },
-    {
-      "id": "schoolY",
-      "type": "add",
-      "position": {
-        "x": 960,
-        "y": 3068
-      }
-    },
-    {
-      "id": "schoolTint",
-      "type": "color",
-      "position": {
-        "x": 3840,
-        "y": 2964
-      },
-      "values": {
-        "value": "#55efc4"
-      }
-    },
-    {
-      "id": "school0",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 2964
-      },
-      "values": {
-        "art": "><>",
-        "flip": 0
-      }
-    },
-    {
-      "id": "school1X",
-      "type": "add",
-      "position": {
-        "x": 1440,
-        "y": 3120
-      },
-      "values": {
-        "b": 5
-      }
-    },
-    {
-      "id": "school1Y",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 3084
-      },
-      "values": {
-        "b": 2
-      }
-    },
-    {
-      "id": "school1",
-      "type": "sprite",
-      "position": {
-        "x": 1680,
-        "y": 2964
-      },
-      "values": {
-        "art": "><>",
-        "flip": 0
-      }
-    },
-    {
-      "id": "school2X",
-      "type": "add",
-      "position": {
-        "x": 1440,
-        "y": 3240
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "school2Y",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 3204
-      },
-      "values": {
-        "b": -2
-      }
-    },
-    {
-      "id": "school2",
-      "type": "sprite",
-      "position": {
-        "x": 1680,
-        "y": 3120
-      },
-      "values": {
-        "art": "><>",
-        "flip": 0
-      }
-    },
-    {
-      "id": "bubbleARun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3384
-      },
-      "values": {
-        "b": 2.6
-      }
-    },
-    {
-      "id": "bubbleAPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 3384
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleASpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 3384
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleAWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 3384
-      }
-    },
-    {
-      "id": "bubbleAY",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 3384
-      }
-    },
-    {
-      "id": "bubbleACol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 3504
-      },
-      "values": {
-        "b": 0.17
-      }
-    },
-    {
-      "id": "bubbleASwayArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3504
-      },
-      "values": {
-        "b": 1.4
-      }
-    },
-    {
-      "id": "bubbleASin",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 3504
-      }
-    },
-    {
-      "id": "bubbleASwing",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 3488
-      },
-      "values": {
-        "b": 1.5
-      }
-    },
-    {
-      "id": "bubbleAX",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 3488
-      }
-    },
-    {
-      "id": "bubbleATint",
-      "type": "color",
-      "position": {
-        "x": 3600,
-        "y": 3384
-      },
-      "values": {
-        "value": "#cdeeff"
-      }
-    },
-    {
-      "id": "bubbleA",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 3384
-      },
-      "values": {
-        "art": "o",
-        "flip": 0
-      }
-    },
-    {
-      "id": "bubbleBRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3648
-      },
-      "values": {
-        "b": 3.4
-      }
-    },
-    {
-      "id": "bubbleBPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 3648
-      },
-      "values": {
-        "b": 9
-      }
-    },
-    {
-      "id": "bubbleBSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 3648
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleBWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 3648
-      }
-    },
-    {
-      "id": "bubbleBY",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 3648
-      }
-    },
-    {
-      "id": "bubbleBCol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 3768
-      },
-      "values": {
-        "b": 0.41
-      }
-    },
-    {
-      "id": "bubbleBSwayArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3768
-      },
-      "values": {
-        "b": 1.9
-      }
-    },
-    {
-      "id": "bubbleBSin",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 3768
-      }
-    },
-    {
-      "id": "bubbleBSwing",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 3752
-      },
-      "values": {
-        "b": 1.5
-      }
-    },
-    {
-      "id": "bubbleBX",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 3752
-      }
-    },
-    {
-      "id": "bubbleBTint",
-      "type": "color",
-      "position": {
-        "x": 3360,
-        "y": 3648
-      },
-      "values": {
-        "value": "#cdeeff"
-      }
-    },
-    {
-      "id": "bubbleB",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 3648
-      },
-      "values": {
-        "art": "°",
-        "flip": 0
-      }
-    },
-    {
-      "id": "bubbleCRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 3912
-      },
-      "values": {
-        "b": 2.1
-      }
-    },
-    {
-      "id": "bubbleCPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 3912
-      },
-      "values": {
-        "b": 15
-      }
-    },
-    {
-      "id": "bubbleCSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 3912
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleCWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 3912
-      }
-    },
-    {
-      "id": "bubbleCY",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 3912
-      }
-    },
-    {
-      "id": "bubbleCCol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 4032
-      },
-      "values": {
-        "b": 0.66
-      }
-    },
-    {
-      "id": "bubbleCSwayArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 4032
-      },
-      "values": {
-        "b": 1.1
-      }
-    },
-    {
-      "id": "bubbleCSin",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 4032
-      }
-    },
-    {
-      "id": "bubbleCSwing",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 4016
-      },
-      "values": {
-        "b": 1.5
-      }
-    },
-    {
-      "id": "bubbleCX",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 4016
-      }
-    },
-    {
-      "id": "bubbleCTint",
-      "type": "color",
-      "position": {
-        "x": 3120,
-        "y": 3912
-      },
-      "values": {
-        "value": "#cdeeff"
-      }
-    },
-    {
-      "id": "bubbleC",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 3912
-      },
-      "values": {
-        "art": "O",
-        "flip": 0
-      }
-    },
-    {
-      "id": "bubbleDRun",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 4176
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleDPhase",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 4176
-      },
-      "values": {
-        "b": 21
-      }
-    },
-    {
-      "id": "bubbleDSpan",
-      "type": "add",
-      "position": {
-        "x": 240,
-        "y": 4176
-      },
-      "values": {
-        "b": 3
-      }
-    },
-    {
-      "id": "bubbleDWrap",
-      "type": "mod",
-      "position": {
-        "x": 960,
-        "y": 4176
-      }
-    },
-    {
-      "id": "bubbleDY",
-      "type": "subtract",
-      "position": {
-        "x": 1200,
-        "y": 4176
-      }
-    },
-    {
-      "id": "bubbleDCol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 4296
-      },
-      "values": {
-        "b": 0.88
-      }
-    },
-    {
-      "id": "bubbleDSwayArg",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 4296
-      },
-      "values": {
-        "b": 1.6
-      }
-    },
-    {
-      "id": "bubbleDSin",
-      "type": "sin",
-      "position": {
-        "x": 720,
-        "y": 4296
-      }
-    },
-    {
-      "id": "bubbleDSwing",
-      "type": "multiply",
-      "position": {
-        "x": 960,
-        "y": 4280
-      },
-      "values": {
-        "b": 1.5
-      }
-    },
-    {
-      "id": "bubbleDX",
-      "type": "add",
-      "position": {
-        "x": 1200,
-        "y": 4280
-      }
-    },
-    {
-      "id": "bubbleDTint",
-      "type": "color",
-      "position": {
-        "x": 2880,
-        "y": 4176
-      },
-      "values": {
-        "value": "#cdeeff"
-      }
-    },
-    {
-      "id": "bubbleD",
-      "type": "sprite",
-      "position": {
-        "x": 1440,
-        "y": 4176
-      },
-      "values": {
-        "art": "o",
-        "flip": 0
-      }
-    },
-    {
-      "id": "weedATop",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 4440
-      },
-      "values": {
-        "b": 14
-      }
-    },
-    {
-      "id": "weedADist",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 4560
-      }
-    },
-    {
-      "id": "weedAReach",
-      "type": "divide",
-      "position": {
-        "x": 480,
-        "y": 4440
-      },
-      "values": {
-        "b": 14
-      }
-    },
-    {
-      "id": "weedAAlong",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 4664
-      },
-      "values": {
-        "b": 0.5
-      }
-    },
-    {
-      "id": "weedABeat",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 4560
-      },
-      "values": {
-        "b": 1.1
-      }
-    },
-    {
-      "id": "weedAArg",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 4440
-      }
-    },
-    {
-      "id": "weedASin",
-      "type": "sin",
-      "position": {
-        "x": 960,
-        "y": 4440
-      }
-    },
-    {
-      "id": "weedASway",
-      "type": "multiply",
-      "position": {
-        "x": 1200,
-        "y": 4440
-      }
-    },
-    {
-      "id": "weedASwing",
-      "type": "multiply",
-      "position": {
-        "x": 1440,
-        "y": 4440
-      }
-    },
-    {
-      "id": "weedACol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 4784
-      },
-      "values": {
-        "b": 0.1
-      }
-    },
-    {
-      "id": "weedAX",
-      "type": "add",
-      "position": {
-        "x": 1680,
-        "y": 4440
-      }
-    },
-    {
-      "id": "weedATint",
-      "type": "gradient",
-      "position": {
-        "x": 720,
-        "y": 4544
-      },
-      "values": {
-        "stops": [
-          {
-            "at": 0,
-            "color": "#117a45"
-          },
-          {
-            "at": 1,
-            "color": "#3ddc84"
-          }
-        ]
-      }
-    },
-    {
-      "id": "weedA",
-      "type": "sprite",
-      "position": {
-        "x": 1920,
-        "y": 4440
-      },
-      "values": {
-        "art": " ((\n  ))\n ((\n  ))\n ((\n  ))\n ((\n  ))\n ((\n  ))\n ((\n  ))\n ((\n  ))",
-        "flip": 0
-      }
-    },
-    {
-      "id": "weedBTop",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 4928
-      },
-      "values": {
-        "b": 10
-      }
-    },
-    {
-      "id": "weedBDist",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 5048
-      }
-    },
-    {
-      "id": "weedBReach",
-      "type": "divide",
-      "position": {
-        "x": 480,
-        "y": 4928
-      },
-      "values": {
-        "b": 10
-      }
-    },
-    {
-      "id": "weedBAlong",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 5152
-      },
-      "values": {
-        "b": 0.7
-      }
-    },
-    {
-      "id": "weedBBeat",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 5048
-      },
-      "values": {
-        "b": 1.4
-      }
-    },
-    {
-      "id": "weedBArg",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 4928
-      }
-    },
-    {
-      "id": "weedBArgPhase",
-      "type": "add",
-      "position": {
-        "x": 960,
-        "y": 4928
-      },
-      "values": {
-        "b": 2
-      }
-    },
-    {
-      "id": "weedBSin",
-      "type": "sin",
-      "position": {
-        "x": 1200,
-        "y": 4928
-      }
-    },
-    {
-      "id": "weedBSway",
-      "type": "multiply",
-      "position": {
-        "x": 1440,
-        "y": 4928
-      }
-    },
-    {
-      "id": "weedBSwing",
-      "type": "multiply",
-      "position": {
-        "x": 1680,
-        "y": 4928
-      }
-    },
-    {
-      "id": "weedBCol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 5272
-      },
-      "values": {
-        "b": 0.36
-      }
-    },
-    {
-      "id": "weedBX",
-      "type": "add",
-      "position": {
-        "x": 1920,
-        "y": 4928
-      }
-    },
-    {
-      "id": "weedBTint",
-      "type": "gradient",
-      "position": {
-        "x": 720,
-        "y": 5032
-      },
-      "values": {
-        "stops": [
-          {
-            "at": 0,
-            "color": "#1d7a3c"
-          },
-          {
-            "at": 1,
-            "color": "#a3e635"
-          }
-        ]
-      }
-    },
-    {
-      "id": "weedB",
-      "type": "sprite",
-      "position": {
-        "x": 2160,
-        "y": 4928
-      },
-      "values": {
-        "art": "  .\n \\|/\n  |\n \\|\n  |/\n  |\n \\|/\n  |\n \\|\n  |/",
-        "flip": 0
-      }
-    },
-    {
-      "id": "weedCTop",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 5416
-      },
-      "values": {
-        "b": 16
-      }
-    },
-    {
-      "id": "weedCDist",
-      "type": "subtract",
-      "position": {
-        "x": 240,
-        "y": 5536
-      }
-    },
-    {
-      "id": "weedCReach",
-      "type": "divide",
-      "position": {
-        "x": 480,
-        "y": 5416
-      },
-      "values": {
-        "b": 16
-      }
-    },
-    {
-      "id": "weedCAlong",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 5640
-      },
-      "values": {
-        "b": 0.45
-      }
-    },
-    {
-      "id": "weedCBeat",
-      "type": "multiply",
-      "position": {
-        "x": 480,
-        "y": 5536
-      },
-      "values": {
-        "b": 0.9
-      }
-    },
-    {
-      "id": "weedCArg",
-      "type": "add",
-      "position": {
-        "x": 720,
-        "y": 5416
-      }
-    },
-    {
-      "id": "weedCArgPhase",
-      "type": "add",
-      "position": {
-        "x": 960,
-        "y": 5416
-      },
-      "values": {
-        "b": 4
-      }
-    },
-    {
-      "id": "weedCSin",
-      "type": "sin",
-      "position": {
-        "x": 1200,
-        "y": 5416
-      }
-    },
-    {
-      "id": "weedCSway",
-      "type": "multiply",
-      "position": {
-        "x": 1440,
-        "y": 5416
-      }
-    },
-    {
-      "id": "weedCSwing",
-      "type": "multiply",
-      "position": {
-        "x": 1680,
-        "y": 5416
-      }
-    },
-    {
-      "id": "weedCCol",
-      "type": "multiply",
-      "position": {
-        "x": 240,
-        "y": 5760
-      },
-      "values": {
-        "b": 0.8
-      }
-    },
-    {
-      "id": "weedCX",
-      "type": "add",
-      "position": {
-        "x": 1920,
-        "y": 5416
-      }
-    },
-    {
-      "id": "weedCTint",
-      "type": "gradient",
-      "position": {
-        "x": 720,
-        "y": 5520
-      },
-      "values": {
-        "stops": [
-          {
-            "at": 0,
-            "color": "#0b7a5c"
-          },
-          {
-            "at": 1,
-            "color": "#34d399"
-          }
-        ]
-      }
-    },
-    {
-      "id": "weedC",
-      "type": "sprite",
-      "position": {
-        "x": 2160,
-        "y": 5416
-      },
-      "values": {
-        "art": " }}\n{{\n }}\n{{\n }}\n{{\n }}\n{{\n }}\n{{\n }}\n{{\n }}\n{{\n }}\n{{",
-        "flip": 0
-      }
-    },
-    {
-      "id": "weedCChar",
-      "type": "switchChar",
-      "position": {
-        "x": 2400,
-        "y": 5904
-      }
-    },
-    {
-      "id": "weedCColor",
-      "type": "switchColor",
-      "position": {
-        "x": 2400,
-        "y": 6028
-      }
-    },
-    {
-      "id": "weedBChar",
-      "type": "switchChar",
-      "position": {
-        "x": 2640,
-        "y": 5904
-      }
-    },
-    {
-      "id": "weedBColor",
-      "type": "switchColor",
-      "position": {
-        "x": 2640,
-        "y": 6028
-      }
-    },
-    {
-      "id": "weedAChar",
-      "type": "switchChar",
-      "position": {
-        "x": 2880,
-        "y": 5904
-      }
-    },
-    {
-      "id": "weedAColor",
-      "type": "switchColor",
-      "position": {
-        "x": 2880,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bubbleDChar",
-      "type": "switchChar",
-      "position": {
-        "x": 3120,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bubbleDColor",
-      "type": "switchColor",
-      "position": {
-        "x": 3120,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bubbleCChar",
-      "type": "switchChar",
-      "position": {
-        "x": 3360,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bubbleCColor",
-      "type": "switchColor",
-      "position": {
-        "x": 3360,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bubbleBChar",
-      "type": "switchChar",
-      "position": {
-        "x": 3600,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bubbleBColor",
-      "type": "switchColor",
-      "position": {
-        "x": 3600,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bubbleAChar",
-      "type": "switchChar",
-      "position": {
-        "x": 3840,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bubbleAColor",
-      "type": "switchColor",
-      "position": {
-        "x": 3840,
-        "y": 6028
-      }
-    },
-    {
-      "id": "school2Char",
-      "type": "switchChar",
-      "position": {
-        "x": 4080,
-        "y": 5904
-      }
-    },
-    {
-      "id": "school2Color",
-      "type": "switchColor",
-      "position": {
-        "x": 4080,
-        "y": 6028
-      }
-    },
-    {
-      "id": "school1Char",
-      "type": "switchChar",
-      "position": {
-        "x": 4320,
-        "y": 5904
-      }
-    },
-    {
-      "id": "school1Color",
-      "type": "switchColor",
-      "position": {
-        "x": 4320,
-        "y": 6028
-      }
-    },
-    {
-      "id": "school0Char",
-      "type": "switchChar",
-      "position": {
-        "x": 4560,
-        "y": 5904
-      }
-    },
-    {
-      "id": "school0Color",
-      "type": "switchColor",
-      "position": {
-        "x": 4560,
-        "y": 6028
-      }
-    },
-    {
-      "id": "tinyBodyChar",
-      "type": "switchChar",
-      "position": {
-        "x": 4800,
-        "y": 5904
-      }
-    },
-    {
-      "id": "tinyBodyColor",
-      "type": "switchColor",
-      "position": {
-        "x": 4800,
-        "y": 6028
-      }
-    },
-    {
-      "id": "smallBodyChar",
-      "type": "switchChar",
-      "position": {
-        "x": 5040,
-        "y": 5904
-      }
-    },
-    {
-      "id": "smallBodyColor",
-      "type": "switchColor",
-      "position": {
-        "x": 5040,
-        "y": 6028
-      }
-    },
-    {
-      "id": "midBodyChar",
-      "type": "switchChar",
-      "position": {
-        "x": 5280,
-        "y": 5904
-      }
-    },
-    {
-      "id": "midBodyColor",
-      "type": "switchColor",
-      "position": {
-        "x": 5280,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bigBodyChar",
-      "type": "switchChar",
-      "position": {
-        "x": 5520,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bigBodyColor",
-      "type": "switchColor",
-      "position": {
-        "x": 5520,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bigScalesChar",
-      "type": "switchChar",
-      "position": {
-        "x": 5760,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bigScalesColor",
-      "type": "switchColor",
-      "position": {
-        "x": 5760,
-        "y": 6028
-      }
-    },
-    {
-      "id": "bigEyeChar",
-      "type": "switchChar",
-      "position": {
-        "x": 6000,
-        "y": 5904
-      }
-    },
-    {
-      "id": "bigEyeColor",
-      "type": "switchColor",
-      "position": {
-        "x": 6000,
-        "y": 6028
-      }
-    },
-    {
-      "id": "out",
-      "type": "output",
-      "position": {
-        "x": 6240,
-        "y": 5904
       }
     }
   ],
   "edges": [
     {
       "from": {
-        "node": "time",
-        "port": "time"
+        "node": "waterColor",
+        "port": "value"
       },
       "to": {
-        "node": "clock",
+        "node": "water",
+        "port": "color"
+      }
+    },
+    {
+      "from": {
+        "node": "snow",
+        "port": "layer"
+      },
+      "to": {
+        "node": "far",
         "port": "a"
       }
     },
     {
       "from": {
-        "node": "speed",
-        "port": "value"
+        "node": "school",
+        "port": "layer"
       },
       "to": {
-        "node": "clock",
+        "node": "far",
         "port": "b"
       }
     },
     {
       "from": {
-        "node": "clock",
+        "node": "kelpFarLeft",
+        "port": "layer"
+      },
+      "to": {
+        "node": "far",
+        "port": "c"
+      }
+    },
+    {
+      "from": {
+        "node": "kelpFarMid",
+        "port": "layer"
+      },
+      "to": {
+        "node": "far",
+        "port": "d"
+      }
+    },
+    {
+      "from": {
+        "node": "bubbleAmount",
         "port": "value"
       },
       "to": {
-        "node": "waterDrift",
+        "node": "bubblesLeft",
+        "port": "amount"
+      }
+    },
+    {
+      "from": {
+        "node": "bubbleAmount",
+        "port": "value"
+      },
+      "to": {
+        "node": "bubblesRight",
+        "port": "amount"
+      }
+    },
+    {
+      "from": {
+        "node": "bubblesLeft",
+        "port": "layer"
+      },
+      "to": {
+        "node": "bubbleStreams",
         "port": "a"
       }
     },
     {
       "from": {
-        "node": "cell",
-        "port": "x"
+        "node": "bubblesRight",
+        "port": "layer"
       },
       "to": {
-        "node": "waterX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "waterX",
-        "port": "value"
-      },
-      "to": {
-        "node": "waterXShift",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "waterDrift",
-        "port": "value"
-      },
-      "to": {
-        "node": "waterXShift",
+        "node": "bubbleStreams",
         "port": "b"
       }
     },
     {
       "from": {
-        "node": "cell",
-        "port": "y"
+        "node": "angel",
+        "port": "layer"
       },
       "to": {
-        "node": "waterY",
+        "node": "fishBehind",
         "port": "a"
       }
     },
     {
       "from": {
-        "node": "clock",
-        "port": "value"
+        "node": "azureHigh",
+        "port": "layer"
       },
       "to": {
-        "node": "waterZ",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "waterXShift",
-        "port": "value"
-      },
-      "to": {
-        "node": "swell",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "waterY",
-        "port": "value"
-      },
-      "to": {
-        "node": "swell",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "waterZ",
-        "port": "value"
-      },
-      "to": {
-        "node": "swell",
-        "port": "z"
-      }
-    },
-    {
-      "from": {
-        "node": "swell",
-        "port": "value"
-      },
-      "to": {
-        "node": "crest",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "v"
-      },
-      "to": {
-        "node": "depthFade",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "crest",
-        "port": "value"
-      },
-      "to": {
-        "node": "light",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "depthFade",
-        "port": "value"
-      },
-      "to": {
-        "node": "light",
+        "node": "fishBehind",
         "port": "b"
       }
     },
     {
       "from": {
-        "node": "light",
-        "port": "value"
+        "node": "emberLow",
+        "port": "layer"
       },
       "to": {
-        "node": "waterChars",
-        "port": "t"
+        "node": "fishBehind",
+        "port": "c"
+      }
+    },
+    {
+      "from": {
+        "node": "kelpNearLeft",
+        "port": "layer"
+      },
+      "to": {
+        "node": "kelpNear",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "node": "kelpNearRight",
+        "port": "layer"
+      },
+      "to": {
+        "node": "kelpNear",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "node": "emberHigh",
+        "port": "layer"
+      },
+      "to": {
+        "node": "fishFront",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "node": "azureLow",
+        "port": "layer"
+      },
+      "to": {
+        "node": "fishFront",
+        "port": "b"
       }
     },
     {
       "from": {
         "node": "water",
-        "port": "value"
+        "port": "layer"
       },
       "to": {
-        "node": "waterGlow",
-        "port": "a"
+        "node": "scene",
+        "port": "layer1"
       }
     },
     {
       "from": {
-        "node": "light",
-        "port": "value"
+        "node": "far",
+        "port": "layer"
       },
       "to": {
-        "node": "waterGlow",
-        "port": "t"
+        "node": "scene",
+        "port": "layer2"
       }
     },
     {
       "from": {
-        "node": "water",
-        "port": "value"
+        "node": "bubbleStreams",
+        "port": "layer"
       },
       "to": {
-        "node": "waterBg",
-        "port": "a"
+        "node": "scene",
+        "port": "layer3"
       }
     },
     {
       "from": {
-        "node": "cell",
-        "port": "v"
+        "node": "seabed",
+        "port": "layer"
       },
       "to": {
-        "node": "waterBg",
-        "port": "t"
+        "node": "scene",
+        "port": "layer4"
       }
     },
     {
       "from": {
-        "node": "clock",
-        "port": "value"
+        "node": "fishBehind",
+        "port": "layer"
       },
       "to": {
-        "node": "bigRun",
-        "port": "a"
+        "node": "scene",
+        "port": "layer5"
       }
     },
     {
       "from": {
-        "node": "bigRun",
-        "port": "value"
+        "node": "kelpNear",
+        "port": "layer"
       },
       "to": {
-        "node": "bigPhase",
-        "port": "a"
+        "node": "scene",
+        "port": "layer6"
       }
     },
     {
       "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "bigSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bigRow",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBobArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBobArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBob",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBob",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBobAmp",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigRow",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBobAmp",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEyeX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEyeY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEyeX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEye",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEyeY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEye",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "bigX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigScales",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bigY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigScales",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "bigX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBody",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bigY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBody",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "midRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "midPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "midSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "midWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "midWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "midEdge",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midEdge",
-        "port": "value"
-      },
-      "to": {
-        "node": "midX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "midX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "midRow",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBobArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midBobArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBob",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "midBob",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBobAmp",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midRow",
-        "port": "value"
-      },
-      "to": {
-        "node": "midY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midBobAmp",
-        "port": "value"
-      },
-      "to": {
-        "node": "midY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "midX",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBody",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "midY",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBody",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "smallSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "smallWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "smallRow",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBobArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBobArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBob",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBob",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBobAmp",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallRow",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBobAmp",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "smallX",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBody",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "smallY",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBody",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "tinySpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinySpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "tinyEdge",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyEdge",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "tinyRow",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBobArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBobArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBob",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBob",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBobAmp",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyRow",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBobAmp",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyX",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBody",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyY",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBody",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "schoolSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "schoolRow",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolBobArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolBobArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolBob",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolRow",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolBob",
-        "port": "value"
-      },
-      "to": {
-        "node": "schoolY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolX",
-        "port": "value"
-      },
-      "to": {
-        "node": "school0",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolY",
-        "port": "value"
-      },
-      "to": {
-        "node": "school0",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolX",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1X",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolY",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1Y",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school1X",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "school1Y",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolX",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2X",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolY",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2Y",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school2X",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "school2Y",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleARun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleARun",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleASpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleASpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleAY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "bubbleACol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleASwayArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleASwayArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleASin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleASin",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleASwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleACol",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleASwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleA",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleA",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleBSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleBY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "bubbleBCol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBSwayArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBSwayArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBSin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBSin",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBSwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBCol",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBSwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleB",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleB",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleCSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleCY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "bubbleCCol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCSwayArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCSwayArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCSin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCSin",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCSwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCCol",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCSwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleC",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleC",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDRun",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDRun",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleDSpan",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDWrap",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDSpan",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDWrap",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "bubbleDY",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDWrap",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDY",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "bubbleDCol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDSwayArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDSwayArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDSin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDSin",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDSwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDCol",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDSwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDX",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleD",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDY",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleD",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedATop",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedADist",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedADist",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedADist",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAReach",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedAAlong",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedABeat",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAAlong",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedABeat",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAArg",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedASin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedASin",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedASway",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "sway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedASway",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedASway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedASwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedASwing",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "weedACol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedACol",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedASwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedATint",
-        "port": "t"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAX",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedA",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedATop",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedA",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedBTop",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedBDist",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedBDist",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBDist",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBReach",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedBAlong",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBBeat",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBAlong",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBBeat",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBArg",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBArgPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBArgPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBSin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBSin",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBSway",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "sway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBSway",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBSway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBSwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBSwing",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "weedBCol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBCol",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBSwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBTint",
-        "port": "t"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBX",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedB",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBTop",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedB",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedCTop",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "rows"
-      },
-      "to": {
-        "node": "weedCDist",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedCDist",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCDist",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCReach",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "y"
-      },
-      "to": {
-        "node": "weedCAlong",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "clock",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCBeat",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCAlong",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCArg",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCBeat",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCArg",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCArg",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCArgPhase",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCArgPhase",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCSin",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCSin",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCSway",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "sway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCSway",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCSway",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCSwing",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCSwing",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "cell",
-        "port": "cols"
-      },
-      "to": {
-        "node": "weedCCol",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCCol",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCX",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCSwing",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCX",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCReach",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCTint",
-        "port": "t"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCX",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedC",
-        "port": "x"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCTop",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedC",
-        "port": "y"
-      }
-    },
-    {
-      "from": {
-        "node": "weedC",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedCChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedC",
-        "port": "char"
-      },
-      "to": {
-        "node": "weedCChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "waterChars",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedC",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedCColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "waterGlow",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedCColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedB",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedBChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedB",
-        "port": "char"
-      },
-      "to": {
-        "node": "weedBChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedB",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedBColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedCColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedBColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedA",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedAChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedA",
-        "port": "char"
-      },
-      "to": {
-        "node": "weedAChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "weedA",
-        "port": "mask"
-      },
-      "to": {
-        "node": "weedAColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "weedATint",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedBColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "weedAColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleD",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleDChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleD",
-        "port": "char"
-      },
-      "to": {
-        "node": "bubbleDChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleD",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleDColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "weedAColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleDColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleC",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleCChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleC",
-        "port": "char"
-      },
-      "to": {
-        "node": "bubbleCChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleC",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleCColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleDColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleCColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleB",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleBChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleB",
-        "port": "char"
-      },
-      "to": {
-        "node": "bubbleBChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleB",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleBColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleCColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleBColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleA",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleAChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleA",
-        "port": "char"
-      },
-      "to": {
-        "node": "bubbleAChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleA",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bubbleAColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleATint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleBColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bubbleAColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school2",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school2Char",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "school2",
-        "port": "char"
-      },
-      "to": {
-        "node": "school2Char",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2Char",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school2",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school2Color",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2Color",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bubbleAColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "school2Color",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school1",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school1Char",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "school1",
-        "port": "char"
-      },
-      "to": {
-        "node": "school1Char",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school2Char",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1Char",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school1",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school1Color",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1Color",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school2Color",
-        "port": "value"
-      },
-      "to": {
-        "node": "school1Color",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school0",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school0Char",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "school0",
-        "port": "char"
-      },
-      "to": {
-        "node": "school0Char",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school1Char",
-        "port": "value"
-      },
-      "to": {
-        "node": "school0Char",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "school0",
-        "port": "mask"
-      },
-      "to": {
-        "node": "school0Color",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "schoolTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "school0Color",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school1Color",
-        "port": "value"
-      },
-      "to": {
-        "node": "school0Color",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "tinyBodyChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBody",
-        "port": "char"
-      },
-      "to": {
-        "node": "tinyBodyChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school0Char",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBodyChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "tinyBodyColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBodyColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "school0Color",
-        "port": "value"
-      },
-      "to": {
-        "node": "tinyBodyColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "smallBodyChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBody",
-        "port": "char"
-      },
-      "to": {
-        "node": "smallBodyChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBodyChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBodyChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "smallBodyColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "smallTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBodyColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "tinyBodyColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "smallBodyColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "midBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "midBodyChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "midBody",
-        "port": "char"
-      },
-      "to": {
-        "node": "midBodyChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBodyChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBodyChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "midBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "midBodyColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "midTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBodyColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "smallBodyColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "midBodyColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigBodyChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBody",
-        "port": "char"
-      },
-      "to": {
-        "node": "bigBodyChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midBodyChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBodyChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBody",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigBodyColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "fishTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBodyColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "midBodyColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigBodyColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigScales",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigScalesChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bigScales",
-        "port": "char"
-      },
-      "to": {
-        "node": "bigScalesChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBodyChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigScalesChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigScales",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigScalesColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "scaleTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigScalesColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigBodyColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigScalesColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEye",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigEyeChar",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEye",
-        "port": "char"
-      },
-      "to": {
-        "node": "bigEyeChar",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigScalesChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEyeChar",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEye",
-        "port": "mask"
-      },
-      "to": {
-        "node": "bigEyeColor",
-        "port": "when"
-      }
-    },
-    {
-      "from": {
-        "node": "eyeTint",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEyeColor",
-        "port": "a"
-      }
-    },
-    {
-      "from": {
-        "node": "bigScalesColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "bigEyeColor",
-        "port": "b"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEyeChar",
-        "port": "value"
-      },
-      "to": {
-        "node": "out",
-        "port": "char"
-      }
-    },
-    {
-      "from": {
-        "node": "bigEyeColor",
-        "port": "value"
-      },
-      "to": {
-        "node": "out",
-        "port": "fg"
-      }
-    },
-    {
-      "from": {
-        "node": "waterBg",
-        "port": "value"
-      },
-      "to": {
-        "node": "out",
-        "port": "bg"
-      }
+        "node": "fishFront",
+        "port": "layer"
+      },
+      "to": {
+        "node": "scene",
+        "port": "layer7"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "water",
+      "name": "Water",
+      "inputs": [
+        {
+          "name": "color",
+          "type": "color",
+          "default": "#0e4a7a"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "cell",
+          "type": "cell",
+          "position": {
+            "x": 0,
+            "y": 100
+          }
+        },
+        {
+          "id": "time",
+          "type": "time",
+          "position": {
+            "x": 0,
+            "y": 320
+          }
+        },
+        {
+          "id": "top",
+          "type": "mixColor",
+          "position": {
+            "x": 240,
+            "y": 0
+          },
+          "values": {
+            "b": "#9fe6ff",
+            "t": 0.3
+          }
+        },
+        {
+          "id": "deep",
+          "type": "mixColor",
+          "position": {
+            "x": 240,
+            "y": 172
+          },
+          "values": {
+            "b": "#01050b",
+            "t": 0.9
+          }
+        },
+        {
+          "id": "depth",
+          "type": "smoothstep",
+          "position": {
+            "x": 240,
+            "y": 344
+          },
+          "values": {
+            "edge0": -0.15,
+            "edge1": 1.05
+          }
+        },
+        {
+          "id": "base",
+          "type": "mixColor",
+          "position": {
+            "x": 480,
+            "y": 0
+          }
+        },
+        {
+          "id": "slant",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 516
+          },
+          "values": {
+            "b": 0.55
+          }
+        },
+        {
+          "id": "across",
+          "type": "add",
+          "position": {
+            "x": 480,
+            "y": 140
+          }
+        },
+        {
+          "id": "driftA",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 652
+          },
+          "values": {
+            "b": 0.21
+          }
+        },
+        {
+          "id": "driftB",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 788
+          },
+          "values": {
+            "b": -0.13
+          }
+        },
+        {
+          "id": "waveA",
+          "type": "multiply",
+          "position": {
+            "x": 720,
+            "y": 0
+          },
+          "values": {
+            "b": 0.045
+          }
+        },
+        {
+          "id": "waveB",
+          "type": "multiply",
+          "position": {
+            "x": 720,
+            "y": 136
+          },
+          "values": {
+            "b": 0.019
+          }
+        },
+        {
+          "id": "shiftA",
+          "type": "add",
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "shiftB",
+          "type": "add",
+          "position": {
+            "x": 960,
+            "y": 120
+          },
+          "values": {
+            "b": 1.7
+          }
+        },
+        {
+          "id": "shiftB2",
+          "type": "add",
+          "position": {
+            "x": 1200,
+            "y": 0
+          }
+        },
+        {
+          "id": "sinA",
+          "type": "sin",
+          "position": {
+            "x": 1200,
+            "y": 120
+          }
+        },
+        {
+          "id": "sinB",
+          "type": "sin",
+          "position": {
+            "x": 1440,
+            "y": 0
+          }
+        },
+        {
+          "id": "shimmer",
+          "type": "multiply",
+          "position": {
+            "x": 1680,
+            "y": 0
+          }
+        },
+        {
+          "id": "rays",
+          "type": "smoothstep",
+          "position": {
+            "x": 1920,
+            "y": 0
+          },
+          "values": {
+            "edge0": 0.2,
+            "edge1": 0.9
+          }
+        },
+        {
+          "id": "height",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 260
+          },
+          "values": {
+            "a": 1
+          }
+        },
+        {
+          "id": "fade",
+          "type": "multiply",
+          "position": {
+            "x": 720,
+            "y": 272
+          }
+        },
+        {
+          "id": "light",
+          "type": "multiply",
+          "position": {
+            "x": 2160,
+            "y": 0
+          }
+        },
+        {
+          "id": "lightBg",
+          "type": "multiply",
+          "position": {
+            "x": 2400,
+            "y": 0
+          },
+          "values": {
+            "b": 0.35
+          }
+        },
+        {
+          "id": "lit",
+          "type": "mixColor",
+          "position": {
+            "x": 2640,
+            "y": 0
+          },
+          "values": {
+            "b": "#c6f4ff"
+          }
+        },
+        {
+          "id": "specks",
+          "type": "ramp",
+          "position": {
+            "x": 2400,
+            "y": 136
+          },
+          "values": {
+            "chars": "   .·:"
+          }
+        },
+        {
+          "id": "speckColor",
+          "type": "mixColor",
+          "position": {
+            "x": 480,
+            "y": 396
+          },
+          "values": {
+            "b": "#e8fbff",
+            "t": 0.45
+          }
+        },
+        {
+          "id": "drift",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 924
+          },
+          "values": {
+            "b": 0.35
+          }
+        },
+        {
+          "id": "driftX",
+          "type": "add",
+          "position": {
+            "x": 480,
+            "y": 568
+          }
+        },
+        {
+          "id": "column",
+          "type": "floor",
+          "position": {
+            "x": 720,
+            "y": 392
+          }
+        },
+        {
+          "id": "seedX",
+          "type": "multiply",
+          "position": {
+            "x": 960,
+            "y": 256
+          },
+          "values": {
+            "b": 12.9898
+          }
+        },
+        {
+          "id": "seedY",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 1060
+          },
+          "values": {
+            "b": 78.233
+          }
+        },
+        {
+          "id": "seed",
+          "type": "add",
+          "position": {
+            "x": 1200,
+            "y": 220
+          }
+        },
+        {
+          "id": "seedSin",
+          "type": "sin",
+          "position": {
+            "x": 1440,
+            "y": 100
+          }
+        },
+        {
+          "id": "seedBig",
+          "type": "multiply",
+          "position": {
+            "x": 1680,
+            "y": 120
+          },
+          "values": {
+            "b": 43758.5453
+          }
+        },
+        {
+          "id": "grain",
+          "type": "fract",
+          "position": {
+            "x": 1920,
+            "y": 172
+          }
+        },
+        {
+          "id": "texture",
+          "type": "ramp",
+          "position": {
+            "x": 2160,
+            "y": 120
+          },
+          "values": {
+            "chars": "                    .~"
+          }
+        },
+        {
+          "id": "sparkle",
+          "type": "step",
+          "position": {
+            "x": 2400,
+            "y": 252
+          },
+          "values": {
+            "edge": 0.3
+          }
+        },
+        {
+          "id": "glyph",
+          "type": "switchChar",
+          "position": {
+            "x": 2640,
+            "y": 156
+          }
+        },
+        {
+          "id": "ink",
+          "type": "switchColor",
+          "position": {
+            "x": 2640,
+            "y": 296
+          }
+        },
+        {
+          "id": "body",
+          "type": "fill",
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 3120,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "in",
+            "port": "color"
+          },
+          "to": {
+            "node": "top",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "color"
+          },
+          "to": {
+            "node": "deep",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "v"
+          },
+          "to": {
+            "node": "depth",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top",
+            "port": "value"
+          },
+          "to": {
+            "node": "base",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "deep",
+            "port": "value"
+          },
+          "to": {
+            "node": "base",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "depth",
+            "port": "value"
+          },
+          "to": {
+            "node": "base",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "y"
+          },
+          "to": {
+            "node": "slant",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "x"
+          },
+          "to": {
+            "node": "across",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "slant",
+            "port": "value"
+          },
+          "to": {
+            "node": "across",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "time",
+            "port": "time"
+          },
+          "to": {
+            "node": "driftA",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "time",
+            "port": "time"
+          },
+          "to": {
+            "node": "driftB",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "across",
+            "port": "value"
+          },
+          "to": {
+            "node": "waveA",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "across",
+            "port": "value"
+          },
+          "to": {
+            "node": "waveB",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "waveA",
+            "port": "value"
+          },
+          "to": {
+            "node": "shiftA",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "driftA",
+            "port": "value"
+          },
+          "to": {
+            "node": "shiftA",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "waveB",
+            "port": "value"
+          },
+          "to": {
+            "node": "shiftB",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "shiftB",
+            "port": "value"
+          },
+          "to": {
+            "node": "shiftB2",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "driftB",
+            "port": "value"
+          },
+          "to": {
+            "node": "shiftB2",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "shiftA",
+            "port": "value"
+          },
+          "to": {
+            "node": "sinA",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "shiftB2",
+            "port": "value"
+          },
+          "to": {
+            "node": "sinB",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "sinA",
+            "port": "value"
+          },
+          "to": {
+            "node": "shimmer",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "sinB",
+            "port": "value"
+          },
+          "to": {
+            "node": "shimmer",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "shimmer",
+            "port": "value"
+          },
+          "to": {
+            "node": "rays",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "depth",
+            "port": "value"
+          },
+          "to": {
+            "node": "height",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "height",
+            "port": "value"
+          },
+          "to": {
+            "node": "fade",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "height",
+            "port": "value"
+          },
+          "to": {
+            "node": "fade",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "rays",
+            "port": "value"
+          },
+          "to": {
+            "node": "light",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "fade",
+            "port": "value"
+          },
+          "to": {
+            "node": "light",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "light",
+            "port": "value"
+          },
+          "to": {
+            "node": "lightBg",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "base",
+            "port": "value"
+          },
+          "to": {
+            "node": "lit",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "lightBg",
+            "port": "value"
+          },
+          "to": {
+            "node": "lit",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "light",
+            "port": "value"
+          },
+          "to": {
+            "node": "specks",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "top",
+            "port": "value"
+          },
+          "to": {
+            "node": "speckColor",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "time",
+            "port": "time"
+          },
+          "to": {
+            "node": "drift",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "x"
+          },
+          "to": {
+            "node": "driftX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "value"
+          },
+          "to": {
+            "node": "driftX",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "driftX",
+            "port": "value"
+          },
+          "to": {
+            "node": "column",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "column",
+            "port": "value"
+          },
+          "to": {
+            "node": "seedX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "y"
+          },
+          "to": {
+            "node": "seedY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "seedX",
+            "port": "value"
+          },
+          "to": {
+            "node": "seed",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "seedY",
+            "port": "value"
+          },
+          "to": {
+            "node": "seed",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "seed",
+            "port": "value"
+          },
+          "to": {
+            "node": "seedSin",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "seedSin",
+            "port": "value"
+          },
+          "to": {
+            "node": "seedBig",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "seedBig",
+            "port": "value"
+          },
+          "to": {
+            "node": "grain",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "grain",
+            "port": "value"
+          },
+          "to": {
+            "node": "texture",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "light",
+            "port": "value"
+          },
+          "to": {
+            "node": "sparkle",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "sparkle",
+            "port": "value"
+          },
+          "to": {
+            "node": "glyph",
+            "port": "when"
+          }
+        },
+        {
+          "from": {
+            "node": "specks",
+            "port": "value"
+          },
+          "to": {
+            "node": "glyph",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "texture",
+            "port": "value"
+          },
+          "to": {
+            "node": "glyph",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "sparkle",
+            "port": "value"
+          },
+          "to": {
+            "node": "ink",
+            "port": "when"
+          }
+        },
+        {
+          "from": {
+            "node": "speckColor",
+            "port": "value"
+          },
+          "to": {
+            "node": "ink",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "deep",
+            "port": "value"
+          },
+          "to": {
+            "node": "ink",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "glyph",
+            "port": "value"
+          },
+          "to": {
+            "node": "body",
+            "port": "char"
+          }
+        },
+        {
+          "from": {
+            "node": "ink",
+            "port": "value"
+          },
+          "to": {
+            "node": "body",
+            "port": "fg"
+          }
+        },
+        {
+          "from": {
+            "node": "lit",
+            "port": "value"
+          },
+          "to": {
+            "node": "body",
+            "port": "bg"
+          }
+        },
+        {
+          "from": {
+            "node": "body",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fish",
+      "name": "Fish",
+      "inputs": [
+        {
+          "name": "species",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "name": "row",
+          "type": "number",
+          "default": 0.4
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "default": 60
+        },
+        {
+          "name": "phase",
+          "type": "number",
+          "default": 0
+        }
+      ],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "cell",
+          "type": "cell",
+          "position": {
+            "x": 0,
+            "y": 160
+          }
+        },
+        {
+          "id": "speed",
+          "type": "param",
+          "position": {
+            "x": 0,
+            "y": 380
+          },
+          "values": {
+            "name": "speed"
+          }
+        },
+        {
+          "id": "pace",
+          "type": "divide",
+          "position": {
+            "x": 240,
+            "y": 0
+          }
+        },
+        {
+          "id": "swim",
+          "type": "pingpong",
+          "position": {
+            "x": 480,
+            "y": 0
+          },
+          "values": {
+            "from": -36
+          }
+        },
+        {
+          "id": "depth",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 120
+          }
+        },
+        {
+          "id": "bob",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 176
+          },
+          "values": {
+            "amplitude": 0.8,
+            "period": 5.3
+          }
+        },
+        {
+          "id": "emberRow",
+          "type": "remap",
+          "position": {
+            "x": 720,
+            "y": 0
+          },
+          "values": {
+            "inMin": 0,
+            "inMax": 1,
+            "outMax": 100000
+          }
+        },
+        {
+          "id": "ember",
+          "type": "spriteLayer",
+          "position": {
+            "x": 960,
+            "y": 0
+          },
+          "values": {
+            "sprite": "ember"
+          }
+        },
+        {
+          "id": "azureRow",
+          "type": "remap",
+          "position": {
+            "x": 720,
+            "y": 228
+          },
+          "values": {
+            "inMin": 1,
+            "inMax": 2,
+            "outMax": 100000
+          }
+        },
+        {
+          "id": "azure",
+          "type": "spriteLayer",
+          "position": {
+            "x": 960,
+            "y": 208
+          },
+          "values": {
+            "sprite": "azure"
+          }
+        },
+        {
+          "id": "angelRow",
+          "type": "remap",
+          "position": {
+            "x": 720,
+            "y": 456
+          },
+          "values": {
+            "inMin": 2,
+            "inMax": 3,
+            "outMax": 100000
+          }
+        },
+        {
+          "id": "angel",
+          "type": "spriteLayer",
+          "position": {
+            "x": 960,
+            "y": 416
+          },
+          "values": {
+            "sprite": "angel"
+          }
+        },
+        {
+          "id": "body",
+          "type": "stack",
+          "position": {
+            "x": 1200,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 1440,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "in",
+            "port": "period"
+          },
+          "to": {
+            "node": "pace",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "speed",
+            "port": "value"
+          },
+          "to": {
+            "node": "pace",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "swim",
+            "port": "to"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "swim",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "swim",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "row"
+          },
+          "to": {
+            "node": "depth",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "rows"
+          },
+          "to": {
+            "node": "depth",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "depth",
+            "port": "value"
+          },
+          "to": {
+            "node": "bob",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "bob",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "species"
+          },
+          "to": {
+            "node": "emberRow",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "bob",
+            "port": "value"
+          },
+          "to": {
+            "node": "emberRow",
+            "port": "outMin"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "value"
+          },
+          "to": {
+            "node": "ember",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "emberRow",
+            "port": "value"
+          },
+          "to": {
+            "node": "ember",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "ember",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "species"
+          },
+          "to": {
+            "node": "azureRow",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "bob",
+            "port": "value"
+          },
+          "to": {
+            "node": "azureRow",
+            "port": "outMin"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "value"
+          },
+          "to": {
+            "node": "azure",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "azureRow",
+            "port": "value"
+          },
+          "to": {
+            "node": "azure",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "azure",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "species"
+          },
+          "to": {
+            "node": "angelRow",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "bob",
+            "port": "value"
+          },
+          "to": {
+            "node": "angelRow",
+            "port": "outMin"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "value"
+          },
+          "to": {
+            "node": "angel",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "angelRow",
+            "port": "value"
+          },
+          "to": {
+            "node": "angel",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "angel",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "ember",
+            "port": "layer"
+          },
+          "to": {
+            "node": "body",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "azure",
+            "port": "layer"
+          },
+          "to": {
+            "node": "body",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "angel",
+            "port": "layer"
+          },
+          "to": {
+            "node": "body",
+            "port": "c"
+          }
+        },
+        {
+          "from": {
+            "node": "body",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "inputs": [
+        {
+          "name": "row",
+          "type": "number",
+          "default": 0.35
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "default": 120
+        },
+        {
+          "name": "phase",
+          "type": "number",
+          "default": 0
+        }
+      ],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "cell",
+          "type": "cell",
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "speed",
+          "type": "param",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "values": {
+            "name": "speed"
+          }
+        },
+        {
+          "id": "pace",
+          "type": "divide",
+          "position": {
+            "x": 240,
+            "y": 0
+          }
+        },
+        {
+          "id": "swim",
+          "type": "pingpong",
+          "position": {
+            "x": 480,
+            "y": 0
+          },
+          "values": {
+            "from": -64
+          }
+        },
+        {
+          "id": "depth",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 120
+          }
+        },
+        {
+          "id": "drift",
+          "type": "wander",
+          "position": {
+            "x": 720,
+            "y": 0
+          },
+          "values": {
+            "radius": 3,
+            "speed": 0.12,
+            "seed": 4
+          }
+        },
+        {
+          "id": "sway1",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 0
+          },
+          "values": {
+            "amplitude": 1.2,
+            "period": 2.7,
+            "phase": 0.31
+          }
+        },
+        {
+          "id": "lift1",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 208
+          },
+          "values": {
+            "amplitude": 0.7,
+            "period": 3.5,
+            "phase": 0.23
+          }
+        },
+        {
+          "id": "part1",
+          "type": "spriteLayer",
+          "position": {
+            "x": 1200,
+            "y": 0
+          },
+          "values": {
+            "sprite": "school-1"
+          }
+        },
+        {
+          "id": "sway2",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 416
+          },
+          "values": {
+            "amplitude": 1.2,
+            "period": 3.2,
+            "phase": 0.62
+          }
+        },
+        {
+          "id": "lift2",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 624
+          },
+          "values": {
+            "amplitude": 0.7,
+            "period": 4.1,
+            "phase": 0.46
+          }
+        },
+        {
+          "id": "part2",
+          "type": "spriteLayer",
+          "position": {
+            "x": 1200,
+            "y": 208
+          },
+          "values": {
+            "sprite": "school-2"
+          }
+        },
+        {
+          "id": "sway3",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 832
+          },
+          "values": {
+            "amplitude": 1.2,
+            "period": 3.7,
+            "phase": 0.9299999999999999
+          }
+        },
+        {
+          "id": "lift3",
+          "type": "wave",
+          "position": {
+            "x": 960,
+            "y": 1040
+          },
+          "values": {
+            "amplitude": 0.7,
+            "period": 4.699999999999999,
+            "phase": 0.6900000000000001
+          }
+        },
+        {
+          "id": "part3",
+          "type": "spriteLayer",
+          "position": {
+            "x": 1200,
+            "y": 416
+          },
+          "values": {
+            "sprite": "school-3"
+          }
+        },
+        {
+          "id": "shoal",
+          "type": "stack",
+          "position": {
+            "x": 1440,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 1680,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "in",
+            "port": "period"
+          },
+          "to": {
+            "node": "pace",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "speed",
+            "port": "value"
+          },
+          "to": {
+            "node": "pace",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "swim",
+            "port": "to"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "swim",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "swim",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "row"
+          },
+          "to": {
+            "node": "depth",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "rows"
+          },
+          "to": {
+            "node": "depth",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "value"
+          },
+          "to": {
+            "node": "drift",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "depth",
+            "port": "value"
+          },
+          "to": {
+            "node": "drift",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "x"
+          },
+          "to": {
+            "node": "sway1",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "y"
+          },
+          "to": {
+            "node": "lift1",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "sway1",
+            "port": "value"
+          },
+          "to": {
+            "node": "part1",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "lift1",
+            "port": "value"
+          },
+          "to": {
+            "node": "part1",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "part1",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "x"
+          },
+          "to": {
+            "node": "sway2",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "y"
+          },
+          "to": {
+            "node": "lift2",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "sway2",
+            "port": "value"
+          },
+          "to": {
+            "node": "part2",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "lift2",
+            "port": "value"
+          },
+          "to": {
+            "node": "part2",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "part2",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "x"
+          },
+          "to": {
+            "node": "sway3",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "drift",
+            "port": "y"
+          },
+          "to": {
+            "node": "lift3",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "sway3",
+            "port": "value"
+          },
+          "to": {
+            "node": "part3",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "lift3",
+            "port": "value"
+          },
+          "to": {
+            "node": "part3",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "swim",
+            "port": "back"
+          },
+          "to": {
+            "node": "part3",
+            "port": "flip"
+          }
+        },
+        {
+          "from": {
+            "node": "part1",
+            "port": "layer"
+          },
+          "to": {
+            "node": "shoal",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "part2",
+            "port": "layer"
+          },
+          "to": {
+            "node": "shoal",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "part3",
+            "port": "layer"
+          },
+          "to": {
+            "node": "shoal",
+            "port": "c"
+          }
+        },
+        {
+          "from": {
+            "node": "shoal",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kelp",
+      "name": "Kelp",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "number",
+          "default": 0.2
+        },
+        {
+          "name": "phase",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "name": "sink",
+          "type": "number",
+          "default": 0
+        }
+      ],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "cell",
+          "type": "cell",
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "speed",
+          "type": "param",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "values": {
+            "name": "speed"
+          }
+        },
+        {
+          "id": "pace",
+          "type": "divide",
+          "position": {
+            "x": 240,
+            "y": 0
+          },
+          "values": {
+            "a": 6
+          }
+        },
+        {
+          "id": "root",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 136
+          }
+        },
+        {
+          "id": "floor",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 256
+          }
+        },
+        {
+          "id": "lag1",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 376
+          },
+          "values": {
+            "b": -0.06
+          }
+        },
+        {
+          "id": "bend1",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 0
+          },
+          "values": {
+            "amplitude": 0.3
+          }
+        },
+        {
+          "id": "top1",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 176
+          },
+          "values": {
+            "b": 8
+          }
+        },
+        {
+          "id": "blade1",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 0
+          },
+          "values": {
+            "sprite": "kelp-1"
+          }
+        },
+        {
+          "id": "lag2",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 512
+          },
+          "values": {
+            "b": -0.12
+          }
+        },
+        {
+          "id": "bend2",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 312
+          },
+          "values": {
+            "amplitude": 0.9
+          }
+        },
+        {
+          "id": "top2",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 488
+          },
+          "values": {
+            "b": 16
+          }
+        },
+        {
+          "id": "blade2",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 224
+          },
+          "values": {
+            "sprite": "kelp-2"
+          }
+        },
+        {
+          "id": "lag3",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 648
+          },
+          "values": {
+            "b": -0.18
+          }
+        },
+        {
+          "id": "bend3",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 624
+          },
+          "values": {
+            "amplitude": 1.6
+          }
+        },
+        {
+          "id": "top3",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 800
+          },
+          "values": {
+            "b": 24
+          }
+        },
+        {
+          "id": "blade3",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 448
+          },
+          "values": {
+            "sprite": "kelp-3"
+          }
+        },
+        {
+          "id": "lag4",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 784
+          },
+          "values": {
+            "b": -0.24
+          }
+        },
+        {
+          "id": "bend4",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 936
+          },
+          "values": {
+            "amplitude": 2.3
+          }
+        },
+        {
+          "id": "top4",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 1112
+          },
+          "values": {
+            "b": 32
+          }
+        },
+        {
+          "id": "blade4",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 672
+          },
+          "values": {
+            "sprite": "kelp-4"
+          }
+        },
+        {
+          "id": "lag5",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 920
+          },
+          "values": {
+            "b": -0.3
+          }
+        },
+        {
+          "id": "bend5",
+          "type": "wave",
+          "position": {
+            "x": 480,
+            "y": 1248
+          },
+          "values": {
+            "amplitude": 3
+          }
+        },
+        {
+          "id": "top5",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 1424
+          },
+          "values": {
+            "b": 40
+          }
+        },
+        {
+          "id": "blade5",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 896
+          },
+          "values": {
+            "sprite": "kelp-5"
+          }
+        },
+        {
+          "id": "lower",
+          "type": "stack",
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "strand",
+          "type": "stack",
+          "position": {
+            "x": 1200,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 1440,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "speed",
+            "port": "value"
+          },
+          "to": {
+            "node": "pace",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "x"
+          },
+          "to": {
+            "node": "root",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "root",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "rows"
+          },
+          "to": {
+            "node": "floor",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "sink"
+          },
+          "to": {
+            "node": "floor",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "lag1",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "root",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend1",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend1",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "lag1",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend1",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "floor",
+            "port": "value"
+          },
+          "to": {
+            "node": "top1",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bend1",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade1",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top1",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade1",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "lag2",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "root",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend2",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend2",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "lag2",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend2",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "floor",
+            "port": "value"
+          },
+          "to": {
+            "node": "top2",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bend2",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade2",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top2",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade2",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "lag3",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "root",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend3",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend3",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "lag3",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend3",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "floor",
+            "port": "value"
+          },
+          "to": {
+            "node": "top3",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bend3",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade3",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top3",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade3",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "lag4",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "root",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend4",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend4",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "lag4",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend4",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "floor",
+            "port": "value"
+          },
+          "to": {
+            "node": "top4",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bend4",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade4",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top4",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade4",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "phase"
+          },
+          "to": {
+            "node": "lag5",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "root",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend5",
+            "port": "center"
+          }
+        },
+        {
+          "from": {
+            "node": "pace",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend5",
+            "port": "period"
+          }
+        },
+        {
+          "from": {
+            "node": "lag5",
+            "port": "value"
+          },
+          "to": {
+            "node": "bend5",
+            "port": "phase"
+          }
+        },
+        {
+          "from": {
+            "node": "floor",
+            "port": "value"
+          },
+          "to": {
+            "node": "top5",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bend5",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade5",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "top5",
+            "port": "value"
+          },
+          "to": {
+            "node": "blade5",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "blade1",
+            "port": "layer"
+          },
+          "to": {
+            "node": "lower",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "blade2",
+            "port": "layer"
+          },
+          "to": {
+            "node": "lower",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "blade3",
+            "port": "layer"
+          },
+          "to": {
+            "node": "lower",
+            "port": "c"
+          }
+        },
+        {
+          "from": {
+            "node": "blade4",
+            "port": "layer"
+          },
+          "to": {
+            "node": "lower",
+            "port": "d"
+          }
+        },
+        {
+          "from": {
+            "node": "lower",
+            "port": "layer"
+          },
+          "to": {
+            "node": "strand",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "blade5",
+            "port": "layer"
+          },
+          "to": {
+            "node": "strand",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "strand",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bubbles",
+      "name": "Bubbles",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "number",
+          "default": 0.5
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "default": 2
+        },
+        {
+          "name": "bottom",
+          "type": "number",
+          "default": 0.93
+        }
+      ],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "left",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 0
+          },
+          "values": {
+            "b": -0.004
+          }
+        },
+        {
+          "id": "right",
+          "type": "add",
+          "position": {
+            "x": 240,
+            "y": 136
+          },
+          "values": {
+            "b": 0.004
+          }
+        },
+        {
+          "id": "gate1",
+          "type": "step",
+          "position": {
+            "x": 240,
+            "y": 272
+          },
+          "values": {
+            "x": 0.5
+          }
+        },
+        {
+          "id": "stream1",
+          "type": "particles",
+          "position": {
+            "x": 480,
+            "y": 0
+          },
+          "values": {
+            "kind": "rise",
+            "count": 8,
+            "seed": 1,
+            "chars": "o○O°",
+            "speed": 0.6,
+            "color": "#d6f3ff"
+          }
+        },
+        {
+          "id": "gate2",
+          "type": "step",
+          "position": {
+            "x": 240,
+            "y": 408
+          },
+          "values": {
+            "x": 1.5
+          }
+        },
+        {
+          "id": "stream2",
+          "type": "particles",
+          "position": {
+            "x": 480,
+            "y": 332
+          },
+          "values": {
+            "kind": "rise",
+            "count": 8,
+            "seed": 2,
+            "chars": "o○O°",
+            "speed": 0.75,
+            "color": "#d6f3ff"
+          }
+        },
+        {
+          "id": "gate3",
+          "type": "step",
+          "position": {
+            "x": 240,
+            "y": 544
+          },
+          "values": {
+            "x": 2.5
+          }
+        },
+        {
+          "id": "stream3",
+          "type": "particles",
+          "position": {
+            "x": 480,
+            "y": 664
+          },
+          "values": {
+            "kind": "rise",
+            "count": 8,
+            "seed": 3,
+            "chars": "o○O°",
+            "speed": 0.8999999999999999,
+            "color": "#d6f3ff"
+          }
+        },
+        {
+          "id": "column",
+          "type": "stack",
+          "position": {
+            "x": 720,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "in",
+            "port": "x"
+          },
+          "to": {
+            "node": "left",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "x"
+          },
+          "to": {
+            "node": "right",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "amount"
+          },
+          "to": {
+            "node": "gate1",
+            "port": "edge"
+          }
+        },
+        {
+          "from": {
+            "node": "left",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream1",
+            "port": "left"
+          }
+        },
+        {
+          "from": {
+            "node": "right",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream1",
+            "port": "right"
+          }
+        },
+        {
+          "from": {
+            "node": "gate1",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream1",
+            "port": "top"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "bottom"
+          },
+          "to": {
+            "node": "stream1",
+            "port": "bottom"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "amount"
+          },
+          "to": {
+            "node": "gate2",
+            "port": "edge"
+          }
+        },
+        {
+          "from": {
+            "node": "left",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream2",
+            "port": "left"
+          }
+        },
+        {
+          "from": {
+            "node": "right",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream2",
+            "port": "right"
+          }
+        },
+        {
+          "from": {
+            "node": "gate2",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream2",
+            "port": "top"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "bottom"
+          },
+          "to": {
+            "node": "stream2",
+            "port": "bottom"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "amount"
+          },
+          "to": {
+            "node": "gate3",
+            "port": "edge"
+          }
+        },
+        {
+          "from": {
+            "node": "left",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream3",
+            "port": "left"
+          }
+        },
+        {
+          "from": {
+            "node": "right",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream3",
+            "port": "right"
+          }
+        },
+        {
+          "from": {
+            "node": "gate3",
+            "port": "value"
+          },
+          "to": {
+            "node": "stream3",
+            "port": "top"
+          }
+        },
+        {
+          "from": {
+            "node": "in",
+            "port": "bottom"
+          },
+          "to": {
+            "node": "stream3",
+            "port": "bottom"
+          }
+        },
+        {
+          "from": {
+            "node": "stream1",
+            "port": "layer"
+          },
+          "to": {
+            "node": "column",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "stream2",
+            "port": "layer"
+          },
+          "to": {
+            "node": "column",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "stream3",
+            "port": "layer"
+          },
+          "to": {
+            "node": "column",
+            "port": "c"
+          }
+        },
+        {
+          "from": {
+            "node": "column",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seabed",
+      "name": "Seabed",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "layer",
+          "type": "layer"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "in",
+          "type": "groupInput",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "cell",
+          "type": "cell",
+          "position": {
+            "x": 0,
+            "y": 80
+          }
+        },
+        {
+          "id": "dune",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 0
+          },
+          "values": {
+            "b": 0.05
+          }
+        },
+        {
+          "id": "duneSin",
+          "type": "sin",
+          "position": {
+            "x": 480,
+            "y": 0
+          }
+        },
+        {
+          "id": "shore",
+          "type": "remap",
+          "position": {
+            "x": 720,
+            "y": 0
+          },
+          "values": {
+            "inMin": -1,
+            "inMax": 1,
+            "outMin": 0.9,
+            "outMax": 0.915
+          }
+        },
+        {
+          "id": "ground",
+          "type": "step",
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "grainX",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 136
+          },
+          "values": {
+            "b": 12.9898
+          }
+        },
+        {
+          "id": "grainY",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 272
+          },
+          "values": {
+            "b": 78.233
+          }
+        },
+        {
+          "id": "grainSum",
+          "type": "add",
+          "position": {
+            "x": 480,
+            "y": 100
+          }
+        },
+        {
+          "id": "grainSin",
+          "type": "sin",
+          "position": {
+            "x": 720,
+            "y": 244
+          }
+        },
+        {
+          "id": "grainScale",
+          "type": "multiply",
+          "position": {
+            "x": 960,
+            "y": 120
+          },
+          "values": {
+            "b": 43758.5453
+          }
+        },
+        {
+          "id": "grain",
+          "type": "fract",
+          "position": {
+            "x": 1200,
+            "y": 0
+          }
+        },
+        {
+          "id": "grainSoft",
+          "type": "multiply",
+          "position": {
+            "x": 1440,
+            "y": 0
+          },
+          "values": {
+            "b": 0.1
+          }
+        },
+        {
+          "id": "sandDepth",
+          "type": "smoothstep",
+          "position": {
+            "x": 960,
+            "y": 256
+          },
+          "values": {
+            "edge1": 1
+          }
+        },
+        {
+          "id": "sandTone",
+          "type": "mixColor",
+          "position": {
+            "x": 1200,
+            "y": 100
+          },
+          "values": {
+            "a": "#8f7a52",
+            "b": "#2b2115"
+          }
+        },
+        {
+          "id": "sandLit",
+          "type": "mixColor",
+          "position": {
+            "x": 1680,
+            "y": 0
+          },
+          "values": {
+            "b": "#c2ad80"
+          }
+        },
+        {
+          "id": "speck",
+          "type": "ramp",
+          "position": {
+            "x": 1440,
+            "y": 136
+          },
+          "values": {
+            "chars": "            .,'"
+          }
+        },
+        {
+          "id": "sand",
+          "type": "fill",
+          "position": {
+            "x": 1920,
+            "y": 0
+          },
+          "values": {
+            "fg": "#b39d72"
+          }
+        },
+        {
+          "id": "rest",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 408
+          },
+          "values": {
+            "b": 0.935
+          }
+        },
+        {
+          "id": "bigRockX",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 544
+          },
+          "values": {
+            "b": 0.62
+          }
+        },
+        {
+          "id": "bigRockY",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 220
+          },
+          "values": {
+            "b": 11
+          }
+        },
+        {
+          "id": "bigRock",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 344
+          },
+          "values": {
+            "sprite": "rock-large"
+          }
+        },
+        {
+          "id": "smallRockX",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 680
+          },
+          "values": {
+            "b": 0.73
+          }
+        },
+        {
+          "id": "smallRockY",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 356
+          },
+          "values": {
+            "b": 6
+          }
+        },
+        {
+          "id": "smallRock",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 568
+          },
+          "values": {
+            "sprite": "rock-small"
+          }
+        },
+        {
+          "id": "flatRockX",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 816
+          },
+          "values": {
+            "b": 0.06
+          }
+        },
+        {
+          "id": "flatRockY",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 492
+          },
+          "values": {
+            "b": 5
+          }
+        },
+        {
+          "id": "flatRock",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 792
+          },
+          "values": {
+            "sprite": "rock-flat"
+          }
+        },
+        {
+          "id": "coralX",
+          "type": "multiply",
+          "position": {
+            "x": 240,
+            "y": 952
+          },
+          "values": {
+            "b": 0.21
+          }
+        },
+        {
+          "id": "coralY",
+          "type": "subtract",
+          "position": {
+            "x": 480,
+            "y": 628
+          },
+          "values": {
+            "b": 14
+          }
+        },
+        {
+          "id": "coral",
+          "type": "spriteLayer",
+          "position": {
+            "x": 720,
+            "y": 1016
+          },
+          "values": {
+            "sprite": "coral"
+          }
+        },
+        {
+          "id": "rocks",
+          "type": "stack",
+          "position": {
+            "x": 960,
+            "y": 412
+          }
+        },
+        {
+          "id": "floorLayer",
+          "type": "stack",
+          "position": {
+            "x": 2160,
+            "y": 0
+          }
+        },
+        {
+          "id": "out",
+          "type": "groupOutput",
+          "position": {
+            "x": 2400,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "cell",
+            "port": "x"
+          },
+          "to": {
+            "node": "dune",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "dune",
+            "port": "value"
+          },
+          "to": {
+            "node": "duneSin",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "duneSin",
+            "port": "value"
+          },
+          "to": {
+            "node": "shore",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "shore",
+            "port": "value"
+          },
+          "to": {
+            "node": "ground",
+            "port": "edge"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "v"
+          },
+          "to": {
+            "node": "ground",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "x"
+          },
+          "to": {
+            "node": "grainX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "y"
+          },
+          "to": {
+            "node": "grainY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "grainX",
+            "port": "value"
+          },
+          "to": {
+            "node": "grainSum",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "grainY",
+            "port": "value"
+          },
+          "to": {
+            "node": "grainSum",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "grainSum",
+            "port": "value"
+          },
+          "to": {
+            "node": "grainSin",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "grainSin",
+            "port": "value"
+          },
+          "to": {
+            "node": "grainScale",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "grainScale",
+            "port": "value"
+          },
+          "to": {
+            "node": "grain",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "grain",
+            "port": "value"
+          },
+          "to": {
+            "node": "grainSoft",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "shore",
+            "port": "value"
+          },
+          "to": {
+            "node": "sandDepth",
+            "port": "edge0"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "v"
+          },
+          "to": {
+            "node": "sandDepth",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "sandDepth",
+            "port": "value"
+          },
+          "to": {
+            "node": "sandTone",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "sandTone",
+            "port": "value"
+          },
+          "to": {
+            "node": "sandLit",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "grainSoft",
+            "port": "value"
+          },
+          "to": {
+            "node": "sandLit",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "grain",
+            "port": "value"
+          },
+          "to": {
+            "node": "speck",
+            "port": "t"
+          }
+        },
+        {
+          "from": {
+            "node": "speck",
+            "port": "value"
+          },
+          "to": {
+            "node": "sand",
+            "port": "char"
+          }
+        },
+        {
+          "from": {
+            "node": "sandLit",
+            "port": "value"
+          },
+          "to": {
+            "node": "sand",
+            "port": "bg"
+          }
+        },
+        {
+          "from": {
+            "node": "ground",
+            "port": "value"
+          },
+          "to": {
+            "node": "sand",
+            "port": "mask"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "rows"
+          },
+          "to": {
+            "node": "rest",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "bigRockX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "rest",
+            "port": "value"
+          },
+          "to": {
+            "node": "bigRockY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "bigRockX",
+            "port": "value"
+          },
+          "to": {
+            "node": "bigRock",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "bigRockY",
+            "port": "value"
+          },
+          "to": {
+            "node": "bigRock",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "smallRockX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "rest",
+            "port": "value"
+          },
+          "to": {
+            "node": "smallRockY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "smallRockX",
+            "port": "value"
+          },
+          "to": {
+            "node": "smallRock",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "smallRockY",
+            "port": "value"
+          },
+          "to": {
+            "node": "smallRock",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "flatRockX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "rest",
+            "port": "value"
+          },
+          "to": {
+            "node": "flatRockY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "flatRockX",
+            "port": "value"
+          },
+          "to": {
+            "node": "flatRock",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "flatRockY",
+            "port": "value"
+          },
+          "to": {
+            "node": "flatRock",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "cell",
+            "port": "cols"
+          },
+          "to": {
+            "node": "coralX",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "rest",
+            "port": "value"
+          },
+          "to": {
+            "node": "coralY",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "coralX",
+            "port": "value"
+          },
+          "to": {
+            "node": "coral",
+            "port": "x"
+          }
+        },
+        {
+          "from": {
+            "node": "coralY",
+            "port": "value"
+          },
+          "to": {
+            "node": "coral",
+            "port": "y"
+          }
+        },
+        {
+          "from": {
+            "node": "bigRock",
+            "port": "layer"
+          },
+          "to": {
+            "node": "rocks",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "smallRock",
+            "port": "layer"
+          },
+          "to": {
+            "node": "rocks",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "flatRock",
+            "port": "layer"
+          },
+          "to": {
+            "node": "rocks",
+            "port": "c"
+          }
+        },
+        {
+          "from": {
+            "node": "coral",
+            "port": "layer"
+          },
+          "to": {
+            "node": "rocks",
+            "port": "d"
+          }
+        },
+        {
+          "from": {
+            "node": "sand",
+            "port": "layer"
+          },
+          "to": {
+            "node": "floorLayer",
+            "port": "a"
+          }
+        },
+        {
+          "from": {
+            "node": "rocks",
+            "port": "layer"
+          },
+          "to": {
+            "node": "floorLayer",
+            "port": "b"
+          }
+        },
+        {
+          "from": {
+            "node": "floorLayer",
+            "port": "layer"
+          },
+          "to": {
+            "node": "out",
+            "port": "layer"
+          }
+        }
+      ]
     }
   ]
 }

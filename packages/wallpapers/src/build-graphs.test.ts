@@ -35,16 +35,38 @@ function graphReading(param: string) {
   };
 }
 
+const SCENE_DRAWING_A_SPRITE = {
+  graphVersion: 2,
+  nodes: [
+    { id: "fish", type: "spriteLayer", position: { x: 0, y: 0 }, values: { sprite: "fish" } },
+    { id: "scene", type: "scene", position: { x: 240, y: 0 } },
+  ],
+  edges: [{ from: { node: "fish", port: "layer" }, to: { node: "scene", port: "layer1" } }],
+};
+
+const FISH_SPRITE = {
+  spriteVersion: 1,
+  width: 3,
+  height: 1,
+  chars: ["><>"],
+  fg: ["ff9f43ff9f43ff9f43"],
+};
+
 const scratch: string[] = [];
 
-function makeRoot(param: string): { root: string; folder: string } {
+function makeRoot(param: string, graph: unknown = graphReading(param)) {
   const root = mkdtempSync(join(tmpdir(), "oleh-build-graphs-"));
   scratch.push(root);
   const folder = join(root, "demo");
   mkdirSync(folder);
   writeFileSync(join(folder, "manifest.json"), JSON.stringify(MANIFEST));
-  writeFileSync(join(folder, "graph.json"), JSON.stringify(graphReading(param)));
+  writeFileSync(join(folder, "graph.json"), JSON.stringify(graph));
   return { root, folder };
+}
+
+function addSprite(folder: string, name: string, sprite: unknown) {
+  mkdirSync(join(folder, "sprites"), { recursive: true });
+  writeFileSync(join(folder, "sprites", `${name}.json`), JSON.stringify(sprite));
 }
 
 function runScript(root: string) {
@@ -97,6 +119,39 @@ describe("build:graphs", { timeout: SCRIPT_TIMEOUT }, () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("demo: speed");
     expect(result.stderr).toContain("missing");
+    expect(readFileSync(join(folder, "main.js"), "utf8")).toBe("untouched");
+  });
+
+  test("compiles a scene against the sprites in its sprites folder", () => {
+    const { root, folder } = makeRoot("speed", SCENE_DRAWING_A_SPRITE);
+    addSprite(folder, "fish", FISH_SPRITE);
+
+    const result = runScript(root);
+
+    expect(result.status).toBe(0);
+    const code = readFileSync(join(folder, "main.js"), "utf8");
+    expect(code).toBe(compileFolder(folder));
+    expect(code).toContain('ctx.sprites["fish"]');
+  });
+
+  test("fails on the node when the scene draws a sprite the folder does not have", () => {
+    const { root } = makeRoot("speed", SCENE_DRAWING_A_SPRITE);
+
+    const result = runScript(root);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("demo: fish");
+  });
+
+  test("fails with the sprite file when a sprite does not parse", () => {
+    const { root, folder } = makeRoot("speed", SCENE_DRAWING_A_SPRITE);
+    addSprite(folder, "fish", { ...FISH_SPRITE, width: 4 });
+    writeFileSync(join(folder, "main.js"), "untouched");
+
+    const result = runScript(root);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("sprites/fish.json");
     expect(readFileSync(join(folder, "main.js"), "utf8")).toBe("untouched");
   });
 });
