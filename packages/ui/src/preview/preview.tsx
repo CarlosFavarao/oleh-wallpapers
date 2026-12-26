@@ -1,4 +1,4 @@
-import { GlyphRenderer, type Manifest, WallpaperHost } from "@oleh-wallpapers/engine";
+import { GlyphRenderer, type Manifest, type Sprite, WallpaperHost } from "@oleh-wallpapers/engine";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Callout } from "../primitives";
 import styles from "./preview.module.css";
@@ -16,6 +16,7 @@ export type PreviewProblemReport = { message: string; line: number | null };
 export type PreviewProps = {
   manifest: Manifest;
   code: string;
+  sprites?: readonly Sprite[];
   params: Record<string, unknown>;
   playback: "playing" | "paused";
   onStatus?: (status: PreviewStatus) => void;
@@ -28,6 +29,7 @@ const STATUS_INTERVAL_MS = 500;
 export function Preview({
   manifest,
   code,
+  sprites,
   params,
   playback,
   onStatus,
@@ -84,6 +86,7 @@ export function Preview({
       const createdHost = new WallpaperHost({
         manifest,
         code,
+        ...(sprites && { sprites }),
         shape: layout,
         overrides: paramsRef.current,
         onFrame: (buffers) => {
@@ -121,7 +124,7 @@ export function Preview({
       renderer?.dispose();
       setHost(null);
     };
-  }, [manifest, code]);
+  }, [manifest, code, sprites]);
 
   useEffect(() => {
     host?.setParams(params);
