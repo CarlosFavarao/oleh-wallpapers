@@ -66,6 +66,34 @@ describe("graphRates", () => {
     expect(rate("tidy", "value")).toBe("frame");
   });
 
+  it("rates each output by the inputs it depends on", () => {
+    const rate = graphRates(
+      graphOf({ cell: "cell", w: "wander", pp: "pingpong", tidy: "floor" }, [
+        ["cell", "u", "w", "x"],
+        ["cell", "u", "pp", "from"],
+        ["cell", "u", "tidy", "x"],
+      ]),
+    );
+    expect(rate("w", "x")).toBe("cell");
+    expect(rate("w", "y")).toBe("frame");
+    expect(rate("pp", "value")).toBe("cell");
+    expect(rate("pp", "back")).toBe("frame");
+    expect(rate("tidy", "value")).toBe("cell");
+  });
+
+  it("marks wander y and pingpong back as per cell when their own inputs are", () => {
+    const rate = graphRates(
+      graphOf({ cell: "cell", w: "wander", pp: "pingpong" }, [
+        ["cell", "v", "w", "radius"],
+        ["cell", "u", "pp", "period"],
+      ]),
+    );
+    expect(rate("w", "x")).toBe("cell");
+    expect(rate("w", "y")).toBe("cell");
+    expect(rate("pp", "back")).toBe("cell");
+    expect(rate("pp", "value")).toBe("cell");
+  });
+
   it("marks every output of a sprite node as per cell", () => {
     const rate = graphRates(graphOf({ art: "sprite" }, []));
     expect(rate("art", "char")).toBe("cell");

@@ -34,6 +34,77 @@ function perFrameScene() {
   );
 }
 
+describe("rates per output port", () => {
+  it("compiles a wander whose x depends on the cell while its y feeds a per-frame input", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        w: { type: "wander", values: { y: 2, radius: 0 } },
+        label: { type: "text", values: { text: "T" } },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.u", "w.x"],
+        ["w.y", "label.y"],
+        ["label.layer", "out.layer1"],
+      ],
+    );
+    const code = compileScene(graph);
+    expect(code).toContain("const n1_y =");
+    expect(code).not.toContain("const n1_x =");
+  });
+
+  it("keeps wander y outside the cell loop and wander x inside it", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        w: { type: "wander" },
+        ramp: { type: "ramp" },
+        bg: { type: "fill" },
+        label: { type: "text", values: { text: "T" } },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.u", "w.x"],
+        ["w.x", "ramp.t"],
+        ["ramp.value", "bg.char"],
+        ["w.y", "label.y"],
+        ["bg.layer", "out.layer1"],
+        ["label.layer", "out.layer2"],
+      ],
+    );
+    const code = compileScene(graph);
+    const loop = code.indexOf("for (let row");
+    expect(code.split("const n1_y =")).toHaveLength(2);
+    expect(code.indexOf("const n1_y =")).toBeLessThan(loop);
+    expect(code.split("const n1_x =")).toHaveLength(2);
+    expect(code.indexOf("const n1_x =")).toBeGreaterThan(loop);
+  });
+
+  it("computes the cycle once per frame and the value per cell when only from is per cell", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        pp: { type: "pingpong" },
+        ramp: { type: "ramp" },
+        bg: { type: "fill" },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.u", "pp.from"],
+        ["pp.value", "ramp.t"],
+        ["ramp.value", "bg.char"],
+        ["bg.layer", "out.layer1"],
+      ],
+    );
+    const code = compileScene(graph);
+    const loop = code.indexOf("for (let row");
+    expect(code.indexOf("const n1_progress =")).toBeLessThan(loop);
+    expect(code.indexOf("const n1_value =")).toBeGreaterThan(loop);
+    expect(code.indexOf("const n1_back =")).toBeLessThan(loop);
+  });
+});
+
 describe("compileGraph for scene graphs", () => {
   it("writes a grid mode module with the frame signature of the spec", () => {
     const code = compileScene(perFrameScene());
