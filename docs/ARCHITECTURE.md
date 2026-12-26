@@ -7,7 +7,7 @@ Como as peças do Oleh Wallpapers se encaixam. O contrato com os wallpapers est�
 ```
 ┌──────────────────────── apps/web (playground) ───────────────────────┐
 │  packages/ui: Editor (Monaco) · NodeEditor · ParamsPanel · Library   │
-│               · Preview                                              │
+│               · Preview · SpritesPanel                               │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │ usa
 ┌───────────────────────────────▼──────── packages/engine ─────────────┐
@@ -48,8 +48,8 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 
 - `parseGraph(json: unknown): Result<Graph, GraphError[]>` valida o schema do `graph.json` na entrada (zod), como o manifest.
 - `NODE_CATALOG` descreve cada tipo de nó como dado: entradas, valores, saídas, tipos e padrões. O editor e o compilador leem dele, e a spec é a fonte das fórmulas.
-- `validateGraph(graph, manifest)` confere o que o schema não vê: tipos das ligações, ciclos, parâmetros, um `output`. Cada erro diz o nó e a porta.
-- `compileGraph(graph, manifest): Result<string, GraphError[]>` gera o `main.js` em modo célula. É puro e determinístico. Strings entram só por `JSON.stringify` e ids de nó não viram identificadores (ADR 0010).
+- `validateGraph(graph, manifest, spriteNames)` confere o que o schema não vê: tipos das ligações, ciclos, parâmetros, um `output`. Cada erro diz o nó e a porta.
+- `compileGraph(graph, manifest, spriteNames): Result<string, GraphError[]>` gera o `main.js` (modo célula para `output`, modo grade para `scene`). É puro e determinístico. Strings entram só por `JSON.stringify` e ids de nó não viram identificadores (ADR 0010).
 - Grafo de cena (`graphVersion: 2`, ADR 0011): uma função pura marca cada valor como por frame ou por célula; `validateGraph` recebe os nomes de sprite do pacote; o compilador gera modo grade, calcula os valores por frame uma vez por frame e expande os grupos antes de gerar.
 
 ### sprite/
@@ -101,14 +101,16 @@ Componentes React compartilhados pelo playground e pelo app desktop.
 
 - `Preview`: canvas + `WallpaperHost` + `GlyphRenderer`, com overlay de erro.
 - `CodeEditor`: Monaco com os tipos da API (`.d.ts` gerado a partir de `packages/engine`) para autocomplete.
-- `NodeEditor`: React Flow sobre o `NODE_CATALOG`, carregado sob demanda. Paleta para adicionar nós e painel de propriedades que faz pelo teclado tudo o que se faz arrastando. Recebe o `Graph` e devolve o grafo editado; não compila nem roda nada.
+- `NodeEditor`: React Flow sobre o `NODE_CATALOG`, carregado sob demanda. Paleta para adicionar nós e painel de propriedades que faz pelo teclado tudo o que se faz arrastando. Recebe o `Graph`, o manifest, os erros de validação e os sprites do pacote, e devolve o grafo editado; não compila nem roda nada. Em grafos de cena, cria grupos a partir da seleção e navega para dentro deles com uma trilha; tem histórico de desfazer próprio.
 - `ParamsPanel`: gerado do `params` do manifest. Um controle por tipo.
+- `SpritesPanel`: importa PNG (decodificado com `createImageBitmap` e convertido por `imageToSprite`), mostra a prévia, nomeia, renomeia e apaga com desfazer, e recusa o que passa dos limites do pacote.
+- `primitives/`: botões, campos, abas e demais peças compartilhadas, sobre os tokens do tema.
 - `Library`: grade de cards com preview, importar, exportar, duplicar, remover.
 - Persistência fica fora: os componentes recebem um adaptador (`LibraryStore`) que o web implementa com IndexedDB e o desktop com comandos Tauri.
 
 ## apps/web
 
-Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI (`.github/workflows/pages.yml`, base `/oleh-wallpapers/`). O Pages não manda cabeçalhos, então a CSP vai num `<meta>` inserido no build (`apps/web/csp.ts`): `connect-src 'none'`, herdada pelo Worker de blob do runtime (ADR 0007). O Monaco carrega só na primeira intenção de editar; até lá o editor mostra uma superfície estática igual. Um wallpaper de nós guarda o `graph.json` no rascunho e no `LibraryStore`; cada edição no `NodeEditor` passa por `validateGraph` e `compileGraph` na thread principal (só gera texto, não executa), e o `main.js` gerado vai para o runtime como qualquer outro. O React Flow vem num chunk próprio, carregado só quando a aba Nodes abre.
+Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI (`.github/workflows/pages.yml`, base `/oleh-wallpapers/`). O Pages não manda cabeçalhos, então a CSP vai num `<meta>` inserido no build (`apps/web/csp.ts`): `connect-src 'none'`, herdada pelo Worker de blob do runtime (ADR 0007). O Monaco carrega só na primeira intenção de editar; até lá o editor mostra uma superfície estática igual. Um wallpaper de nós guarda o `graph.json` no rascunho e no `LibraryStore`, e os sprites do pacote vão junto, validados de novo com `parseSprite` ao ler do IndexedDB. O "+" oferece os modelos Nodes, Scene, Cell mode e Grid mode; cada edição no `NodeEditor` passa por `validateGraph` e `compileGraph` na thread principal (só gera texto, não executa), e o `main.js` gerado vai para o runtime como qualquer outro. O React Flow vem num chunk próprio, carregado só quando a aba Nodes abre.
 
 ## apps/desktop
 

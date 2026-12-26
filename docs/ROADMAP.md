@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #49 · `feat(ui): edit scene graphs and node groups` |
-| **Em andamento** | M4-09 (Aquário como cena, ajuste final) |
+| **Último PR mergeado** | #50 · `feat(wallpapers): rebuild the aquarium as a scene graph` |
+| **Em andamento** | Fechamento do M4: #51 (CI), M4-11 (vista dos grupos), roteiro do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -213,19 +213,19 @@ Como usar:
 
 - [x] Painel de sprites no playground: importar PNG, escolher largura e modo, ver a prévia, nomear, apagar
 - [x] Editor de nós com camadas (porta `layer`), seletor de sprite, erro de taxa e grupos (criar da seleção, entrar e sair)
-- [ ] "+" com modelo de cena
+- [x] "+" com modelo de cena
 
 ### packages/wallpapers
 
-- [ ] Aquário refeito como cena, com até 25 nós visíveis e sprites coloridos
+- [x] Aquário refeito como cena, com até 25 nós visíveis e sprites coloridos
 - [x] Cena-demo original em código, com fonte de 8 px, sprites e brilho, no nível de detalhe das referências
 
 ### Verificação
 
-- [ ] O compilador de cena gera, para o mesmo grafo, o mesmo desenho que um `main.js` de modo grade escrito à mão (teste no navegador)
-- [ ] Aquário e cena-demo a 30 fps em 1080p com fonte de 8 px, com p95 medido
-- [ ] Lighthouse de performance ≥ 90 na página inicial continua valendo
-- [ ] Todo brief de UI passou por `/web-design-guidelines` no review
+- [x] O compilador de cena gera, para o mesmo grafo, o mesmo desenho que um `main.js` de modo grade escrito à mão (teste no navegador)
+- [x] Aquário e cena-demo a 30 fps em 1080p com fonte de 8 px, com p95 medido (Aquário 13,9 ms, Lighthouse 4,6 ms de p95 em 409×116)
+- [x] Lighthouse de performance ≥ 90 na página inicial continua valendo (2026-12-26: mobile 94, desktop 95)
+- [x] Todo brief de UI passou por `/web-design-guidelines` no review
 - [ ] Operador monta uma cena com um PNG importado, um sprite que nada e partículas, só com nós
 - [ ] Operador compara a cena-demo com as referências e aprova o nível de detalhe
 
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-09 integrado (#50): Aquário refeito como cena, 23 nós visíveis em 6 grupos, 15 sprites procedurais que leem como glifos depois de uma rodada de arte (a primeira versão lia como pixel art), p95 de 13,9 ms em 409×116 contra 32 ms do antigo; grafos v2 abrem com zoom mínimo de 0,5. "+" ganhou "Scene". Fechamento: Lighthouse no site publicado 94 mobile e 95 desktop (era 99/100; TBT do bundle e CLS do rodapé da galeria, para o M5); docs conferidos contra o código, com quatro menções que faltavam na spec e quatro na ARCHITECTURE. Um teste do Aquário estourou 5 s no runner e deixou o CI da main vermelho: #51. A simulação do roteiro corrigiu seis passos e achou dois defeitos do editor de grupos (vista perdida ao sair do grupo, nó de grupo em cima de outro): aberto o M4-11. |
 | 2026-12-26 | M4-06 (#46), M4-08 (#49) e dois consertos (#47, #48) integrados. Grupos: duas rodadas de review acharam colisão do nome `group` (reservado na spec), grafos hostis de segundos a minutos na thread principal (agora dezenas de ms, com cache de portas virtuais e uma aresta por entrada) e constantes sintetizadas que quebravam a equivalência; um teste de tempo falhou no runner e virou conferência de tamanho. Editor de cena: portas `layer`, novos tipos de valor com seletor de sprite, selo de taxa e erro na porta, criar grupo da seleção, entrar e sair com trilha, erros por instância e histórico de desfazer; o review simulou 800 agrupamentos sem mudar a imagem. #48: importar `.oleh` compilava o grafo sem os sprites. Aquário (M4-09) refeito com 23 nós visíveis e sprites que leem como glifos, aguardando o ajuste do enquadramento de cenas. |
 | 2026-12-26 | M4-05 (#43) e M4-10 (#44) integrados; M4-07 em PR (#45). Compilador de cena aprovado de novo depois da taxa por porta: 3000 cenas aleatórias iguais a uma referência por célula. Cena-demo Lighthouse: quatro rodadas de arte sobre capturas do renderer real (farol, casa e rocha com glifos que seguem a forma, céu sem linhas de varredura, mar sem listras, relâmpago localizado, espuma quebrada), p95 de 5,7 ms em 400×135, sem sprites porque a prévia ainda não os passava; entrou nos exemplos do playground. Painel de sprites: o review achou que o limite de 5 MB contava só os sprites e não o pacote inteiro; corrigido e provado no byte exato. Grupos (M4-06): o review achou colisão de uma entrada chamada `group` com o valor do nó (a spec passou a reservar o nome), grafos hostis de 10 s na thread principal e constantes sintetizadas que quebravam a equivalência; correções pedidas, junto com erros por instância e `graphRates` com grupos para o M4-08. |
 | 2026-12-26 | M4-03 integrado (#42): `imageToSprite` com filtro de área ponderado por alfa, modo meio-bloco e modo ASCII por luminância, limite de 200 linhas que reduz as colunas. M4-05 aprovado no review sem problemas: saída 1.1 byte a byte igual em mais de 1000 grafos aleatórios, sem caminho de injeção, cena com 200 partículas e 6 sprites a 3,9 ms de p95 em 480×135. O review achou um bug do M4-04: a taxa era por nó e não por porta (`wander.y` virava por célula quando só `x` era); a correção entrou no M4-05. A spec ganhou o limite de 1024 camadas desenhadas por cena. Cena-demo (M4-10): farol na tempestade a 4 ms de p95 em 400×135; capturas mostraram que farol e rocha liam como pixel art, então foi pedida uma rodada de glifos que seguem a forma, e o Lighthouse entra nos exemplos do playground. |

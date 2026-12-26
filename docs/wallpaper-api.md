@@ -215,7 +215,7 @@ Os arrays duram enquanto o wallpaper roda e são os mesmos em todo frame: não e
 
 `grid.sprite(sprite, x, y, options?)`, no modo grade:
 
-- `sprite` é um objeto de `ctx.sprites` ou o nome dele. Com nome inexistente, nada é desenhado e o editor mostra um aviso.
+- `sprite` é um objeto de `ctx.sprites` ou o nome dele. Com nome inexistente, nada é desenhado e o editor mostra um aviso. Qualquer outro valor lança `TypeError`, que vira erro de frame.
 - O canto superior esquerdo fica na célula `(floor(x), floor(y))`. O que sai da grade é cortado.
 - `options.flip` (`boolean`): espelha na horizontal, e os pares `()`, `[]`, `{}`, `<>` e `/\` trocam de lado, como no nó `sprite`.
 - `options.tint` (cor): substitui o `fg` de toda célula cujo caractere não é espaço.
@@ -468,7 +468,7 @@ Um grupo junta nós num bloco reutilizável, como os grupos de nós do Blender. 
 | `id` | `^[A-Za-z0-9_-]{1,32}$`, único entre os grupos. |
 | `name` | 1 a 40 caracteres. É o título do nó `group` no editor. |
 | `inputs` | 0 a 16 de `{ name, type, default? }`. `name` no formato `^[a-zA-Z][a-zA-Z0-9]{0,31}$`, único e diferente de `group`, que é o valor do nó `group` com o id do grupo. `type` é `number`, `color`, `char` ou `layer`. `default` do tipo, como em `values`, e proibido em `layer`. Sem `default`: `0`, `#ffffff` ou `" "`. |
-| `outputs` | 1 a 8 de `{ name, type }`, com as mesmas regras de nome e tipo. |
+| `outputs` | 1 a 8 de `{ name, type }`, com as mesmas regras de nome e tipo. O nome `group` só é reservado nas entradas. |
 | `nodes`, `edges` | As regras do grafo, com 1 a 256 nós, sem `output` nem `scene`, com exatamente um `groupInput` e um `groupOutput`. |
 
 | Tipo | Entradas e valores | Saídas | Resultado |
@@ -478,7 +478,7 @@ Um grupo junta nós num bloco reutilizável, como os grupos de nós do Blender. 
 | `group` | valor `group`: id de um grupo; as `inputs` do grupo | as `outputs` do grupo | O grupo, como se seus nós estivessem no lugar do nó. Entrada sem ligação usa `values` do nó, depois o `default` do grupo |
 
 - Um grupo não pode usar a si mesmo, direta ou indiretamente. Grupos dentro de grupos vão até 4 níveis.
-- Com os grupos expandidos, o grafo tem até 2048 nós.
+- Com os grupos expandidos, o grafo tem até 2048 nós e até 2048 usos de grupo, contando os usos dentro de outros grupos.
 - A taxa é calculada depois de expandir: uma saída do grupo é por célula se depende de algo por célula, inclusive de uma entrada ligada a um valor por célula.
 - Erros dentro de um grupo dizem o grupo, o nó e a porta. Um grupo que não é usado é validado e não gera código.
 - Expandir é determinístico. O `main.js` é o mesmo de um grafo com os nós copiados no lugar.
