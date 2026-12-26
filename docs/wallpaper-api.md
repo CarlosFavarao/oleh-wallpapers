@@ -467,7 +467,7 @@ Um grupo junta nós num bloco reutilizável, como os grupos de nós do Blender. 
 | `groups` | 0 a 32 grupos. |
 | `id` | `^[A-Za-z0-9_-]{1,32}$`, único entre os grupos. |
 | `name` | 1 a 40 caracteres. É o título do nó `group` no editor. |
-| `inputs` | 0 a 16 de `{ name, type, default? }`. `name` no formato `^[a-zA-Z][a-zA-Z0-9]{0,31}$`, único. `type` é `number`, `color`, `char` ou `layer`. `default` do tipo, como em `values`, e proibido em `layer`. Sem `default`: `0`, `#ffffff` ou `" "`. |
+| `inputs` | 0 a 16 de `{ name, type, default? }`. `name` no formato `^[a-zA-Z][a-zA-Z0-9]{0,31}$`, único e diferente de `group`, que é o valor do nó `group` com o id do grupo. `type` é `number`, `color`, `char` ou `layer`. `default` do tipo, como em `values`, e proibido em `layer`. Sem `default`: `0`, `#ffffff` ou `" "`. |
 | `outputs` | 1 a 8 de `{ name, type }`, com as mesmas regras de nome e tipo. |
 | `nodes`, `edges` | As regras do grafo, com 1 a 256 nós, sem `output` nem `scene`, com exatamente um `groupInput` e um `groupOutput`. |
 
