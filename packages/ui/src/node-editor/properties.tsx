@@ -8,8 +8,9 @@ import type {
   Sprite,
   ValueSpec,
 } from "@oleh-wallpapers/engine";
+import { useId } from "react";
 import { Button, ColorField, TextField } from "../primitives";
-import { errorLine } from "./flow-model";
+import { errorLine, nodeErrors, portErrorsOf } from "./flow-model";
 import {
   compatibleSources,
   connect,
@@ -40,14 +41,17 @@ function InputRow({
   node,
   graph,
   manifest,
+  failure,
   onEdit,
 }: {
   input: InputSpec;
+  failure: string | undefined;
   node: GraphNode;
   graph: Graph;
   manifest: Manifest;
   onEdit: PropertiesProps["onEdit"];
 }) {
+  const errorId = useId();
   const target = { node: node.id, port: input.name };
   const linked = sourceOf(graph, target);
   const stored = node.values?.[input.name];
@@ -120,10 +124,19 @@ function InputRow({
   };
 
   return (
-    <fieldset data-part="input-row" data-type={input.type}>
+    <fieldset
+      data-part="input-row"
+      data-type={input.type}
+      aria-describedby={failure ? errorId : undefined}
+    >
       <legend>
         {input.label} <span data-part="type-tag">{input.type}</span>
       </legend>
+      {failure ? (
+        <p id={errorId} data-part="port-error">
+          {failure}
+        </p>
+      ) : null}
       {linked ? null : valueField()}
       <SelectField
         label={`Connect ${input.label} from…`}
@@ -277,7 +290,9 @@ export function Properties({
     );
   }
   const spec = specOf(node);
-  const messages = errors.filter((error) => error.node === node.id).map(errorLine);
+  const own = nodeErrors(errors, node.id);
+  const messages = own.map(errorLine);
+  const portErrors = portErrorsOf(own);
 
   return (
     <section data-part="properties" aria-label="Node properties">
@@ -320,6 +335,7 @@ export function Properties({
           <InputRow
             key={input.name}
             input={input}
+            failure={portErrors[input.name]}
             node={node}
             graph={graph}
             manifest={manifest}
