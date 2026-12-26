@@ -1,4 +1,4 @@
-import { type Manifest, parseManifest } from "@oleh-wallpapers/engine";
+import { type Manifest, parseManifest, parseSprite, type Sprite } from "@oleh-wallpapers/engine";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Preview, type PreviewProps } from "./preview";
@@ -257,4 +257,50 @@ test("reports status no more than three times in 1.2 seconds, with the grid size
   expect(last.cols).toBeGreaterThan(0);
   expect(last.rows).toBeGreaterThan(0);
   expect(last.fps).toBeGreaterThan(0);
+});
+
+const PAINT_SPRITE = `export function frame(ctx, state, grid) {
+  for (let y = 0; y < ctx.rows; y++) {
+    for (let x = 0; x < ctx.cols; x++) grid.sprite(ctx.sprites.paint, x, y);
+  }
+}`;
+
+function solidSprite(bg: string): Sprite {
+  const parsed = parseSprite("paint", {
+    spriteVersion: 1,
+    width: 1,
+    height: 1,
+    chars: [" "],
+    fg: ["------"],
+    bg: [bg],
+  });
+  if (!parsed.ok) throw new Error("test sprite should be valid");
+  return parsed.value;
+}
+
+function watchCenterPixels(): number[][] {
+  const seen: number[][] = [];
+  const originalDraw = WebGL2RenderingContext.prototype.drawArrays;
+  vi.spyOn(WebGL2RenderingContext.prototype, "drawArrays").mockImplementation(function (
+    this: WebGL2RenderingContext,
+    ...args: Parameters<WebGL2RenderingContext["drawArrays"]>
+  ) {
+    originalDraw.apply(this, args);
+    seen.push(readCenterPixel(this.canvas as HTMLCanvasElement));
+  });
+  return seen;
+}
+
+test("hands the sprites to the wallpaper and restarts when they change", async () => {
+  const seen = watchCenterPixels();
+  const { update } = renderPreview({ code: PAINT_SPRITE, sprites: [solidSprite("ff0000")] });
+  await vi.waitFor(() => expect(seen.some(([r = 0, g = 0]) => r > 200 && g < 50)).toBe(true), {
+    timeout: 5000,
+  });
+
+  seen.length = 0;
+  update({ sprites: [solidSprite("0000ff")] });
+  await vi.waitFor(() => expect(seen.some(([r = 0, , b = 0]) => b > 200 && r < 50)).toBe(true), {
+    timeout: 5000,
+  });
 });
