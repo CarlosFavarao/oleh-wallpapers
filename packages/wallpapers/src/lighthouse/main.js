@@ -12,10 +12,15 @@ const BEAM_PERIOD = 9;
 const STRIKE_MIN = 8;
 const STRIKE_SPREAD = 12;
 const STRIKE_LENGTH = 0.9;
+const FLASH_PEAK = 0.5;
+const FLASH_AMBIENT = 0.1;
+const FLASH_REACH_X = 0.12;
+const FLASH_REACH_Y = 0.5;
 const SPRAY_CAPACITY = 600;
 const CLOUD_SPAN = 200;
 const CLOUD_NEAR_DEPTH = 80;
-const CLOUD_FAR_DEPTH = 40;
+const CLOUD_FAR_STRETCH = 2;
+const CLOUD_FAR_WIDTH = 0.6;
 const CLOUD_FAR_OFFSET = 90;
 
 const SPACE = 0x20;
@@ -219,16 +224,18 @@ function wrap(value) {
 function buildSkyRows(layout) {
   const { horizon } = layout;
   const depth = new Float32Array(horizon);
+  const spread = new Float32Array(horizon);
   const haze = new Float32Array(horizon);
   const color = new Float32Array(horizon * 3);
   for (let y = 0; y < horizon; y++) {
     const height = (horizon - y) / horizon;
     depth[y] = 1 / (height + 0.16);
+    spread[y] = Math.sqrt(depth[y]);
     haze[y] = smoothstep(0.25, 0, height);
     const t = (1 - height) ** 1.8;
     for (let c = 0; c < 3; c++) color[y * 3 + c] = SKY_TOP[c] + (SKY_HORIZON[c] - SKY_TOP[c]) * t;
   }
-  return { depth, haze, color };
+  return { depth, spread, haze, color };
 }
 
 function buildSeaRows(layout) {
@@ -842,6 +849,8 @@ export function resize(ctx, state) {
     branch: new Int16Array(ctx.rows),
     branchTop: 0,
     branchBottom: 0,
+    centerX: 0,
+    centerY: 0,
   };
   state.sinceStrike = Infinity;
   state.spray.life.fill(0);
@@ -855,6 +864,14 @@ function pulse(t, start, decay, peak) {
 function flashAt(t) {
   if (t > STRIKE_LENGTH) return 0;
   return Math.min(1, pulse(t, 0, 0.06, 1) + pulse(t, 0.15, 0.05, 0.6) + pulse(t, 0.33, 0.12, 0.85));
+}
+
+function flashGlow(state, flash, x, y) {
+  const { bolt, layout } = state;
+  const dx = (x - bolt.centerX) / (layout.cols * FLASH_REACH_X);
+  const dy = (y - bolt.centerY) / (layout.horizon * FLASH_REACH_Y);
+  const falloff = 1 / (1 + dx * dx + dy * dy);
+  return flash * FLASH_PEAK * (FLASH_AMBIENT + (1 - FLASH_AMBIENT) * falloff * falloff);
 }
 
 function strike(ctx, state) {
@@ -871,6 +888,8 @@ function strike(ctx, state) {
     x += Math.max(-1, Math.min(1, Math.round(drift + (ctx.random() - 0.5) * 1.6)));
     bolt.x[y] = x;
   }
+  bolt.centerY = Math.floor((top + horizon) / 2);
+  bolt.centerX = bolt.x[bolt.centerY];
   bolt.branchTop = Math.floor(top + (horizon - top) * (0.2 + 0.3 * ctx.random()));
   bolt.branchBottom = Math.min(horizon, bolt.branchTop + Math.floor((horizon - top) * 0.35));
   const side = ctx.random() < 0.5 ? -1 : 1;
@@ -1002,7 +1021,8 @@ function paintSky(ctx, state, grid, flash, moonVisible) {
   for (let y = 0; y < horizon; y++) {
     const depth = sky.depth[y];
     const nearY = depth * CLOUD_NEAR_DEPTH + state.cloudDrift;
-    const farY = depth * CLOUD_FAR_DEPTH + CLOUD_FAR_OFFSET;
+    const spread = sky.spread[y];
+    const farY = y * span * CLOUD_FAR_STRETCH + CLOUD_FAR_OFFSET;
     const haze = sky.haze[y];
     const skyR = sky.color[y * 3];
     const skyG = sky.color[y * 3 + 1];
@@ -1010,9 +1030,9 @@ function paintSky(ctx, state, grid, flash, moonVisible) {
     const row = y * cols;
     for (let x = 0; x < cols; x++) {
       const i = row + x;
-      const px = (x - half) * span * depth;
-      const near = sample(texture, px + state.cloudNear, nearY);
-      const far = sample(texture, px * 0.5 + state.cloudFar, farY);
+      const ux = (x - half) * span;
+      const near = sample(texture, ux * spread + state.cloudNear, nearY);
+      const far = sample(texture, ux * CLOUD_FAR_WIDTH + state.cloudFar, farY);
       const density = cloudDensity(near, far, haze, cover);
       const halo = moon.halo[i] * moonVisible;
       const lining = Math.min(1, halo * (0.4 + 1.8 * (1 - density)));
@@ -1023,7 +1043,8 @@ function paintSky(ctx, state, grid, flash, moonVisible) {
       const cloudR = CLOUD_DARK[0] * body + (CLOUD_LIT[0] - CLOUD_DARK[0]) * lining;
       const cloudG = CLOUD_DARK[1] * body + (CLOUD_LIT[1] - CLOUD_DARK[1]) * lining;
       const cloudB = CLOUD_DARK[2] * body + (CLOUD_LIT[2] - CLOUD_DARK[2]) * lining;
-      const lightning = flash * (0.05 + 0.55 * density * density);
+      const glow = flashGlow(state, flash, x, y);
+      const lightning = glow * (0.05 + 0.55 * density * density);
       let r = clearR + (cloudR - clearR) * density + FLASH[0] * lightning;
       let g = clearG + (cloudG - clearG) * density + FLASH[1] * lightning;
       let b = clearB + (cloudB - clearB) * density + FLASH[2] * lightning;
@@ -1112,9 +1133,9 @@ function paintSea(ctx, state, grid, flash, moonVisible) {
     const swellAmount = sea.swell[s];
     const shade = sea.light[s];
     const near = sea.nearness[s];
-    const seaR = sea.color[s * 3] + FLASH[0] * flash * 0.15;
-    const seaG = sea.color[s * 3 + 1] + FLASH[1] * flash * 0.15;
-    const seaB = sea.color[s * 3 + 2] + FLASH[2] * flash * 0.15;
+    const seaR = sea.color[s * 3];
+    const seaG = sea.color[s * 3 + 1];
+    const seaB = sea.color[s * 3 + 2];
     const reflect = 0.5 + 0.5 * (1 - near);
     const mirror = Math.max(0, horizon - 1 - Math.floor((y - horizon) * 1.4)) * cols;
     const fresnel = 0.05 + 0.3 * (1 - near) * (1 - near);
@@ -1168,15 +1189,16 @@ function paintSea(ctx, state, grid, flash, moonVisible) {
         fgr += (lg - fgr) * amount;
         fb += (lb - fb) * amount;
       }
+      const glow = flashGlow(state, flash, x, horizon);
       chars[i] = char;
-      fg[i] = pack(fr + flash * 40, fgr + flash * 44, fb + flash * 56);
+      fg[i] = pack(fr + glow * 40, fgr + glow * 44, fb + glow * 56);
       const swellShade = 1 + (level - 0.45) * 0.4 * near + face * 0.12 * near;
       const mirrorX = Math.min(cols - 1, Math.max(0, x + Math.round(ripple * 12)));
       const sky = bg[mirror + mirrorX];
       bg[i] = pack(
-        seaR * swellShade + ((sky >> 16) & 255) * fresnel,
-        seaG * swellShade + ((sky >> 8) & 255) * fresnel,
-        seaB * swellShade + (sky & 255) * fresnel,
+        (seaR + FLASH[0] * glow * 0.15) * swellShade + ((sky >> 16) & 255) * fresnel,
+        (seaG + FLASH[1] * glow * 0.15) * swellShade + ((sky >> 8) & 255) * fresnel,
+        (seaB + FLASH[2] * glow * 0.15) * swellShade + (sky & 255) * fresnel,
       );
     }
   }
@@ -1214,9 +1236,6 @@ function paintRain(ctx, state, grid, rain, flash) {
   const active = Math.floor(rain.count * ctx.params.rain);
   const slant = (0.12 + ctx.params.wind * 0.22) / aspect;
   const { r: br, g: bgreen, b: bb } = beam;
-  const baseR = color[0] + flash * 90;
-  const baseG = color[1] + flash * 95;
-  const baseB = color[2] + flash * 110;
   for (let n = 0; n < active; n++) {
     const fall = rain.speed[n] * dt;
     let x = rain.x[n] - fall * slant;
@@ -1229,7 +1248,12 @@ function paintRain(ctx, state, grid, rain, flash) {
     rain.x[n] = x;
     rain.y[n] = y;
     const light = Math.min(1.2, beamLight(beam, x, y) * 1.6);
-    const ink = pack(baseR + br * light, baseG + bgreen * light, baseB + bb * light);
+    const glow = flashGlow(state, flash, x, y);
+    const ink = pack(
+      color[0] + glow * 90 + br * light,
+      color[1] + glow * 95 + bgreen * light,
+      color[2] + glow * 110 + bb * light,
+    );
     const length = rain.length[n];
     for (let k = 0; k < length; k++) {
       const cx = Math.floor(x + k * slant);
@@ -1251,7 +1275,7 @@ function paintStructure(ctx, state, grid, flash) {
   const lampBack = pack(br * 0.6, bgreen * 0.6, bb * 0.6);
   const flicker = 0.88 + 0.12 * Math.sin(ctx.time * 7.3) * Math.sin(ctx.time * 2.1);
   const windowInk = packScaled(WARM, flicker);
-  const lit = flash * 0.35;
+  const lit = flashGlow(state, flash, state.layout.towerX, state.layout.horizon) * 0.35;
   for (let n = 0; n < structure.count; n++) {
     const i = structure.index[n];
     const kind = structure.kind[n];
@@ -1341,13 +1365,18 @@ export function frame(ctx, state, grid) {
 function cloudCoverAt(ctx, state, x, y) {
   const { layout, texture } = state;
   const row = Math.max(0, Math.min(layout.horizon - 1, Math.floor(y)));
-  const depth = layout.sky.depth[row];
-  const px = (x - layout.cols / 2) * (layout.aspect / layout.rows) * CLOUD_SPAN * depth;
-  const near = sample(texture, px + state.cloudNear, depth * CLOUD_NEAR_DEPTH + state.cloudDrift);
+  const { depth, spread } = layout.sky;
+  const span = (layout.aspect / layout.rows) * CLOUD_SPAN;
+  const ux = (x - layout.cols / 2) * span;
+  const near = sample(
+    texture,
+    ux * spread[row] + state.cloudNear,
+    depth[row] * CLOUD_NEAR_DEPTH + state.cloudDrift,
+  );
   const far = sample(
     texture,
-    px * 0.5 + state.cloudFar,
-    depth * CLOUD_FAR_DEPTH + CLOUD_FAR_OFFSET,
+    ux * CLOUD_FAR_WIDTH + state.cloudFar,
+    row * span * CLOUD_FAR_STRETCH + CLOUD_FAR_OFFSET,
   );
   return cloudDensity(near, far, layout.sky.haze[row], cloudCover(ctx.time));
 }

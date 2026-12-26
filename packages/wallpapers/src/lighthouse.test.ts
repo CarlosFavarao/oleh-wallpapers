@@ -145,8 +145,8 @@ describe("lighthouse", () => {
       });
       return jump;
     };
-    expect(sharpestJump(1)).toBeGreaterThan(1.5);
-    expect(sharpestJump(0)).toBeLessThan(1.1);
+    expect(sharpestJump(1)).toBeGreaterThan(1.12);
+    expect(sharpestJump(0)).toBeLessThan(1.04);
   });
 
   test("the moon parameter hides the moon disc", () => {
