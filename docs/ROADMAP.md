@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #45 · `feat(web): add the sprites tab to the playground` |
-| **Em andamento** | M4-06 (grupos, correções do review) |
+| **Último PR mergeado** | #46 · `feat(engine): add node groups to scene graphs` |
+| **Em andamento** | M4-08 (editor de cena), M4-09 (Aquário como cena) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -207,7 +207,7 @@ Como usar:
 - [x] Conversor de imagem para sprite, puro: modo meio-bloco (`▀`, duas cores por célula) e modo ASCII por luminância, com transparência
 - [x] Brilho no renderer (`render.glow`), com custo medido em 1080p e 4K
 - [x] Grafo de cena (`graphVersion: 2`): taxa por porta, camadas, movimento e partículas, compilados para modo grade com o que é por frame calculado uma vez por frame
-- [ ] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
+- [x] Grupos de nós: schema, validação com erro dentro do grupo e expansão no compilador
 
 ### packages/ui e apps/web
 

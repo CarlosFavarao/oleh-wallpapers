@@ -9,7 +9,7 @@
 | Pode rodar junto com | M4-08 |
 | Modelo sugerido | Opus (direção de arte) |
 | Skills | padrão |
-| Status | a fazer |
+| Status | em andamento |
 
 ## Objetivo
 
