@@ -9,8 +9,8 @@ const folders = readdirSync(SRC, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && entry.name !== "templates")
   .map((entry) => entry.name);
 
-test("the package ships the plasma, rain and aquarium examples", () => {
-  expect(folders).toEqual(expect.arrayContaining(["plasma", "rain", "aquarium"]));
+test("the package ships the plasma, rain, aquarium and lighthouse examples", () => {
+  expect(folders).toEqual(expect.arrayContaining(["plasma", "rain", "aquarium", "lighthouse"]));
 });
 
 describe.each(folders)("%s", (folder) => {
