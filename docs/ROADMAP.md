@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M3 · Nós (em andamento) |
-| **Último PR mergeado** | #37 · `feat(web): build node wallpapers in the playground` |
-| **Em andamento** | M3-07 (tela de nós com altura de verdade) |
+| **Último PR mergeado** | #38 · `feat(web): give the node stage the height of the panel` |
+| **Em andamento** | Fechamento do M3: roteiro do Windows com o operador (`docs/plans/M3.md`) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M3.md` |
 | **Bloqueios** | nenhum |
@@ -190,7 +190,7 @@ Como usar:
 
 - [x] O compilador gera, a partir de um grafo, um wallpaper que desenha igual ao código escrito à mão (teste no navegador)
 - [x] Lighthouse de performance ≥ 90 na página inicial continua valendo
-- [ ] Todo brief de UI passou por `/web-design-guidelines` no review
+- [x] Todo brief de UI passou por `/web-design-guidelines` no review
 - [ ] Operador monta um wallpaper só com nós no site publicado, sem tocar em código, exporta e importa de volta
 - [ ] Operador liga nós só com o teclado
 
@@ -342,6 +342,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-25 | M3-07 integrado (#38): na aba Nodes a tela fica com 60% da área do editor e propriedades e parâmetros dividem 40% fixos com rolagem própria, então selecionar nó ou recolher Parameters não mexe na vista. Parameters virou seção recolhível com chevron e alvo de 32 px. Nó da paleta vai para o espaço livre mais perto do centro visível. O React Flow cancelava o Espaço na página inteira: `panActivationKeyCode={null}` (perde-se Espaço+arrastar). Review com `/web-design-guidelines` sobre as telas do M3-05 e do M3-07 e simulação do roteiro do operador no navegador, que corrigiu 9 passos. Todos os briefs do M3 integrados; roteiro entregue ao operador. Dívidas em `docs/plans/M3.md`. |
 | 2026-12-25 | M3-05 integrado (#37): wallpaper de nós no playground (aba Nodes, código gerado só leitura, "Convert to code" com desfazer, modelo de nós no "+", Aquário semeado, `graph.json` em rascunhos, biblioteca e importação). Seis rodadas de review, quase todas sobre o enquadramento inicial: o editor enquadra sozinho (grafo inteiro se couber em zoom ≥ 25%, senão 50% ao redor do `output`), reenquadra ao redimensionar até o usuário tocar na vista, e o foco espera a gaveta abrir. Modelo de nós refeito em 4 colunas. Escopo alargado e aceito: `packages/ui/src/node-editor`, o modelo de nós e um timeout de teste do engine. Lighthouse 0,99. Aberto o M3-07: a tela de nós fica com 241 a 387 px em notebook, e a paleta põe nó novo fora da vista. Sugestões não bloqueantes registradas: teste para a limpeza de foco pendente no `touchView`. |
 | 2026-12-25 | M3-06 integrado (#36): `glyphAt` só lê dentro dos limites. Aquário de 13,7 para 6,2 ms por frame em 1080p (55,7 para 24,9 ms em 4K), resultado idêntico célula a célula; script de medição em `packages/engine/scripts/measure-frames.mjs`. Próxima alavanca registrada no M4 (Performance). |
 | 2026-12-25 | M3-03 (#34) e M3-04 (#35) integrados. `NodeEditor` com React Flow 13, paleta, propriedades pelo teclado e atribuição visível; quatro rodadas de review, quase todas de foco e teclado. Aquário em nós (213 nós: peixes, cardume, algas, bolhas) e modelo de nós, com `main.js` gerado por `build:graphs` e conferido em teste. O review mediu o Aquário a ~13 ms por frame em 1080p, metade no `glyphAt` do compilador: aberto o M3-06. |
