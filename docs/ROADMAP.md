@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #46 · `feat(engine): add node groups to scene graphs` |
-| **Em andamento** | M4-08 (editor de cena), M4-09 (Aquário como cena) |
+| **Último PR mergeado** | #49 · `feat(ui): edit scene graphs and node groups` |
+| **Em andamento** | M4-09 (Aquário como cena, ajuste final) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Seguir `docs/plans/M4.md` |
 | **Bloqueios** | nenhum |
@@ -212,7 +212,7 @@ Como usar:
 ### packages/ui e apps/web
 
 - [x] Painel de sprites no playground: importar PNG, escolher largura e modo, ver a prévia, nomear, apagar
-- [ ] Editor de nós com camadas (porta `layer`), seletor de sprite, erro de taxa e grupos (criar da seleção, entrar e sair)
+- [x] Editor de nós com camadas (porta `layer`), seletor de sprite, erro de taxa e grupos (criar da seleção, entrar e sair)
 - [ ] "+" com modelo de cena
 
 ### packages/wallpapers
@@ -377,6 +377,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-26 | M4-06 (#46), M4-08 (#49) e dois consertos (#47, #48) integrados. Grupos: duas rodadas de review acharam colisão do nome `group` (reservado na spec), grafos hostis de segundos a minutos na thread principal (agora dezenas de ms, com cache de portas virtuais e uma aresta por entrada) e constantes sintetizadas que quebravam a equivalência; um teste de tempo falhou no runner e virou conferência de tamanho. Editor de cena: portas `layer`, novos tipos de valor com seletor de sprite, selo de taxa e erro na porta, criar grupo da seleção, entrar e sair com trilha, erros por instância e histórico de desfazer; o review simulou 800 agrupamentos sem mudar a imagem. #48: importar `.oleh` compilava o grafo sem os sprites. Aquário (M4-09) refeito com 23 nós visíveis e sprites que leem como glifos, aguardando o ajuste do enquadramento de cenas. |
 | 2026-12-26 | M4-05 (#43) e M4-10 (#44) integrados; M4-07 em PR (#45). Compilador de cena aprovado de novo depois da taxa por porta: 3000 cenas aleatórias iguais a uma referência por célula. Cena-demo Lighthouse: quatro rodadas de arte sobre capturas do renderer real (farol, casa e rocha com glifos que seguem a forma, céu sem linhas de varredura, mar sem listras, relâmpago localizado, espuma quebrada), p95 de 5,7 ms em 400×135, sem sprites porque a prévia ainda não os passava; entrou nos exemplos do playground. Painel de sprites: o review achou que o limite de 5 MB contava só os sprites e não o pacote inteiro; corrigido e provado no byte exato. Grupos (M4-06): o review achou colisão de uma entrada chamada `group` com o valor do nó (a spec passou a reservar o nome), grafos hostis de 10 s na thread principal e constantes sintetizadas que quebravam a equivalência; correções pedidas, junto com erros por instância e `graphRates` com grupos para o M4-08. |
 | 2026-12-26 | M4-03 integrado (#42): `imageToSprite` com filtro de área ponderado por alfa, modo meio-bloco e modo ASCII por luminância, limite de 200 linhas que reduz as colunas. M4-05 aprovado no review sem problemas: saída 1.1 byte a byte igual em mais de 1000 grafos aleatórios, sem caminho de injeção, cena com 200 partículas e 6 sprites a 3,9 ms de p95 em 480×135. O review achou um bug do M4-04: a taxa era por nó e não por porta (`wander.y` virava por célula quando só `x` era); a correção entrou no M4-05. A spec ganhou o limite de 1024 camadas desenhadas por cena. Cena-demo (M4-10): farol na tempestade a 4 ms de p95 em 400×135; capturas mostraram que farol e rocha liam como pixel art, então foi pedida uma rodada de glifos que seguem a forma, e o Lighthouse entra nos exemplos do playground. |
 | 2026-12-26 | M4-04 (#40) e M4-02 (#41) integrados. Contrato de cena: `graphVersion: 2`, catálogo de camadas, movimento e partículas, `graphRates` com erro `depends on the cell` por porta, nomes de sprite validados, fuzz dirigido de 10 mil mutações. Brilho: passada MRT + desfoque separável em meia resolução, +0,48 ms de GPU em 1080p e +1,8 ms em 4K (RX 580), pixels idênticos com `glow: 0`, recuo para desenho direto se o framebuffer não fecha. Cena-demo (M4-10) despachada em Opus pela direção de arte. |
