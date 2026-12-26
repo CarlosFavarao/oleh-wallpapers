@@ -142,9 +142,39 @@
   padding: 0 var(--space-4);
 }
 
+[data-part="rate-tag"] {
+  margin: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+}
+
+[data-part="port"][data-invalid] {
+  box-shadow: 0 0 0 2px var(--color-danger);
+}
+
+[data-part="node-editor"] .react-flow__edge.invalid .react-flow__edge-path {
+  stroke: var(--color-danger);
+  stroke-dasharray: 6 4;
+}
+
+[data-part="port-error"] {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-text);
+}
+
 [data-part="port-label"] {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+}
+
+[data-part="port-row"][data-invalid] [data-part="port-label"] {
+  color: var(--color-text);
+  text-decoration: underline wavy var(--color-danger);
+  text-underline-offset: 3px;
 }
 
 [data-part="node-values"] {

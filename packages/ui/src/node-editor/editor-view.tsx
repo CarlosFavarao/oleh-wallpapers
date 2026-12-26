@@ -1,5 +1,6 @@
 import {
   type Graph,
+  graphRates,
   NODE_CATALOG,
   type NodeId,
   type NodeType,
@@ -66,8 +67,10 @@ function Workspace({
   onChange,
   footer,
 }: NodeEditorProps) {
-  const [nodes, setNodes] = useState<FlowNode[]>(() => buildNodes(graph, manifest, errors, []));
-  const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, []));
+  const [nodes, setNodes] = useState<FlowNode[]>(() =>
+    buildNodes(graph, manifest, errors, [], graphRates(graph)),
+  );
+  const [edges, setEdges] = useState<Edge[]>(() => buildEdges(graph, [], errors));
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const selected = nodes.filter((node) => node.selected);
@@ -145,10 +148,10 @@ function Workspace({
     }
     const focusId = pendingFocus.current;
     setNodes((previous) => {
-      const built = buildNodes(graph, manifest, errors, previous);
+      const built = buildNodes(graph, manifest, errors, previous, graphRates(graph));
       return focusId ? built.map((node) => ({ ...node, selected: node.id === focusId })) : built;
     });
-    setEdges((previous) => buildEdges(graph, previous));
+    setEdges((previous) => buildEdges(graph, previous, errors));
   }, [graph, manifest, errors]);
 
   useEffect(() => {

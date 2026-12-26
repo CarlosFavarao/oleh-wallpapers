@@ -2,6 +2,7 @@ import {
   type Graph,
   type GraphError,
   type GraphNode,
+  type GraphRates,
   type Manifest,
   type NodeSpec,
   outputType,
@@ -19,6 +20,8 @@ export type NodeData = {
   readonly connected: readonly string[];
   readonly linkedOutputs: readonly string[];
   readonly errors: readonly string[];
+  readonly portErrors: Readonly<Record<string, string>>;
+  readonly cellPorts: readonly string[];
   readonly summary: readonly ValueSummary[];
 };
 
@@ -26,6 +29,32 @@ export type FlowNode = Node<NodeData, "oleh">;
 
 export function errorLine(error: GraphError): string {
   return error.port ? `${error.port}: ${error.message}` : error.message;
+}
+
+export function nodeErrors(errors: readonly GraphError[], id: string): GraphError[] {
+  return errors.filter((error) => error.node === id && (error.groups?.length ?? 0) === 0);
+}
+
+export function portErrorsOf(errors: readonly GraphError[]): Record<string, string> {
+  const byPort: Record<string, string> = {};
+  for (const error of errors) {
+    if (error.port !== null && byPort[error.port] === undefined) byPort[error.port] = error.message;
+  }
+  return byPort;
+}
+
+function cellPortsOf(graph: Graph, node: GraphNode, spec: NodeSpec, rates: GraphRates): string[] {
+  const ports: string[] = [];
+  for (const input of spec.inputs) {
+    const edge = graph.edges.find(
+      (item) => item.to.node === node.id && item.to.port === input.name,
+    );
+    if (edge && rates(edge.from.node, edge.from.port) === "cell") ports.push(input.name);
+  }
+  for (const out of spec.outputs) {
+    if (rates(node.id, out.name) === "cell") ports.push(out.name);
+  }
+  return ports;
 }
 
 function describeValue(value: unknown): string {
@@ -60,6 +89,7 @@ export function buildNodes(
   manifest: Manifest,
   errors: readonly GraphError[],
   previous: readonly FlowNode[],
+  rates: GraphRates,
 ): FlowNode[] {
   const before = new Map(previous.map((node) => [node.id, node]));
   return graph.nodes.map((node): FlowNode => {
@@ -70,7 +100,8 @@ export function buildNodes(
     const last = before.get(node.id);
     const outputTypes: Record<string, PortType | null> = {};
     for (const out of spec.outputs) outputTypes[out.name] = outputType(node, out.name, manifest);
-    const messages = errors.filter((error) => error.node === node.id).map(errorLine);
+    const own = nodeErrors(errors, node.id);
+    const messages = own.map(errorLine);
     return {
       id: node.id,
       type: "oleh",
@@ -91,6 +122,8 @@ export function buildNodes(
           ),
         ],
         errors: messages,
+        portErrors: portErrorsOf(own),
+        cellPorts: cellPortsOf(graph, node, spec, rates),
         summary: summarize(node, spec, wired),
       },
     };
@@ -101,15 +134,25 @@ export function edgeId(edge: Graph["edges"][number]): string {
   return `${edge.from.node}.${edge.from.port}->${edge.to.node}.${edge.to.port}`;
 }
 
-export function buildEdges(graph: Graph, previous: readonly Edge[]): Edge[] {
+export function buildEdges(
+  graph: Graph,
+  previous: readonly Edge[],
+  errors: readonly GraphError[],
+): Edge[] {
   const selected = new Set(previous.filter((edge) => edge.selected).map((edge) => edge.id));
-  return graph.edges.map((edge) => ({
-    id: edgeId(edge),
-    source: edge.from.node,
-    sourceHandle: edge.from.port,
-    target: edge.to.node,
-    targetHandle: edge.to.port,
-    selected: selected.has(edgeId(edge)),
-    ariaLabel: `Link from ${edge.from.node} ${edge.from.port} to ${edge.to.node} ${edge.to.port}`,
-  }));
+  return graph.edges.map((edge) => {
+    const failure = nodeErrors(errors, edge.to.node).find((error) => error.port === edge.to.port);
+    return {
+      id: edgeId(edge),
+      source: edge.from.node,
+      sourceHandle: edge.from.port,
+      target: edge.to.node,
+      targetHandle: edge.to.port,
+      selected: selected.has(edgeId(edge)),
+      ...(failure ? { className: "invalid" } : {}),
+      ariaLabel: `Link from ${edge.from.node} ${edge.from.port} to ${edge.to.node} ${edge.to.port}${
+        failure ? `, error: ${failure.message}` : ""
+      }`,
+    };
+  });
 }
