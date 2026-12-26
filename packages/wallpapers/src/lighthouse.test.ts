@@ -7,6 +7,7 @@ import { readJson, SRC } from "./graph-test-helpers";
 const FOLDER = join(SRC, "lighthouse");
 const FPS = 30;
 const UPPER_HALF = 0x2580;
+const BOLT_CHARS = new Set([0x2502, 0x2571, 0x2572]);
 
 const parsed = parseManifest(readJson(join(FOLDER, "manifest.json")));
 assert(parsed.ok, "manifest.json must parse");
@@ -173,5 +174,18 @@ describe("lighthouse", () => {
     expect(count("(")).toBeGreaterThan(10);
     expect(count(")")).toBeGreaterThan(10);
     expect(count("/") + count("\\")).toBeGreaterThan(40);
+  });
+  test("lightning never strikes through the moon", () => {
+    const size = { cols: 120, rows: 40 };
+    const disc = new Set<number>();
+    run(size, { moon: true, rain: 0, lightning: 0 }, 0).chars.forEach((char, i) => {
+      if (char === UPPER_HALF) disc.add(i);
+    });
+    expect(disc.size).toBeGreaterThan(10);
+    let hits = 0;
+    run(size, { moon: true, rain: 0, lightning: 3 }, 120, (grid) => {
+      for (const i of disc) if (BOLT_CHARS.has(grid.chars[i] ?? 0)) hits++;
+    });
+    expect(hits).toBe(0);
   });
 });

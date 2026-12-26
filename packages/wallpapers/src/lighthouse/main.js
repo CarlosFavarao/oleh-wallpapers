@@ -89,7 +89,7 @@ const FOAM = [178, 198, 214];
 const MOON = [232, 228, 208];
 const STAR = [150, 164, 190];
 const ROCK = [84, 86, 96];
-const WHITE_PAINT = [178, 184, 198];
+const WHITE_PAINT = [128, 133, 144];
 const RED_PAINT = [150, 36, 40];
 const DARK_METAL = [36, 38, 44];
 const ROOF = [72, 26, 28];
@@ -304,7 +304,7 @@ function buildMoon(layout, texture) {
       glade[y * cols + x] = Math.exp(-(dx * dx) / (width * width)) * (0.45 + 0.55 * (1 - near));
     }
   }
-  return { top, bottom, halo, glade, x: centerX, y: centerY };
+  return { top, bottom, halo, glade, x: centerX, y: centerY, radius };
 }
 
 function buildStars(layout) {
@@ -542,10 +542,19 @@ function buildTower(surface, layout) {
       return packScaled(ROOF, out.shade);
     },
   );
-  layout.lantern = { half: lanternHalf, top: lanternTop, bottom: deckTop, deck: deckTop, deckHalf };
+  layout.lantern = { half: lanternHalf, top: lanternTop, bottom: deckTop, deckHalf };
   layout.roofTop = roofTop;
   layout.windows = [0.33, 0.66].map((t) => deck + (base - deck) * t);
 }
+
+const MATERIAL_LIGHT = {
+  [ROCK_MATERIAL]: 1.25,
+  [TOWER_MATERIAL]: 1,
+  [ROOF_MATERIAL]: 1.25,
+  [METAL_MATERIAL]: 1.85,
+  [WALL_MATERIAL]: 1.25,
+  [SHINGLE_MATERIAL]: 1.25,
+};
 
 const EDGE_GLYPHS = {
   [TOWER_MATERIAL]: [OPEN_PAREN, CLOSE_PAREN],
@@ -620,7 +629,7 @@ function surfaceCells(surface, layout) {
         ]);
         continue;
       }
-      const light = top === METAL_MATERIAL ? 2.2 : 1.25 + 0.35 * shade[upper];
+      const light = MATERIAL_LIGHT[top] + 0.35 * shade[upper];
       entries.push([index, glyph[upper], scaled(cell, light), scaled(cell, 0.45), SOLID]);
     }
   }
@@ -650,7 +659,7 @@ function towerDetails(layout) {
       ]);
     }
   }
-  const railRow = Math.round(lantern.deck) - 1;
+  const railRow = Math.round(lantern.bottom) - 1;
   const railHalf = Math.round(lantern.deckHalf / aspect);
   for (let x = center - railHalf; x < center + railHalf; x++) {
     if (!inside(x, railRow)) continue;
@@ -720,21 +729,25 @@ function buildStructure(layout, texture) {
   return structure;
 }
 
-function buildFoam(layout) {
+function buildFoam(layout, texture) {
   const { cols, rows, aspect, rockLeft, rockRight, water, horizon } = layout;
   const spread = rows * 0.05;
   const cells = [];
   const top = Math.max(horizon, Math.floor(water - rows * 0.05));
   const bottom = Math.min(rows - 1, Math.ceil(water + rows * 0.12));
-  const left = Math.max(0, Math.floor(rockLeft - (spread * 3) / aspect));
-  const right = Math.min(cols - 1, Math.ceil(rockRight + (spread * 3) / aspect));
+  const left = Math.max(0, Math.floor(rockLeft - (spread * 1.5) / aspect));
+  const right = Math.min(cols - 1, Math.ceil(rockRight + (spread * 1.5) / aspect));
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
       const outside = Math.max(0, rockLeft - x, x - rockRight) * aspect;
       const below = Math.max(0, y + 0.5 - water);
-      const zone = Math.exp(-(outside * outside + below * below * 2.5) / (spread * spread));
+      const gap = smoothstep(0.32, 0.62, sample(texture, x * 6 + y * 2 + 13, 71));
+      const zone =
+        Math.exp(-(outside * outside * 4 + below * below * 2.5) / (spread * spread)) *
+        (0.35 + 0.65 * gap);
       const above = Math.max(0, water - y - 0.5) / (rows * 0.05);
-      if (zone > 0.05) cells.push([y * cols + x, zone, above]);
+      const phase = sample(texture, x * 3 + 151, 29) * Math.PI * 4;
+      if (zone > 0.05) cells.push([y * cols + x, zone, above, phase]);
     }
   }
   return {
@@ -742,6 +755,7 @@ function buildFoam(layout) {
     index: Int32Array.from(cells, (cell) => cell[0]),
     zone: Float32Array.from(cells, (cell) => cell[1]),
     above: Float32Array.from(cells, (cell) => cell[2]),
+    phase: Float32Array.from(cells, (cell) => cell[3]),
   };
 }
 
@@ -761,7 +775,7 @@ function buildLayout(ctx, texture) {
   layout.moon = buildMoon(layout, texture);
   layout.stars = buildStars(layout);
   layout.structure = buildStructure(layout, texture);
-  layout.foam = buildFoam(layout);
+  layout.foam = buildFoam(layout, texture);
   layout.lamp = {
     x: layout.towerX,
     y: (layout.lantern.top + layout.lantern.bottom) / 2,
@@ -874,12 +888,26 @@ function flashGlow(state, flash, x, y) {
   return flash * FLASH_PEAK * (FLASH_AMBIENT + (1 - FLASH_AMBIENT) * falloff * falloff);
 }
 
+function boltStart(layout, top, towerLeft, roll) {
+  const { cols, aspect, moon } = layout;
+  const low = cols * 0.04;
+  const high = Math.max(low + 1, towerLeft - cols * 0.04);
+  const drift = Math.max(0, moon.y + moon.radius - top);
+  const reach = moon.radius / aspect + drift + 1;
+  const gapLow = Math.max(low, moon.x - reach);
+  const gapHigh = Math.min(high, moon.x + reach);
+  const gap = Math.max(0, gapHigh - gapLow);
+  if (high - low - gap < 1) return Math.floor(low + roll * (high - low));
+  const x = low + roll * (high - low - gap);
+  return Math.floor(x >= gapLow ? x + gap : x);
+}
+
 function strike(ctx, state) {
   const { bolt, layout } = state;
-  const { cols, horizon } = layout;
+  const { horizon } = layout;
   const towerLeft = layout.towerX - (layout.rows * 0.2) / layout.aspect;
   const top = Math.floor(horizon * (0.1 + 0.25 * ctx.random()));
-  let x = Math.floor(cols * 0.04 + ctx.random() * Math.max(1, towerLeft - cols * 0.08));
+  let x = boltStart(layout, top, towerLeft, ctx.random());
   let drift = 0;
   bolt.top = top;
   bolt.bottom = horizon;
@@ -1311,7 +1339,9 @@ function paintFoam(state, grid) {
       sample(texture, x * 7 + state.foamPhase, y * 11 + state.foamPhase * 0.4) * 0.6 +
       sample(texture, x * 2 - state.foamPhase * 0.6, y * 5 + 40) * 0.4;
     const reach = foam.above[n] > 0 ? Math.max(0, swash * 1.4 - foam.above[n]) : 1;
-    const amount = foam.zone[n] * reach * (churn * 1.6 - 0.2) + swash * foam.zone[n] * 0.3;
+    const breaking = 0.5 + 0.5 * Math.sin(state.swell * 2 + foam.phase[n]);
+    const zone = foam.zone[n] * (0.5 + 0.7 * breaking);
+    const amount = zone * reach * (churn * 1.6 - 0.2) + swash * zone * 0.3;
     if (amount < 0.3) continue;
     const level = clamp01((amount - 0.3) * 2);
     grid.chars[i] = pick(FOAM_CHARS, level);
