@@ -4,6 +4,8 @@ import {
   type Manifest,
   parseGraph,
   parseManifest,
+  parseSprite,
+  type Sprite,
 } from "@oleh-wallpapers/engine";
 import {
   type LibraryEntry,
@@ -569,5 +571,66 @@ describe("node graphs", () => {
     });
     expect(state.draft.entry.origin).toBe("user");
     expect(state.forked).toBe(true);
+  });
+});
+
+function spriteNamed(name: string): Sprite {
+  const parsed = parseSprite(name, {
+    spriteVersion: 1,
+    width: 1,
+    height: 1,
+    chars: ["#"],
+    fg: ["ffffff"],
+  });
+  assert(parsed.ok);
+  return parsed.value;
+}
+
+describe("edit sprites", () => {
+  test("opens with the sprites of the package", () => {
+    const hero = spriteNamed("hero");
+    const start = initialState({
+      ...entry("user"),
+      pkg: { ...entry("user").pkg, sprites: [hero] },
+    });
+    expect(start.draft.sprites).toEqual([hero]);
+    expect(initialState(entry("user")).draft.sprites).toEqual([]);
+  });
+
+  test("updates a user entry in place and counts as an edit", () => {
+    const sprites = [spriteNamed("hero")];
+    const state = run(initialState(entry("user")), { type: "edit-sprites", sprites, fork: fork() });
+    expect(state.draft.sprites).toBe(sprites);
+    expect(state.draft.entry.id).toBe("entry");
+    expect(state.forked).toBe(false);
+    expect(hasUnsavedEdits(state)).toBe(true);
+    expect(draftEntry(state.draft, 5).pkg.sprites).toEqual(sprites);
+  });
+
+  test("forks an example into a user copy", () => {
+    const state = run(initialState(entry("example", "example-id")), {
+      type: "edit-sprites",
+      sprites: [spriteNamed("hero")],
+      fork: fork(),
+    });
+    expect(state.draft.entry.origin).toBe("user");
+    expect(state.draft.entry.id).not.toBe("example-id");
+    expect(state.forked).toBe(true);
+    expect(state.persisted).toBe(false);
+  });
+
+  test("removing every sprite leaves none in the saved package", () => {
+    const state = run(
+      initialState(entry("user")),
+      { type: "edit-sprites", sprites: [spriteNamed("hero")], fork: fork() },
+      { type: "edit-sprites", sprites: [], fork: fork() },
+    );
+    expect("sprites" in draftEntry(state.draft, 5).pkg).toBe(false);
+  });
+
+  test("the same list is not an edit", () => {
+    const start = initialState(entry("user"));
+    const state = run(start, { type: "edit-sprites", sprites: start.draft.sprites, fork: fork() });
+    expect(state).toBe(start);
   });
 });

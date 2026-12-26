@@ -1,4 +1,4 @@
-import type { Manifest } from "@oleh-wallpapers/engine";
+import type { Manifest, Sprite } from "@oleh-wallpapers/engine";
 import { useEffect, useMemo, useState } from "react";
 import { createDebouncer } from "./debounce";
 import type { Draft } from "./draft";
@@ -9,6 +9,7 @@ export type PreviewSource = {
   readonly session: number;
   readonly manifest: Manifest;
   readonly code: string;
+  readonly sprites: readonly Sprite[];
 };
 
 function runtimeKey(manifest: Manifest): string {
@@ -17,13 +18,17 @@ function runtimeKey(manifest: Manifest): string {
 }
 
 function samePreview(a: PreviewSource, b: PreviewSource): boolean {
-  return a.code === b.code && runtimeKey(a.manifest) === runtimeKey(b.manifest);
+  return (
+    a.code === b.code &&
+    a.sprites === b.sprites &&
+    runtimeKey(a.manifest) === runtimeKey(b.manifest)
+  );
 }
 
 export function usePreviewSource(draft: Draft, session: number): PreviewSource {
   const live = useMemo<PreviewSource>(
-    () => ({ session, manifest: draft.manifest, code: draft.code }),
-    [session, draft.manifest, draft.code],
+    () => ({ session, manifest: draft.manifest, code: draft.code, sprites: draft.sprites }),
+    [session, draft.manifest, draft.code, draft.sprites],
   );
   const [settled, setSettled] = useState(live);
 

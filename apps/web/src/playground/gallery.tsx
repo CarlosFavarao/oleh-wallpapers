@@ -19,7 +19,10 @@ export type GalleryProps = {
   manifest: Manifest;
   code: string;
   editingCopy: boolean;
-  preview: Pick<PreviewProps, "manifest" | "code" | "params" | "onGoToLine" | "onProblem">;
+  preview: Pick<
+    PreviewProps,
+    "manifest" | "code" | "sprites" | "params" | "onGoToLine" | "onProblem"
+  >;
   previewKey: number;
   onRestart: () => void;
   playback: "playing" | "paused";
@@ -112,6 +115,7 @@ export function Gallery(props: GalleryProps) {
               key={props.previewKey}
               manifest={preview.manifest}
               code={preview.code}
+              {...(preview.sprites ? { sprites: preview.sprites } : {})}
               params={preview.params}
               playback={props.playback}
               onStatus={props.statusStore.set}

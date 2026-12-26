@@ -1,4 +1,10 @@
-import { type Graph, parseGraph, parseManifest, readPackage } from "@oleh-wallpapers/engine";
+import {
+  type Graph,
+  parseGraph,
+  parseManifest,
+  parseSprite,
+  readPackage,
+} from "@oleh-wallpapers/engine";
 import { type LibraryEntry, newWallpaperId } from "@oleh-wallpapers/ui";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import nodesManifestJson from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
@@ -43,4 +49,37 @@ test("exports the edited graph, not the one the wallpaper was opened with", () =
   assert(read.ok);
   expect(read.value.graph).toEqual(edited);
   expect(read.value.code).toBe(state.draft.code);
+});
+
+test("exports the sprites of the draft and reads them back", () => {
+  const manifest = parseManifest(nodesManifestJson);
+  const sprite = parseSprite("hero", {
+    spriteVersion: 1,
+    width: 2,
+    height: 1,
+    chars: ["▀#"],
+    fg: ["ff8800------"],
+    bg: ["0000ff------"],
+  });
+  assert(manifest.ok && sprite.ok);
+  const entry: LibraryEntry = {
+    id: newWallpaperId(),
+    origin: "user",
+    updatedAt: 1,
+    pkg: { manifest: manifest.value, code: "export function main() {}" },
+  };
+  const state = playgroundReducer(initialState(entry), {
+    type: "edit-sprites",
+    sprites: [sprite.value],
+    fork: { id: newWallpaperId(), takenIds: new Set(), now: 2 },
+  });
+  downloads.bytes.length = 0;
+
+  expect(exportDraft(state.draft)).toBeNull();
+
+  const written = downloads.bytes[0];
+  assert(written);
+  const read = readPackage(written);
+  assert(read.ok);
+  expect(read.value.sprites).toEqual([sprite.value]);
 });
