@@ -14,9 +14,9 @@ Como usar:
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
 | **Último PR mergeado** | #54 · `fix(ui): stabilize the flaky browser tests` |
-| **Em andamento** | Plano do M5 (`docs/plans/M5.md`) aguardando aprovação do operador |
+| **Em andamento** | Primeira onda do M5: M5-01, M5-02, M5-03 e M5-07 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Com o plano aprovado, despachar a primeira onda: M5-01, M5-02, M5-03 e M5-07 |
+| **Próximo passo** | Integrar a primeira onda; depois a segunda (M5-04, M5-05, M5-06) |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-27 |
 
@@ -29,7 +29,7 @@ Como usar:
 | M2 · Playground | Editor web com preview, parâmetros, import/export, online | **sim**, primeiro post |
 | M3 · Nós | Editor de nós no playground: wallpaper sem escrever código, com sprites | **sim** |
 | M4 · Cenas | Sprites coloridos de PNG, brilho, nós de camada e grupos, cena-demo detalhada | **sim** |
-| M5 · Vitrine | Wallpapers bonitos, port de uma cena do ASCII Lab, benchmark | **sim** |
+| M5 · Vitrine | Wallpapers bonitos, miniaturas reais, cena no nível das referências, benchmark | **sim** |
 | M6 · Desktop MVP | App Tauri com wallpaper atrás dos ícones e biblioteca | sim |
 | M7 · Desktop completo | Multi-monitor, pausa, tray, instalador | não |
 | M8 · Release 1.0 | Docs de autoria, README em inglês, release | **sim**, post principal |
@@ -246,7 +246,7 @@ Como usar:
 - [ ] Starfield com profundidade (modo grade)
 - [ ] Ondas / campo de fluxo com braille (modo célula)
 - [ ] Relógio grande em ASCII (modo grade, usa `Date`)
-- [ ] Port de uma cena do ASCII Lab (sugestão: Lotus ou Jellyfish), com crédito e licença MIT no `README.md` do wallpaper
+- [ ] Cena original no nível de detalhe das referências (ASCII Lab). Não é port: o objetivo é que a API permita fazer arte semelhante (operador, 2026-12-27). Um spike aponta o que falta antes
 
 ### Performance
 
@@ -258,7 +258,7 @@ Como usar:
 ### Verificação
 
 - [ ] Todos os wallpapers rodam no playground sem aviso no console
-- [ ] O port do ASCII Lab é reconhecível lado a lado com o vídeo original
+- [ ] A cena original fica no patamar das referências, lado a lado (operador)
 - [ ] Orçamento de performance cumprido
 
 ---
@@ -385,6 +385,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-27 | Plano do M5 aprovado pelo operador, com uma mudança: nada de port de cena de terceiros. O ASCII Lab era exemplo de arte que ele gostou; o objetivo é que dê para fazer algo semelhante. M5-07 virou spike de capacidade (o que falta na API e no engine) e M5-08, uma cena original nesse nível. Primeira onda despachada. |
 | 2026-12-27 | **M4 fechado.** O operador rodou o roteiro do Windows (a maior parte dos passos) e aprovou o detalhe: "estamos indo no caminho certo". Dois pedidos dele: as miniaturas do trilho não dizem qual é o wallpaper (entrou no M5, seção Biblioteca); e, para o futuro, um editor de manipulação direta e uma revisão de todo o sistema de criação, porque os nós ainda são difíceis (Futuro › Autoria, com aviso ao fechar o M8). |
 | 2026-12-26 | M4-12 integrado (#54). A dica do Tab era um defeito real: se o Monaco monta sob o cursor parado, o foco do teclado chega antes de o hook assinar o evento de foco, e o modo fica preso; o hook agora lê `hasTextFocus()` ao assinar. O `pending-focus` tinha a premissa errada: um render da medição do React Flow foca o nó pendente antes do gesto, como pede o outro teste do arquivo. scene-editor e side-panel ganharam tempo com base em medição. Quatro testes ainda instáveis e dois do engine foram para as dívidas do M4. |
 | 2026-12-26 | M4-11 integrado (#52): ao sair de um grupo, a vista volta à de antes de entrar (pilha de vistas por nível da trilha) e, se o nó de chegada estiver fora da tela, centraliza nele sem mudar o zoom; o nó de grupo nasce no centro da seleção, no espaço livre mais próximo. O CI passou na segunda rodada; a falha da primeira é do M4-12. |

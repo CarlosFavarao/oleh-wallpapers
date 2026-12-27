@@ -75,3 +75,7 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M4-09-aquarium-scene](M4-09-aquarium-scene.md) | wallpapers | M4-05, M4-06, M4-07 | M4-08 | merged |
 | [M4-11-group-view](M4-11-group-view.md) | ui | M4-08, M4-09 | nada | merged |
 | [M4-12-browser-flakes](M4-12-browser-flakes.md) | ui | nada | M4-11 | merged |
+| [M5-01-real-thumbnails](M5-01-real-thumbnails.md) | ui | nada | M5-02, M5-03, M5-07 | em andamento |
+| [M5-02-benchmark](M5-02-benchmark.md) | engine-core | nada | M5-01, M5-03, M5-07 | em andamento |
+| [M5-03-home-perf](M5-03-home-perf.md) | web | nada | M5-01, M5-02, M5-07 | em andamento |
+| [M5-07-capability-spike](M5-07-capability-spike.md) | wallpapers | nada | M5-01, M5-02, M5-03 | em andamento |
