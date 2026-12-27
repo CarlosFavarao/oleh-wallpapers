@@ -10,6 +10,7 @@ import {
   type WallpaperPackage,
 } from "@oleh-wallpapers/engine";
 import {
+  contentFingerprint,
   defaultParamInputs,
   type LibraryEntry,
   type ManifestParse,
@@ -61,6 +62,12 @@ export type PlaygroundAction =
   | { type: "dismiss-convert-undo" }
   | { type: "set-param"; key: string; value: ParamInput }
   | { type: "reset-params" }
+  | {
+      type: "preview-generated";
+      id: WallpaperId;
+      fingerprint: string;
+      bytes: Uint8Array<ArrayBuffer>;
+    }
   | { type: "saved"; id: WallpaperId; session: number; updatedAt: number; edits: number };
 
 export function formatManifest(manifest: Manifest): string {
@@ -129,8 +136,18 @@ function packageOf(draft: Draft): WallpaperPackage {
   };
 }
 
+function withoutPreview(pkg: WallpaperPackage): WallpaperPackage {
+  const { preview: _preview, ...rest } = pkg;
+  return rest;
+}
+
+function keepsPreview(draft: Draft, pkg: WallpaperPackage): boolean {
+  return contentFingerprint(pkg) === contentFingerprint(draft.entry.pkg);
+}
+
 export function draftEntry(draft: Draft, updatedAt: number): LibraryEntry {
-  return { ...draft.entry, updatedAt, pkg: packageOf(draft) };
+  const pkg = packageOf(draft);
+  return { ...draft.entry, updatedAt, pkg: keepsPreview(draft, pkg) ? pkg : withoutPreview(pkg) };
 }
 
 function recompiled(draft: Draft): Draft {
@@ -307,6 +324,14 @@ export function playgroundReducer(
         ...state,
         draft: { ...state.draft, params: defaultParamInputs(state.draft.manifest.params) },
       };
+    case "preview-generated": {
+      const { draft } = state;
+      if (draft.entry.id !== action.id) return state;
+      const pkg = packageOf(draft);
+      if (contentFingerprint(pkg) !== action.fingerprint) return state;
+      const entry = { ...draft.entry, pkg: { ...pkg, preview: action.bytes } };
+      return { ...state, draft: { ...draft, entry } };
+    }
     case "saved": {
       const { entry } = state.draft;
       if (entry.id !== action.id || state.session !== action.session) return state;

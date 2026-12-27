@@ -12,6 +12,7 @@ import { createAutosave } from "./autosave";
 import type { Boot } from "./boot";
 import { type Fork, initialState, type PlaygroundState, playgroundReducer } from "./draft";
 import { reconcileOpenEntry } from "./reconcile";
+import { useThumbnails } from "./use-thumbnails";
 
 export type Playground = {
   state: PlaygroundState;
@@ -48,6 +49,11 @@ export function usePlayground(boot: Boot): Playground {
   const ownWrites = useRef<Set<number>>(new Set());
 
   const bumpRevision = useCallback(() => setRevision((value) => value + 1), []);
+
+  useThumbnails(store, revision, ({ id, fingerprint, bytes }) => {
+    dispatch({ type: "preview-generated", id, fingerprint, bytes });
+    bumpRevision();
+  });
 
   const autosave = useMemo(
     () =>
