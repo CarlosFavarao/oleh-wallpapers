@@ -4,6 +4,9 @@ import aquariumGraph from "@oleh-wallpapers/wallpapers/aquarium/graph.json";
 import aquariumCode from "@oleh-wallpapers/wallpapers/aquarium/main.js?raw";
 import aquariumManifest from "@oleh-wallpapers/wallpapers/aquarium/manifest.json";
 import aquariumPreviewUrl from "@oleh-wallpapers/wallpapers/aquarium/preview.webp?url";
+import braillePlasmaCode from "@oleh-wallpapers/wallpapers/braille-plasma/main.js?raw";
+import braillePlasmaManifest from "@oleh-wallpapers/wallpapers/braille-plasma/manifest.json";
+import braillePlasmaPreviewUrl from "@oleh-wallpapers/wallpapers/braille-plasma/preview.webp?url";
 import clockCode from "@oleh-wallpapers/wallpapers/clock/main.js?raw";
 import clockManifest from "@oleh-wallpapers/wallpapers/clock/manifest.json";
 import clockPreviewUrl from "@oleh-wallpapers/wallpapers/clock/preview.webp?url";
@@ -95,5 +98,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: clockManifest.id,
     previewUrl: clockPreviewUrl,
     load: once(() => bundledPackage(clockManifest, clockCode)),
+  },
+  {
+    id: braillePlasmaManifest.id,
+    previewUrl: braillePlasmaPreviewUrl,
+    load: once(() => bundledPackage(braillePlasmaManifest, braillePlasmaCode)),
   },
 ];
