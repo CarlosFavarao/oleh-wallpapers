@@ -103,9 +103,15 @@
   text-transform: uppercase;
 }
 
-.factValue {
+.factValue,
+.gridValue {
   margin: 0;
   font-size: var(--text-md);
+}
+
+.gridValue {
+  min-inline-size: 8ch;
+  font-variant-numeric: tabular-nums;
 }
 
 .status {
@@ -116,7 +122,9 @@
 }
 
 .indicator {
+  --indicator-dot: 8px;
   display: inline-flex;
+  min-inline-size: calc(var(--indicator-dot) + var(--space-2) + 11ch);
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-muted);
@@ -124,8 +132,8 @@
 }
 
 .indicator::before {
-  width: 8px;
-  height: 8px;
+  width: var(--indicator-dot);
+  height: var(--indicator-dot);
   border-radius: 999px;
   background: var(--color-text-muted);
   content: "";
