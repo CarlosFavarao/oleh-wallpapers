@@ -52,3 +52,10 @@ test("an example is parsed on its first load and reused after that", () => {
 test("each example id is the id of its parsed manifest", () => {
   for (const example of EXAMPLES) expect(example.load().manifest.id).toBe(example.id);
 });
+
+test("every example points at the preview.webp of its folder and loads without bytes", () => {
+  for (const example of EXAMPLES) {
+    expect(example.previewUrl, example.id).toContain(`/${example.id}/preview.webp`);
+    expect(example.load().preview, example.id).toBeUndefined();
+  }
+});

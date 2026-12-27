@@ -95,3 +95,27 @@ test("a preview that changes while updatedAt stays the same replaces the image",
   expect(urls.create).toHaveBeenCalledTimes(2);
   expect(urls.revoke).toHaveBeenCalledTimes(1);
 });
+
+test("an entry without bytes shows the image from the url, sized to avoid layout shift", () => {
+  const { container } = render(
+    <Thumbnail entry={entryOf("rain")} size={44} urlFor={() => "/assets/preview.webp"} />,
+  );
+  const image = container.querySelector("img");
+  expect(image?.getAttribute("src")).toBe("/assets/preview.webp");
+  expect(image?.getAttribute("width")).toBe("44");
+  expect(image?.getAttribute("height")).toBe("44");
+  expect(container.querySelector("[data-kind=text]")).toBeNull();
+});
+
+test("preview bytes win over the url and an unknown url falls back to text", () => {
+  const withBytes = render(
+    <Thumbnail
+      entry={entryOf("rain", { preview: new Uint8Array([1]) })}
+      size={44}
+      urlFor={() => "/assets/preview.webp"}
+    />,
+  );
+  expect(withBytes.container.querySelector("img")?.getAttribute("src")).toBe("blob:test");
+  const text = render(<Thumbnail entry={entryOf("plasma")} size={44} urlFor={() => undefined} />);
+  expect(text.container.querySelector("[data-kind=text]")).not.toBeNull();
+});

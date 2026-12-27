@@ -19,7 +19,7 @@ vi.mock("@oleh-wallpapers/ui", async (importOriginal) => ({
   downloadBytes: (bytes: Uint8Array) => downloads.bytes.push(bytes),
 }));
 
-test("exports the edited graph, not the one the wallpaper was opened with", () => {
+test("exports the edited graph, not the one the wallpaper was opened with", async () => {
   const manifest = parseManifest(nodesManifestJson);
   const opened = parseGraph(nodesGraphJson);
   assert(manifest.ok && opened.ok);
@@ -41,7 +41,7 @@ test("exports the edited graph, not the one the wallpaper was opened with", () =
     fork: { id: newWallpaperId(), takenIds: new Set(), now: 2 },
   });
 
-  expect(exportDraft(state.draft)).toBeNull();
+  expect(await exportDraft(state.draft)).toBeNull();
 
   const written = downloads.bytes[0];
   assert(written);
@@ -51,7 +51,7 @@ test("exports the edited graph, not the one the wallpaper was opened with", () =
   expect(read.value.code).toBe(state.draft.code);
 });
 
-test("exports the sprites of the draft and reads them back", () => {
+test("exports the sprites of the draft and reads them back", async () => {
   const manifest = parseManifest(nodesManifestJson);
   const sprite = parseSprite("hero", {
     spriteVersion: 1,
@@ -75,7 +75,7 @@ test("exports the sprites of the draft and reads them back", () => {
   });
   downloads.bytes.length = 0;
 
-  expect(exportDraft(state.draft)).toBeNull();
+  expect(await exportDraft(state.draft)).toBeNull();
 
   const written = downloads.bytes[0];
   assert(written);
@@ -84,7 +84,7 @@ test("exports the sprites of the draft and reads them back", () => {
   expect(read.value.sprites).toEqual([sprite.value]);
 });
 
-test("exports the thumbnail generated after the wallpaper was opened", () => {
+test("exports the thumbnail generated after the wallpaper was opened", async () => {
   const manifest = parseManifest(nodesManifestJson);
   assert(manifest.ok);
   const entry: LibraryEntry = {
@@ -103,9 +103,60 @@ test("exports the thumbnail generated after the wallpaper was opened", () => {
   });
   downloads.bytes.length = 0;
 
-  expect(exportDraft(generated.draft)).toBeNull();
+  expect(await exportDraft(generated.draft)).toBeNull();
 
   const read = readPackage(downloads.bytes[0] ?? new Uint8Array());
   assert(read.ok);
   expect(Array.from(read.value.preview ?? [])).toEqual([9, 8, 7]);
+});
+
+test("exports an untouched example with its decoded preview.webp", async () => {
+  const manifest = parseManifest(nodesManifestJson);
+  assert(manifest.ok);
+  const entry: LibraryEntry = {
+    id: newWallpaperId(),
+    origin: "example",
+    updatedAt: 1,
+    pkg: { manifest: manifest.value, code: "export function main() {}" },
+  };
+  const { draft } = initialState(entry);
+  const decoded = new Uint8Array([3, 2, 1]);
+  const requested: string[] = [];
+  downloads.bytes.length = 0;
+
+  const failure = await exportDraft(draft, {
+    thumbnailUrlFor: () => "/assets/preview-x.webp",
+    decode: async (url) => {
+      requested.push(url);
+      return decoded;
+    },
+  });
+
+  expect(failure).toBeNull();
+  expect(requested).toEqual(["/assets/preview-x.webp"]);
+  const read = readPackage(downloads.bytes[0] ?? new Uint8Array());
+  assert(read.ok);
+  expect(Array.from(read.value.preview ?? [])).toEqual([3, 2, 1]);
+});
+
+test("exports without a preview when the example image cannot be decoded", async () => {
+  const manifest = parseManifest(nodesManifestJson);
+  assert(manifest.ok);
+  const entry: LibraryEntry = {
+    id: newWallpaperId(),
+    origin: "example",
+    updatedAt: 1,
+    pkg: { manifest: manifest.value, code: "export function main() {}" },
+  };
+  downloads.bytes.length = 0;
+
+  const failure = await exportDraft(initialState(entry).draft, {
+    thumbnailUrlFor: () => "/assets/preview-x.webp",
+    decode: async () => undefined,
+  });
+
+  expect(failure).toBeNull();
+  const read = readPackage(downloads.bytes[0] ?? new Uint8Array());
+  assert(read.ok);
+  expect(read.value.preview).toBeUndefined();
 });

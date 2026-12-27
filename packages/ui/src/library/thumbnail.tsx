@@ -1,9 +1,14 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { LibraryEntry } from "../library-store";
+import type { ThumbnailUrlFor } from "./library-props";
 import { textThumbnailCells } from "./text-thumbnail";
 import styles from "./thumbnail.module.css";
 
-export type ThumbnailProps = { entry: LibraryEntry; size: number };
+export type ThumbnailProps = {
+  entry: LibraryEntry;
+  size: number;
+  urlFor?: ThumbnailUrlFor | undefined;
+};
 
 const signatures = new WeakMap<Uint8Array, string>();
 
@@ -30,7 +35,7 @@ function PreviewImage({ preview, size }: { preview: Uint8Array<ArrayBuffer>; siz
   return url ? <img className={styles.image} src={url} width={size} height={size} alt="" /> : null;
 }
 
-export function Thumbnail({ entry, size }: ThumbnailProps) {
+export function Thumbnail({ entry, size, urlFor }: ThumbnailProps) {
   const { pkg } = entry;
   const { id, render } = pkg.manifest;
   const frame: CSSProperties = {
@@ -46,6 +51,23 @@ export function Thumbnail({ entry, size }: ThumbnailProps) {
           key={`${entry.id}:${previewSignature(pkg.preview)}`}
           preview={pkg.preview}
           size={size}
+        />
+      </div>
+    );
+  }
+
+  const url = urlFor?.(entry);
+  if (url) {
+    return (
+      <div data-part="thumbnail" className={styles.frame} style={frame}>
+        <img
+          className={styles.image}
+          src={url}
+          width={size}
+          height={size}
+          decoding="async"
+          loading="lazy"
+          alt=""
         />
       </div>
     );

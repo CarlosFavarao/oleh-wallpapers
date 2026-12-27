@@ -13,10 +13,11 @@ export function LibraryRail({
   onOpen,
   onCreate,
   onChange,
+  thumbnailUrlFor,
   onShowAll,
   menuOpen,
 }: LibraryRailProps) {
-  const { entries, notices } = useLibrary(store, revision, onChange);
+  const { entries, notices } = useLibrary(store, revision, onChange, thumbnailUrlFor);
   const problem = notices[0];
   const detailsId = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -65,7 +66,7 @@ export function LibraryRail({
               className={styles.thumb}
               onClick={() => onOpen(entry)}
             >
-              <Thumbnail entry={entry} size={44} />
+              <Thumbnail entry={entry} size={44} urlFor={thumbnailUrlFor} />
             </button>
           </li>
         ))}

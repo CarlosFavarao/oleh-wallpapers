@@ -1,6 +1,7 @@
 import { Button, type EditorMarker, LibraryPanel, LibraryRail } from "@oleh-wallpapers/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { exampleThumbnailUrl } from "../store/example-thumbnails";
 import type { TemplateKind } from "../store/templates";
 import type { Boot } from "./boot";
 import { draftEntry } from "./draft";
@@ -147,8 +148,8 @@ export function Playground({ boot }: { boot: Boot }) {
   }
   if (exportFailure?.session === state.session) notices.push(exportFailure.notice);
 
-  const runExport = () => {
-    const failure = exportDraft(draft);
+  const runExport = async () => {
+    const failure = await exportDraft(draft, { thumbnailUrlFor: exampleThumbnailUrl });
     setExportFailure(
       failure
         ? {
@@ -178,6 +179,7 @@ export function Playground({ boot }: { boot: Boot }) {
           onOpen={playground.open}
           onCreate={() => setMenuOpen(true)}
           onChange={playground.bumpRevision}
+          thumbnailUrlFor={exampleThumbnailUrl}
           onShowAll={() => setLibraryOpen(true)}
           menuOpen={menuOpen}
         />
@@ -218,7 +220,7 @@ export function Playground({ boot }: { boot: Boot }) {
             <Button ref={fullscreenButton} onClick={fullscreen.toggle}>
               Fullscreen
             </Button>
-            <Button variant="primary" onClick={runExport}>
+            <Button variant="primary" onClick={() => void runExport()}>
               Export
             </Button>
           </>
@@ -272,6 +274,7 @@ export function Playground({ boot }: { boot: Boot }) {
             }}
             onCreate={() => void createAndClose("cell")}
             onChange={playground.bumpRevision}
+            thumbnailUrlFor={exampleThumbnailUrl}
             onClose={() => setLibraryOpen(false)}
           />
         </div>

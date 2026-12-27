@@ -13,7 +13,9 @@ import {
   type LibraryStoreResult,
   newWallpaperId,
 } from "../library-store";
+import { decodePreviewUrl, type PreviewDecoder } from "./decode-preview";
 import { downloadBytes } from "./download";
+import type { ThumbnailUrlFor } from "./library-props";
 import { type LibraryNotice, storeNotice } from "./store-notice";
 import { withFreeIdentity } from "./unique-manifest";
 
@@ -31,7 +33,7 @@ export type Library = {
   resolveCollision: (choice: CollisionChoice) => Promise<void>;
   removed: LibraryEntry | null;
   importFile: (file: File) => Promise<void>;
-  exportEntry: (entry: LibraryEntry) => void;
+  exportEntry: (entry: LibraryEntry) => Promise<void>;
   duplicate: (entry: LibraryEntry) => Promise<void>;
   remove: (entry: LibraryEntry) => Promise<void>;
   undoRemove: () => Promise<void>;
@@ -51,7 +53,13 @@ function packageNotices(title: string, errors: readonly PackageError[]): Library
   }));
 }
 
-export function useLibrary(store: LibraryStore, revision: number, onChange: () => void): Library {
+export function useLibrary(
+  store: LibraryStore,
+  revision: number,
+  onChange: () => void,
+  thumbnailUrlFor?: ThumbnailUrlFor,
+  decode: PreviewDecoder = decodePreviewUrl,
+): Library {
   const [entries, setEntries] = useState<readonly LibraryEntry[]>([]);
   const [loadNotice, setLoadNotice] = useState<LibraryNotice | null>(null);
   const [actionNotices, setActionNotices] = useState<readonly LibraryNotice[]>([]);
@@ -194,17 +202,25 @@ export function useLibrary(store: LibraryStore, revision: number, onChange: () =
     [enqueue, setCollision, save, saveWithFreeIdentity],
   );
 
-  const exportEntry = useCallback((entry: LibraryEntry) => {
-    const written = writePackage(entry.pkg);
-    if (!written.ok) {
-      setActionNotices(
-        packageNotices(`Could not export ${entry.pkg.manifest.name}`, written.error),
-      );
-      return;
-    }
-    setActionNotices([]);
-    downloadBytes(written.value, `${entry.pkg.manifest.id}-${entry.pkg.manifest.version}.oleh`);
-  }, []);
+  const thumbnailUrlForRef = useRef(thumbnailUrlFor);
+  thumbnailUrlForRef.current = thumbnailUrlFor;
+
+  const exportEntry = useCallback(
+    async (entry: LibraryEntry) => {
+      const url = entry.pkg.preview ? undefined : thumbnailUrlForRef.current?.(entry);
+      const preview = url ? await decode(url) : undefined;
+      const written = writePackage(preview ? { ...entry.pkg, preview } : entry.pkg);
+      if (!written.ok) {
+        setActionNotices(
+          packageNotices(`Could not export ${entry.pkg.manifest.name}`, written.error),
+        );
+        return;
+      }
+      setActionNotices([]);
+      downloadBytes(written.value, `${entry.pkg.manifest.id}-${entry.pkg.manifest.version}.oleh`);
+    },
+    [decode],
+  );
 
   const duplicate = useCallback(
     (entry: LibraryEntry) =>
