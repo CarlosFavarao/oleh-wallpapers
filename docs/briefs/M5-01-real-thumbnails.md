@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-02, M5-03, M5-07 |
 | Modelo sugerido | Sonnet |
 | Skills | `/architect` antes do código, `/frontend-design` dentro de `docs/design.md` |
-| Status | em andamento |
+| Status | merged (#57) |
 
 ## Objetivo
 
