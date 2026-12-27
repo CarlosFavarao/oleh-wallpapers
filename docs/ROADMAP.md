@@ -254,7 +254,7 @@ Como usar:
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador. Primeira medida (M5-02, máquina carregada): o Aquário fica em 11 a 12 ms; M5-10 resolve
 - [ ] Brilho com halo largo: bloom em várias escalas no renderer (M5-11)
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
-- [x] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria). No site publicado depois do #56, mediana de 3: mobile 100 (97 a 100), desktop 100, CLS 0,0025. Conferir de novo depois do M5-01
+- [x] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria). No site publicado depois do #56, mediana de 3: mobile 100 (97 a 100), desktop 100, CLS 0,0025. Depois do M5-01 (#57): mobile 100 (99 a 100), desktop 100, CLS 0,0025
 
 ### Verificação
 
