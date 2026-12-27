@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-01, M5-02, M5-03 |
 | Modelo sugerido | Opus (arte) |
 | Skills | padrão |
-| Status | em andamento |
+| Status | concluído (relatório em `docs/plans/M5-07-spike.md`) |
 
 ## Objetivo
 

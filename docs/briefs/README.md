@@ -78,4 +78,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M5-01-real-thumbnails](M5-01-real-thumbnails.md) | ui | nada | M5-02, M5-03, M5-07 | em andamento |
 | [M5-02-benchmark](M5-02-benchmark.md) | engine-core | nada | M5-01, M5-03, M5-07 | em andamento |
 | [M5-03-home-perf](M5-03-home-perf.md) | web | nada | M5-01, M5-02, M5-07 | em andamento |
-| [M5-07-capability-spike](M5-07-capability-spike.md) | wallpapers | nada | M5-01, M5-02, M5-03 | em andamento |
+| [M5-07-capability-spike](M5-07-capability-spike.md) | wallpapers | nada | M5-01, M5-02, M5-03 | concluído (relatório em `docs/plans/M5-07-spike.md`) |

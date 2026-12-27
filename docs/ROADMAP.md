@@ -251,7 +251,8 @@ Como usar:
 ### Performance
 
 - [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
-- [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador
+- [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador. Primeira medida (M5-02, máquina carregada): o Aquário fica em 11 a 12 ms; M5-10 resolve
+- [ ] Brilho com halo largo: bloom em várias escalas no renderer (M5-11)
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
 - [ ] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria)
 
@@ -353,6 +354,7 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 
 - [ ] **Revisar todo o sistema de criação de wallpapers (pedido do operador, 2026-12-27). Avisar o operador ao fechar o M8.** Se o projeto for distribuído, outras pessoas vão querer criar wallpapers, e criar tem que ser o mais fácil possível. Os nós melhoraram, mas ainda são difíceis de entender. A ideia: um editor de manipulação direta, em que a pessoa clica no elemento do preview com o mouse e o edita, ao lado dos nós e do código, como no Wallpaper Engine ou no Blender
 - [ ] `ctx.noise` (Perlin 2D/3D) e outros utilitários de stdlib
+- [ ] Lacunas de autoria achadas no spike do M5-07 (`docs/plans/M5-07-spike.md`), para a revisão do sistema de criação: biblioteca de autor (ruído, cor, composição) sem precisar de `import`, alfa e mistura na grade, raio do brilho, rampa de glifos medida na fonte, malhas 3D e sequências de quadros
 - [ ] Autoria em TypeScript no editor (transpilação com esbuild-wasm ou sucrase)
 - [ ] Modo "pasta local": o app observa uma pasta e recarrega ao salvar, para escrever no VS Code
 - [ ] Exportar frame em PNG e loop em MP4/WebM
@@ -385,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-27 | Spike de capacidade (M5-07) concluído: com a API de hoje dá para fazer arte no nível das referências, com oito traços empilhados em 5,9 ms em 1080p (relatório em `docs/plans/M5-07-spike.md`). O que falta é ferramenta, e as lacunas que mudam a API foram para Futuro › Autoria. M5-08 será a cena original "Lâmpada de lava". O benchmark do M5-02 achou o Aquário acima do orçamento: aberto o M5-10. A lacuna do brilho sem mudar a API virou o M5-11. M5-01 e M5-02 em review. |
 | 2026-12-27 | Plano do M5 aprovado pelo operador, com uma mudança: nada de port de cena de terceiros. O ASCII Lab era exemplo de arte que ele gostou; o objetivo é que dê para fazer algo semelhante. M5-07 virou spike de capacidade (o que falta na API e no engine) e M5-08, uma cena original nesse nível. Primeira onda despachada. |
 | 2026-12-27 | **M4 fechado.** O operador rodou o roteiro do Windows (a maior parte dos passos) e aprovou o detalhe: "estamos indo no caminho certo". Dois pedidos dele: as miniaturas do trilho não dizem qual é o wallpaper (entrou no M5, seção Biblioteca); e, para o futuro, um editor de manipulação direta e uma revisão de todo o sistema de criação, porque os nós ainda são difíceis (Futuro › Autoria, com aviso ao fechar o M8). |
 | 2026-12-26 | M4-12 integrado (#54). A dica do Tab era um defeito real: se o Monaco monta sob o cursor parado, o foco do teclado chega antes de o hook assinar o evento de foco, e o modo fica preso; o hook agora lê `hasTextFocus()` ao assinar. O `pending-focus` tinha a premissa errada: um render da medição do React Flow foca o nó pendente antes do gesto, como pede o outro teste do arquivo. scene-editor e side-panel ganharam tempo com base em medição. Quatro testes ainda instáveis e dois do engine foram para as dívidas do M4. |
