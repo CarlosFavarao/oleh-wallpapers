@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #55 · `feat(engine): add a benchmark for every bundled wallpaper` |
-| **Em andamento** | Primeira onda do M5: M5-01, M5-02, M5-03 e M5-07 |
+| **Último PR mergeado** | #56 · `perf(web): cut home page TBT and the gallery footer shift` |
+| **Em andamento** | M5-01 (miniaturas): ajustes do review, depois um novo review |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Integrar a primeira onda; depois a segunda (M5-04, M5-05, M5-06) |
 | **Bloqueios** | nenhum |
@@ -254,7 +254,7 @@ Como usar:
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador. Primeira medida (M5-02, máquina carregada): o Aquário fica em 11 a 12 ms; M5-10 resolve
 - [ ] Brilho com halo largo: bloom em várias escalas no renderer (M5-11)
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
-- [ ] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria)
+- [x] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria). No site publicado depois do #56, mediana de 3: mobile 100 (97 a 100), desktop 100, CLS 0,0025. Conferir de novo depois do M5-01
 
 ### Verificação
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-27 | M5-03 integrado (#56). O diagnóstico do M4 estava errado em parte: o TBT não vinha do tamanho do bundle, e sim da validação zod dos 4 exemplos no import do módulo (o Aquário levava uns 20 ms); agora cada exemplo é validado no primeiro uso. O CLS era o rodapé da galeria quebrando de linha quando a grade aparece; o espaço ficou reservado. O review derrubou um adiamento do chunk de templates que falhava em silêncio e ganhava 2,8 kB. No site publicado, mediana de 3: mobile 100, desktop 100, CLS 0,0025. O M5-01 refaz em cima disto, sem os previews em base64 no bundle de entrada. |
 | 2026-12-27 | M5-02 integrado (#55): `pnpm bench` acha sozinho os wallpapers e mede `drawFrame` no Worker, com a grade do app em 1080p e 4K, mais CPU e GPU do renderer. O review conferiu a grade contra o playground e que atrasos de 2 e 5 ms aparecem no resultado. Os scripts antigos `measure-frames.mjs` e `measure-glow.mjs` saem num brief futuro de engine. |
 | 2026-12-27 | Spike de capacidade (M5-07) concluído: com a API de hoje dá para fazer arte no nível das referências, com oito traços empilhados em 5,9 ms em 1080p (relatório em `docs/plans/M5-07-spike.md`). O que falta é ferramenta, e as lacunas que mudam a API foram para Futuro › Autoria. M5-08 será a cena original "Lâmpada de lava". O benchmark do M5-02 achou o Aquário acima do orçamento: aberto o M5-10. A lacuna do brilho sem mudar a API virou o M5-11. M5-01 e M5-02 em review. |
 | 2026-12-27 | Plano do M5 aprovado pelo operador, com uma mudança: nada de port de cena de terceiros. O ASCII Lab era exemplo de arte que ele gostou; o objetivo é que dê para fazer algo semelhante. M5-07 virou spike de capacidade (o que falta na API e no engine) e M5-08, uma cena original nesse nível. Primeira onda despachada. |
