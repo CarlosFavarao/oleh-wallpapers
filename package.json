@@ -17,6 +17,7 @@
     "build:web": "pnpm --filter @oleh-wallpapers/web build",
     "build:desktop": "pnpm --filter @oleh-wallpapers/desktop tauri build --no-bundle",
     "build": "pnpm build:web && pnpm build:desktop",
+    "bench": "pnpm --filter @oleh-wallpapers/engine bench",
     "format": "biome check --write .",
     "prepare": "lefthook install",
     "test": "vitest run"

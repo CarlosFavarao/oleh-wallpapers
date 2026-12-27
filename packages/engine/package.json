@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "build:author-types": "node scripts/build-author-types.mjs"
+    "build:author-types": "node scripts/build-author-types.mjs",
+    "bench": "node scripts/bench.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
