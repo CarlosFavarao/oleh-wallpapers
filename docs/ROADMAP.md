@@ -14,9 +14,9 @@ Como usar:
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
 | **Último PR mergeado** | #54 · `fix(ui): stabilize the flaky browser tests` |
-| **Em andamento** | Plano do M5 |
+| **Em andamento** | Plano do M5 (`docs/plans/M5.md`) aguardando aprovação do operador |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Escrever `docs/plans/M5.md` |
+| **Próximo passo** | Com o plano aprovado, despachar a primeira onda: M5-01, M5-02, M5-03 e M5-07 |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-27 |
 
@@ -253,6 +253,7 @@ Como usar:
 - [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
+- [ ] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria)
 
 ### Verificação
 
