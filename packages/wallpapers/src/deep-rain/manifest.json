@@ -1,0 +1,53 @@
+{
+  "apiVersion": 1,
+  "id": "deep-rain",
+  "name": "Night Rain",
+  "version": "1.0.0",
+  "author": "Oleh Wallpapers",
+  "description": "Rain at night under a street lamp, in layers of depth. Far drops are fine, dark and slow, near ones thick, bright and fast. Drops splash on the wet street and ripple in the puddles.",
+  "license": "MIT",
+  "render": {
+    "fps": 30,
+    "fontSize": 8,
+    "background": "#030409",
+    "foreground": "#8c9bb0",
+    "glow": 0.5
+  },
+  "params": {
+    "rain": {
+      "type": "number",
+      "label": "Rain",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.7
+    },
+    "wind": {
+      "type": "number",
+      "label": "Wind",
+      "description": "Slant of the rain. Negative blows to the left.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.2
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "min": 0.3,
+      "max": 2,
+      "step": 0.1,
+      "default": 1
+    },
+    "fog": {
+      "type": "number",
+      "label": "Fog",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5
+    },
+    "lampColor": { "type": "color", "label": "Lamp color", "default": "#ffc272" },
+    "city": { "type": "boolean", "label": "City", "default": true }
+  }
+}
