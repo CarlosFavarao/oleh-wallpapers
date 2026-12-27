@@ -224,6 +224,7 @@ test("a store that is unavailable shows what to do and keeps the hook working", 
     get: async () => ({ ok: true, value: undefined }),
     put: async () => ({ ok: true, value: undefined }),
     remove: async () => ({ ok: true, value: undefined }),
+    setPreview: async () => ({ ok: true, value: false }),
   };
   const { result } = renderHook(() => useLibrary(store, 0, () => {}));
   await act(async () => {});
@@ -303,6 +304,7 @@ test("concurrent duplicates run one after the other and get distinct ids", async
     get: (id) => slow(base.get(id)),
     put: (entry) => slow(base.put(entry)),
     remove: (id) => slow(base.remove(id)),
+    setPreview: (id, fingerprint, preview) => slow(base.setPreview(id, fingerprint, preview)),
   };
   const { result } = renderHook(() => useLibrary(store, 0, () => {}));
   await act(async () => {

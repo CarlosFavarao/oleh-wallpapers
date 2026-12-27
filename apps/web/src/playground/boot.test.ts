@@ -10,6 +10,7 @@ function brokenStore(): LibraryStore {
     get: async () => UNAVAILABLE,
     put: async () => UNAVAILABLE,
     remove: async () => UNAVAILABLE,
+    setPreview: async () => UNAVAILABLE,
   };
 }
 

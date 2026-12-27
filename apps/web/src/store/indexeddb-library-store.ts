@@ -1,9 +1,10 @@
-import type {
-  LibraryEntry,
-  LibraryStore,
-  LibraryStoreError,
-  LibraryStoreResult,
-  WallpaperId,
+import {
+  contentFingerprint,
+  type LibraryEntry,
+  type LibraryStore,
+  type LibraryStoreError,
+  type LibraryStoreResult,
+  type WallpaperId,
 } from "@oleh-wallpapers/ui/library-store";
 import { fromRecord, toRecord } from "./library-record";
 
@@ -53,6 +54,30 @@ function runTransaction<T>(
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = () => reject(transaction.error ?? request.error);
     transaction.onerror = () => reject(transaction.error ?? request.error);
+  });
+}
+
+function replacePreview(
+  database: IDBDatabase,
+  id: WallpaperId,
+  fingerprint: string,
+  preview: Uint8Array<ArrayBuffer>,
+): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    let applied = false;
+    const read = store.get(id);
+    read.onsuccess = () => {
+      if (read.result === undefined) return;
+      const entry = fromRecord(read.result);
+      if (!entry.ok || contentFingerprint(entry.value.pkg) !== fingerprint) return;
+      store.put(toRecord({ ...entry.value, pkg: { ...entry.value.pkg, preview } }));
+      applied = true;
+    };
+    transaction.oncomplete = () => resolve(applied);
+    transaction.onabort = () => reject(transaction.error ?? read.error);
+    transaction.onerror = () => reject(transaction.error ?? read.error);
   });
 }
 
@@ -124,6 +149,14 @@ export function createIndexedDbLibraryStore(
     async remove(id) {
       const result = await access("readwrite", (store) => store.delete(id));
       return result.ok ? { ok: true, value: undefined } : result;
+    },
+    async setPreview(id, fingerprint, preview) {
+      try {
+        const database = connection ?? (await connect());
+        return { ok: true, value: await replacePreview(database, id, fingerprint, preview) };
+      } catch (cause) {
+        return { ok: false, error: toStoreError(cause) };
+      }
     },
   };
 }
