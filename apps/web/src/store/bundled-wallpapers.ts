@@ -4,6 +4,9 @@ import aquariumGraph from "@oleh-wallpapers/wallpapers/aquarium/graph.json";
 import aquariumCode from "@oleh-wallpapers/wallpapers/aquarium/main.js?raw";
 import aquariumManifest from "@oleh-wallpapers/wallpapers/aquarium/manifest.json";
 import aquariumPreviewUrl from "@oleh-wallpapers/wallpapers/aquarium/preview.webp?url";
+import clockCode from "@oleh-wallpapers/wallpapers/clock/main.js?raw";
+import clockManifest from "@oleh-wallpapers/wallpapers/clock/manifest.json";
+import clockPreviewUrl from "@oleh-wallpapers/wallpapers/clock/preview.webp?url";
 import lighthouseCode from "@oleh-wallpapers/wallpapers/lighthouse/main.js?raw";
 import lighthouseManifest from "@oleh-wallpapers/wallpapers/lighthouse/manifest.json";
 import lighthousePreviewUrl from "@oleh-wallpapers/wallpapers/lighthouse/preview.webp?url";
@@ -87,5 +90,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: lighthouseManifest.id,
     previewUrl: lighthousePreviewUrl,
     load: once(() => bundledPackage(lighthouseManifest, lighthouseCode)),
+  },
+  {
+    id: clockManifest.id,
+    previewUrl: clockPreviewUrl,
+    load: once(() => bundledPackage(clockManifest, clockCode)),
   },
 ];
