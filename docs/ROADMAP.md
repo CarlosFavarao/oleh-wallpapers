@@ -12,13 +12,13 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M4 · Cenas (em andamento) |
-| **Último PR mergeado** | #50 · `feat(wallpapers): rebuild the aquarium as a scene graph` |
-| **Em andamento** | Fechamento do M4: aguardando o roteiro do Windows (`docs/plans/M4.md`) |
+| **Marco** | M5 · Vitrine (planejamento) |
+| **Último PR mergeado** | #54 · `fix(ui): stabilize the flaky browser tests` |
+| **Em andamento** | Plano do M5 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Seguir `docs/plans/M4.md` |
+| **Próximo passo** | Escrever `docs/plans/M5.md` |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-25 |
+| **Atualizado em** | 2026-12-27 |
 
 ## Visão dos marcos
 
@@ -226,14 +226,18 @@ Como usar:
 - [x] Aquário e cena-demo a 30 fps em 1080p com fonte de 8 px, com p95 medido (Aquário 13,9 ms, Lighthouse 4,6 ms de p95 em 409×116)
 - [x] Lighthouse de performance ≥ 90 na página inicial continua valendo (2026-12-26: mobile 94, desktop 95)
 - [x] Todo brief de UI passou por `/web-design-guidelines` no review
-- [ ] Operador monta uma cena com um PNG importado, um sprite que nada e partículas, só com nós
-- [ ] Operador compara a cena-demo com as referências e aprova o nível de detalhe
+- [x] Operador monta uma cena com um PNG importado, um sprite que nada e partículas, só com nós
+- [x] Operador compara a cena-demo com as referências e aprova o nível de detalhe (2026-12-27: "estamos indo no caminho certo")
 
 ---
 
 ## M5 · Vitrine
 
 **Objetivo:** wallpapers que dão vontade de usar e provam que a API aguenta cenas complexas.
+
+### Biblioteca
+
+- [ ] Miniaturas que identificam o wallpaper. Hoje, sem `preview.webp` no pacote, a miniatura do trilho e da galeria é ruído gerado do id (`text-thumbnail.ts`), e não dá para saber qual wallpaper é qual (operador, 2026-12-27). Gerar a miniatura de um quadro real do wallpaper e mandar `preview.webp` nos wallpapers do repositório
 
 ### Wallpapers
 
@@ -319,6 +323,8 @@ Como usar:
 - [ ] Release no GitHub com instalador
 - [ ] Post com vídeo do desktop rodando
 
+- [ ] Ao fechar: avisar o operador da revisão do sistema de criação pedida em Futuro › Autoria
+
 ### Verificação
 
 - [ ] Uma pessoa que não é o operador instala, cria um wallpaper e importa um `.oleh` seguindo só a documentação
@@ -344,6 +350,7 @@ Ideias priorizadas, sem compromisso de ordem. Cada uma vira marco próprio quand
 
 ### Autoria
 
+- [ ] **Revisar todo o sistema de criação de wallpapers (pedido do operador, 2026-12-27). Avisar o operador ao fechar o M8.** Se o projeto for distribuído, outras pessoas vão querer criar wallpapers, e criar tem que ser o mais fácil possível. Os nós melhoraram, mas ainda são difíceis de entender. A ideia: um editor de manipulação direta, em que a pessoa clica no elemento do preview com o mouse e o edita, ao lado dos nós e do código, como no Wallpaper Engine ou no Blender
 - [ ] `ctx.noise` (Perlin 2D/3D) e outros utilitários de stdlib
 - [ ] Autoria em TypeScript no editor (transpilação com esbuild-wasm ou sucrase)
 - [ ] Modo "pasta local": o app observa uma pasta e recarrega ao salvar, para escrever no VS Code
@@ -377,6 +384,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-27 | **M4 fechado.** O operador rodou o roteiro do Windows (a maior parte dos passos) e aprovou o detalhe: "estamos indo no caminho certo". Dois pedidos dele: as miniaturas do trilho não dizem qual é o wallpaper (entrou no M5, seção Biblioteca); e, para o futuro, um editor de manipulação direta e uma revisão de todo o sistema de criação, porque os nós ainda são difíceis (Futuro › Autoria, com aviso ao fechar o M8). |
 | 2026-12-26 | M4-12 integrado (#54). A dica do Tab era um defeito real: se o Monaco monta sob o cursor parado, o foco do teclado chega antes de o hook assinar o evento de foco, e o modo fica preso; o hook agora lê `hasTextFocus()` ao assinar. O `pending-focus` tinha a premissa errada: um render da medição do React Flow foca o nó pendente antes do gesto, como pede o outro teste do arquivo. scene-editor e side-panel ganharam tempo com base em medição. Quatro testes ainda instáveis e dois do engine foram para as dívidas do M4. |
 | 2026-12-26 | M4-11 integrado (#52): ao sair de um grupo, a vista volta à de antes de entrar (pilha de vistas por nível da trilha) e, se o nó de chegada estiver fora da tela, centraliza nele sem mudar o zoom; o nó de grupo nasce no centro da seleção, no espaço livre mais próximo. O CI passou na segunda rodada; a falha da primeira é do M4-12. |
 | 2026-12-26 | O CI da main continuou vermelho depois do #51: testes de navegador que falham sob carga, sem relação com as mudanças. #53 deu 20 s à suíte do Farol (1,7 s local, mais de 5 s no runner) e pôs a dica do Tab num `waitFor`. Esse diagnóstico estava errado: a dica nunca chega a `leaves`, e a falha continuou. O `pending-focus` reproduziu na main sem o M4-11 (1 em 4 rodadas da suíte sob carga). Aberto o M4-12, em Opus, para achar a causa de cada falha. O M4-11 segue em paralelo. |
