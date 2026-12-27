@@ -10,6 +10,9 @@ import braillePlasmaPreviewUrl from "@oleh-wallpapers/wallpapers/braille-plasma/
 import clockCode from "@oleh-wallpapers/wallpapers/clock/main.js?raw";
 import clockManifest from "@oleh-wallpapers/wallpapers/clock/manifest.json";
 import clockPreviewUrl from "@oleh-wallpapers/wallpapers/clock/preview.webp?url";
+import deepRainCode from "@oleh-wallpapers/wallpapers/deep-rain/main.js?raw";
+import deepRainManifest from "@oleh-wallpapers/wallpapers/deep-rain/manifest.json";
+import deepRainPreviewUrl from "@oleh-wallpapers/wallpapers/deep-rain/preview.webp?url";
 import flowFieldCode from "@oleh-wallpapers/wallpapers/flow-field/main.js?raw";
 import flowFieldManifest from "@oleh-wallpapers/wallpapers/flow-field/manifest.json";
 import flowFieldPreviewUrl from "@oleh-wallpapers/wallpapers/flow-field/preview.webp?url";
@@ -111,5 +114,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: flowFieldManifest.id,
     previewUrl: flowFieldPreviewUrl,
     load: once(() => bundledPackage(flowFieldManifest, flowFieldCode)),
+  },
+  {
+    id: deepRainManifest.id,
+    previewUrl: deepRainPreviewUrl,
+    load: once(() => bundledPackage(deepRainManifest, deepRainCode)),
   },
 ];
