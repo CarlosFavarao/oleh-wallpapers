@@ -1,3 +1,4 @@
+export { contentFingerprint } from "./content-fingerprint";
 export type {
   LibraryEntry,
   LibraryStore,

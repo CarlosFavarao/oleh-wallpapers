@@ -4,5 +4,7 @@ export { LibraryPanel } from "./library-panel";
 export type { LibraryProps } from "./library-props";
 export type { LibraryRailProps } from "./library-rail";
 export { LibraryRail } from "./library-rail";
+export type { ThumbnailError, Thumbnailer } from "./render-thumbnail";
+export { createThumbnailer } from "./render-thumbnail";
 export { storeNotice } from "./store-notice";
 export { withFreeIdentity } from "./unique-manifest";
