@@ -10,6 +10,9 @@ import braillePlasmaPreviewUrl from "@oleh-wallpapers/wallpapers/braille-plasma/
 import clockCode from "@oleh-wallpapers/wallpapers/clock/main.js?raw";
 import clockManifest from "@oleh-wallpapers/wallpapers/clock/manifest.json";
 import clockPreviewUrl from "@oleh-wallpapers/wallpapers/clock/preview.webp?url";
+import flowFieldCode from "@oleh-wallpapers/wallpapers/flow-field/main.js?raw";
+import flowFieldManifest from "@oleh-wallpapers/wallpapers/flow-field/manifest.json";
+import flowFieldPreviewUrl from "@oleh-wallpapers/wallpapers/flow-field/preview.webp?url";
 import lighthouseCode from "@oleh-wallpapers/wallpapers/lighthouse/main.js?raw";
 import lighthouseManifest from "@oleh-wallpapers/wallpapers/lighthouse/manifest.json";
 import lighthousePreviewUrl from "@oleh-wallpapers/wallpapers/lighthouse/preview.webp?url";
@@ -103,5 +106,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: braillePlasmaManifest.id,
     previewUrl: braillePlasmaPreviewUrl,
     load: once(() => bundledPackage(braillePlasmaManifest, braillePlasmaCode)),
+  },
+  {
+    id: flowFieldManifest.id,
+    previewUrl: flowFieldPreviewUrl,
+    load: once(() => bundledPackage(flowFieldManifest, flowFieldCode)),
   },
 ];
