@@ -25,6 +25,9 @@ import plasmaPreviewUrl from "@oleh-wallpapers/wallpapers/plasma/preview.webp?ur
 import rainCode from "@oleh-wallpapers/wallpapers/rain/main.js?raw";
 import rainManifest from "@oleh-wallpapers/wallpapers/rain/manifest.json";
 import rainPreviewUrl from "@oleh-wallpapers/wallpapers/rain/preview.webp?url";
+import starfieldCode from "@oleh-wallpapers/wallpapers/starfield/main.js?raw";
+import starfieldManifest from "@oleh-wallpapers/wallpapers/starfield/manifest.json";
+import starfieldPreviewUrl from "@oleh-wallpapers/wallpapers/starfield/preview.webp?url";
 
 const aquariumSprites = import.meta.glob<unknown>(
   "../../../../packages/wallpapers/src/aquarium/sprites/*.json",
@@ -119,5 +122,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: deepRainManifest.id,
     previewUrl: deepRainPreviewUrl,
     load: once(() => bundledPackage(deepRainManifest, deepRainCode)),
+  },
+  {
+    id: starfieldManifest.id,
+    previewUrl: starfieldPreviewUrl,
+    load: once(() => bundledPackage(starfieldManifest, starfieldCode)),
   },
 ];

@@ -70,6 +70,7 @@ test("finds the bundled wallpapers", () => {
     "lighthouse",
     "plasma",
     "rain",
+    "starfield",
   ]);
 });
 

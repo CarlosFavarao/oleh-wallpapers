@@ -1,0 +1,51 @@
+{
+  "apiVersion": 1,
+  "id": "starfield",
+  "name": "Starfield",
+  "version": "1.0.0",
+  "author": "Oleh Wallpapers",
+  "description": "A flight through a field of stars. Far stars are faint dots, near ones grow into bright @ glyphs with trails that stream away from the center, over a faint nebula.",
+  "license": "MIT",
+  "render": {
+    "fps": 30,
+    "fontSize": 12,
+    "background": "#010206",
+    "foreground": "#dfe6ff",
+    "glow": 0.7
+  },
+  "params": {
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "default": 1
+    },
+    "density": {
+      "type": "number",
+      "label": "Density",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5
+    },
+    "direction": {
+      "type": "select",
+      "label": "Direction",
+      "options": ["forward", "backward"],
+      "default": "forward"
+    },
+    "roll": {
+      "type": "number",
+      "label": "Roll",
+      "description": "Turns the field around the line of flight. Negative turns the other way.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.1
+    },
+    "nebula": { "type": "boolean", "label": "Nebula", "default": true },
+    "tint": { "type": "color", "label": "Nebula color", "default": "#5a3cff" }
+  }
+}
