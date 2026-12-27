@@ -1,0 +1,31 @@
+{
+  "apiVersion": 1,
+  "id": "clock",
+  "name": "Clock",
+  "version": "1.0.0",
+  "author": "Oleh Wallpapers",
+  "description": "A big digital clock drawn with a ramp of text glyphs over a field of breathing dots. Digits melt into each other when they change.",
+  "license": "MIT",
+  "render": {
+    "fps": 30,
+    "fontSize": 10,
+    "background": "#05070a",
+    "foreground": "#c8d3e0",
+    "glow": 0.6
+  },
+  "params": {
+    "color": { "type": "color", "label": "Digit color", "default": "#5fe3c0" },
+    "seconds": { "type": "boolean", "label": "Seconds", "default": false },
+    "hour24": { "type": "boolean", "label": "24 hour", "default": true },
+    "blink": { "type": "boolean", "label": "Blink colon", "default": true },
+    "backdrop": {
+      "type": "number",
+      "label": "Dot field",
+      "description": "How visible the breathing dots behind the digits are. 0 hides them.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    }
+  }
+}

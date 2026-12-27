@@ -61,7 +61,7 @@ function packageOf(name: string): WallpaperPackage {
 }
 
 test("finds the bundled wallpapers", () => {
-  expect(folders).toEqual(["aquarium", "lighthouse", "plasma", "rain"]);
+  expect(folders).toEqual(["aquarium", "clock", "lighthouse", "plasma", "rain"]);
 });
 
 describe.each(folders)("%s", (name) => {
