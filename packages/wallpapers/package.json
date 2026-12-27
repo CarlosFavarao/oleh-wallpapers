@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build:graphs": "node scripts/build-graphs.mjs",
+    "thumbnails": "node scripts/thumbnails.mjs",
     "typecheck": "tsc"
   },
   "devDependencies": {
