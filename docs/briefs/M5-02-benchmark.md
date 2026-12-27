@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-01, M5-03, M5-07 |
 | Modelo sugerido | Opus (perf) |
 | Skills | `/benchmark-checklist` |
-| Status | em andamento |
+| Status | merged (#55) |
 
 ## Objetivo
 

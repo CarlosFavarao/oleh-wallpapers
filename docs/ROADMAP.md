@@ -13,7 +13,7 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #54 · `fix(ui): stabilize the flaky browser tests` |
+| **Último PR mergeado** | #55 · `feat(engine): add a benchmark for every bundled wallpaper` |
 | **Em andamento** | Primeira onda do M5: M5-01, M5-02, M5-03 e M5-07 |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Integrar a primeira onda; depois a segunda (M5-04, M5-05, M5-06) |
@@ -250,7 +250,7 @@ Como usar:
 
 ### Performance
 
-- [ ] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K
+- [x] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K (`pnpm bench`, #55)
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador. Primeira medida (M5-02, máquina carregada): o Aquário fica em 11 a 12 ms; M5-10 resolve
 - [ ] Brilho com halo largo: bloom em várias escalas no renderer (M5-11)
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-27 | M5-02 integrado (#55): `pnpm bench` acha sozinho os wallpapers e mede `drawFrame` no Worker, com a grade do app em 1080p e 4K, mais CPU e GPU do renderer. O review conferiu a grade contra o playground e que atrasos de 2 e 5 ms aparecem no resultado. Os scripts antigos `measure-frames.mjs` e `measure-glow.mjs` saem num brief futuro de engine. |
 | 2026-12-27 | Spike de capacidade (M5-07) concluído: com a API de hoje dá para fazer arte no nível das referências, com oito traços empilhados em 5,9 ms em 1080p (relatório em `docs/plans/M5-07-spike.md`). O que falta é ferramenta, e as lacunas que mudam a API foram para Futuro › Autoria. M5-08 será a cena original "Lâmpada de lava". O benchmark do M5-02 achou o Aquário acima do orçamento: aberto o M5-10. A lacuna do brilho sem mudar a API virou o M5-11. M5-01 e M5-02 em review. |
 | 2026-12-27 | Plano do M5 aprovado pelo operador, com uma mudança: nada de port de cena de terceiros. O ASCII Lab era exemplo de arte que ele gostou; o objetivo é que dê para fazer algo semelhante. M5-07 virou spike de capacidade (o que falta na API e no engine) e M5-08, uma cena original nesse nível. Primeira onda despachada. |
 | 2026-12-27 | **M4 fechado.** O operador rodou o roteiro do Windows (a maior parte dos passos) e aprovou o detalhe: "estamos indo no caminho certo". Dois pedidos dele: as miniaturas do trilho não dizem qual é o wallpaper (entrou no M5, seção Biblioteca); e, para o futuro, um editor de manipulação direta e uma revisão de todo o sistema de criação, porque os nós ainda são difíceis (Futuro › Autoria, com aviso ao fechar o M8). |
