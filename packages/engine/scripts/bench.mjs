@@ -24,6 +24,7 @@ const SCREENS = [
 ];
 
 const NOISY_SPREAD = 0.2;
+const NOISY_RANGE_MS = 0.5;
 
 const ISOLATION_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -182,7 +183,8 @@ function printNotes(rows) {
       console.log(`note: ${row.wallpaper} ${row.screen} raised ${row.warnings} color warnings`);
     }
     if (row.ink === 0) console.log(`note: ${row.wallpaper} ${row.screen} drew an empty grid`);
-    if (row.frame.p95Spread > NOISY_SPREAD) {
+    const range = row.frame.p95Max - row.frame.p95Min;
+    if (row.frame.p95Spread > NOISY_SPREAD && range > NOISY_RANGE_MS) {
       console.log(
         `note: ${row.wallpaper} ${row.screen} frame p95 varied ${Math.round(row.frame.p95Spread * 100)}% between rounds, check what else is using the CPU`,
       );
