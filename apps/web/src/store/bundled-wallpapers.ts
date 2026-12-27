@@ -47,9 +47,30 @@ export function bundledPackage(
   return { manifest: manifest.value, code, graph: graph.value, ...withSprites };
 }
 
-export const EXAMPLE_PACKAGES: readonly WallpaperPackage[] = [
-  bundledPackage(plasmaManifest, plasmaCode),
-  bundledPackage(rainManifest, rainCode),
-  bundledPackage(aquariumManifest, aquariumCode, aquariumGraph, aquariumSprites),
-  bundledPackage(lighthouseManifest, lighthouseCode),
+function once<T>(make: () => T): () => T {
+  let made: { value: T } | null = null;
+  return () => {
+    made ??= { value: make() };
+    return made.value;
+  };
+}
+
+export type BundledExample = {
+  readonly id: string;
+  readonly load: () => WallpaperPackage;
+};
+
+export const EXAMPLES: readonly BundledExample[] = [
+  { id: plasmaManifest.id, load: once(() => bundledPackage(plasmaManifest, plasmaCode)) },
+  { id: rainManifest.id, load: once(() => bundledPackage(rainManifest, rainCode)) },
+  {
+    id: aquariumManifest.id,
+    load: once(() =>
+      bundledPackage(aquariumManifest, aquariumCode, aquariumGraph, aquariumSprites),
+    ),
+  },
+  {
+    id: lighthouseManifest.id,
+    load: once(() => bundledPackage(lighthouseManifest, lighthouseCode)),
+  },
 ];

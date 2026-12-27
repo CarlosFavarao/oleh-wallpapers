@@ -4,9 +4,8 @@ import {
   type LibraryStore,
   type LibraryStoreResult,
 } from "@oleh-wallpapers/ui";
-import { EXAMPLE_PACKAGES } from "../store/bundled-wallpapers";
 import { createIndexedDbLibraryStore } from "../store/indexeddb-library-store";
-import { seedExamples } from "../store/seed";
+import { FIRST_EXAMPLE_ID, seedExamples } from "../store/seed";
 
 export type Boot = {
   readonly store: LibraryStore;
@@ -21,8 +20,6 @@ async function openStore(
   if (!seeded.ok) return seeded;
   return store.list();
 }
-
-const FIRST_EXAMPLE_ID = `example-${EXAMPLE_PACKAGES[0]?.manifest.id}`;
 
 function entryToOpen(entries: readonly LibraryEntry[]): LibraryEntry | undefined {
   return (

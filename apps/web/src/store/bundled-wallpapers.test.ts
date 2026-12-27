@@ -1,5 +1,13 @@
-import { expect, test } from "vitest";
-import { bundledPackage } from "./bundled-wallpapers";
+import { parseManifest } from "@oleh-wallpapers/engine";
+import { expect, test, vi } from "vitest";
+import { bundledPackage, EXAMPLES } from "./bundled-wallpapers";
+
+vi.mock("@oleh-wallpapers/engine", async (importOriginal) => {
+  const engine = await importOriginal<typeof import("@oleh-wallpapers/engine")>();
+  return { ...engine, parseManifest: vi.fn(engine.parseManifest) };
+});
+
+const manifestsParsedOnImport = vi.mocked(parseManifest).mock.calls.length;
 
 const MANIFEST = { apiVersion: 1, id: "demo", name: "Demo", version: "1.0.0", author: "Me" };
 const FISH = { spriteVersion: 1, width: 3, height: 1, chars: ["><>"], fg: ["ff9f43ff9f43ff9f43"] };
@@ -23,4 +31,24 @@ test("an invalid bundled sprite fails with its file", () => {
       "../demo/sprites/fish.json": { ...FISH, width: 4 },
     }),
   ).toThrow("sprites/fish.json");
+});
+
+test("importing the examples parses none of them", () => {
+  expect(manifestsParsedOnImport).toBe(0);
+});
+
+test("an example is parsed on its first load and reused after that", () => {
+  const [example] = EXAMPLES;
+  if (!example) throw new Error("no bundled examples");
+  vi.mocked(parseManifest).mockClear();
+
+  const first = example.load();
+  const again = example.load();
+
+  expect(parseManifest).toHaveBeenCalledTimes(1);
+  expect(again).toBe(first);
+});
+
+test("each example id is the id of its parsed manifest", () => {
+  for (const example of EXAMPLES) expect(example.load().manifest.id).toBe(example.id);
 });
