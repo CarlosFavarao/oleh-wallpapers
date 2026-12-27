@@ -5,7 +5,7 @@ import {
   parseSprite,
   readPackage,
 } from "@oleh-wallpapers/engine";
-import { type LibraryEntry, newWallpaperId } from "@oleh-wallpapers/ui";
+import { contentFingerprint, type LibraryEntry, newWallpaperId } from "@oleh-wallpapers/ui";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
 import nodesManifestJson from "@oleh-wallpapers/wallpapers/templates/nodes/manifest.json";
 import { assert, expect, test, vi } from "vitest";
@@ -82,4 +82,30 @@ test("exports the sprites of the draft and reads them back", () => {
   const read = readPackage(written);
   assert(read.ok);
   expect(read.value.sprites).toEqual([sprite.value]);
+});
+
+test("exports the thumbnail generated after the wallpaper was opened", () => {
+  const manifest = parseManifest(nodesManifestJson);
+  assert(manifest.ok);
+  const entry: LibraryEntry = {
+    id: newWallpaperId(),
+    origin: "user",
+    updatedAt: 1,
+    pkg: { manifest: manifest.value, code: "export function main() {}" },
+  };
+  const opened = initialState(entry);
+  const bytes = new Uint8Array([9, 8, 7]);
+  const generated = playgroundReducer(opened, {
+    type: "preview-generated",
+    id: entry.id,
+    fingerprint: contentFingerprint(entry.pkg),
+    bytes,
+  });
+  downloads.bytes.length = 0;
+
+  expect(exportDraft(generated.draft)).toBeNull();
+
+  const read = readPackage(downloads.bytes[0] ?? new Uint8Array());
+  assert(read.ok);
+  expect(Array.from(read.value.preview ?? [])).toEqual([9, 8, 7]);
 });

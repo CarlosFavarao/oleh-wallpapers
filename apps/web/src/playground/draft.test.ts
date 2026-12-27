@@ -8,6 +8,7 @@ import {
   type Sprite,
 } from "@oleh-wallpapers/engine";
 import {
+  contentFingerprint,
   type LibraryEntry,
   type ManifestParse,
   newWallpaperId,
@@ -302,6 +303,109 @@ describe("saving", () => {
     const saved = draftEntry(state.draft, 500);
     expect(saved.updatedAt).toBe(500);
     expect(saved.pkg.code).toBe("next");
+  });
+
+  describe("the preview", () => {
+    const PREVIEW = new Uint8Array([1, 2, 3]);
+
+    function withPreview(origin: LibraryEntry["origin"]): LibraryEntry {
+      const base = entry(origin);
+      return { ...base, pkg: { ...base.pkg, preview: PREVIEW } };
+    }
+
+    test("is kept while the content is the one the preview was made for", () => {
+      const state = initialState(withPreview("user"));
+      expect(draftEntry(state.draft, 500).pkg.preview).toBe(PREVIEW);
+    });
+
+    test("is dropped once the code changes", () => {
+      const state = run(initialState(withPreview("user")), {
+        type: "edit-code",
+        code: "next",
+        fork: fork(),
+      });
+      expect("preview" in draftEntry(state.draft, 500).pkg).toBe(false);
+    });
+
+    test("is dropped once a saved param default changes", () => {
+      const state = run(initialState(withPreview("user")), {
+        type: "edit-manifest",
+        text: "{}",
+        parsed: parse({
+          ...MANIFEST_JSON,
+          params: { ...MANIFEST_JSON.params, speed: { ...MANIFEST_JSON.params.speed, default: 3 } },
+        }),
+        fork: fork(),
+      });
+      expect("preview" in draftEntry(state.draft, 500).pkg).toBe(false);
+    });
+
+    test("is kept when only the name changes", () => {
+      const state = run(initialState(withPreview("user")), {
+        type: "edit-manifest",
+        text: "{}",
+        parsed: parse({ ...MANIFEST_JSON, name: "Renamed" }),
+        fork: fork(),
+      });
+      expect(draftEntry(state.draft, 500).pkg.preview).toBe(PREVIEW);
+    });
+
+    function generated(state: PlaygroundState, bytes: Uint8Array<ArrayBuffer>): PlaygroundState {
+      return playgroundReducer(state, {
+        type: "preview-generated",
+        id: state.draft.entry.id,
+        fingerprint: contentFingerprint(draftEntry(state.draft, 0).pkg),
+        bytes,
+      });
+    }
+
+    test("a thumbnail generated after opening survives a rename", () => {
+      const bytes = new Uint8Array([7, 7]);
+      const state = run(generated(initialState(entry("user")), bytes), {
+        type: "edit-manifest",
+        text: "{}",
+        parsed: parse({ ...MANIFEST_JSON, name: "Renamed" }),
+        fork: fork(),
+      });
+      expect(draftEntry(state.draft, 500).pkg.preview).toBe(bytes);
+    });
+
+    test("a thumbnail regenerated after a code edit survives a rename", () => {
+      const bytes = new Uint8Array([5, 5]);
+      const edited = run(initialState(entry("user")), {
+        type: "edit-code",
+        code: "next",
+        fork: fork(),
+      });
+      expect("preview" in draftEntry(edited.draft, 1).pkg).toBe(false);
+      const state = run(generated(edited, bytes), {
+        type: "edit-manifest",
+        text: "{}",
+        parsed: parse({ ...MANIFEST_JSON, name: "Renamed again" }),
+        fork: fork(),
+      });
+      expect(draftEntry(state.draft, 500).pkg.preview).toBe(bytes);
+    });
+
+    test("a thumbnail made for other content is not adopted", () => {
+      const state = playgroundReducer(initialState(entry("user")), {
+        type: "preview-generated",
+        id: entry("user").id,
+        fingerprint: "stale",
+        bytes: new Uint8Array([1]),
+      });
+      expect("preview" in draftEntry(state.draft, 1).pkg).toBe(false);
+    });
+
+    test("an edited copy of an example does not inherit the example preview", () => {
+      const state = run(initialState(withPreview("example")), {
+        type: "edit-code",
+        code: "next",
+        fork: fork(),
+      });
+      expect(draftEntry(state.draft, 500).origin).toBe("user");
+      expect("preview" in draftEntry(state.draft, 500).pkg).toBe(false);
+    });
   });
 
   test("a saved report clears the unsaved flag only up to the saved edit", () => {
