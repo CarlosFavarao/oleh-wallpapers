@@ -34,11 +34,19 @@ export type GalleryProps = {
   inert: GalleryInert;
 };
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({
+  label,
+  value,
+  valueClassName = styles.factValue,
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string | undefined;
+}) {
   return (
     <div className={styles.fact}>
       <dt className={styles.factLabel}>{label}</dt>
-      <dd className={styles.factValue}>{value}</dd>
+      <dd className={valueClassName}>{value}</dd>
     </div>
   );
 }
@@ -65,7 +73,7 @@ function Label({
       <dl className={styles.facts}>
         <Fact label="Author" value={manifest.author} />
         <Fact label="Mode" value={wallpaperMode(code) ?? "—"} />
-        <Fact label="Grid" value={grid} />
+        <Fact label="Grid" value={grid} valueClassName={styles.gridValue} />
         <Fact label="Target" value={`${manifest.render.fps} fps`} />
       </dl>
       <div className={styles.status}>
