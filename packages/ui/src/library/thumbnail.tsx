@@ -5,6 +5,18 @@ import styles from "./thumbnail.module.css";
 
 export type ThumbnailProps = { entry: LibraryEntry; size: number };
 
+const signatures = new WeakMap<Uint8Array, string>();
+
+function previewSignature(preview: Uint8Array): string {
+  const known = signatures.get(preview);
+  if (known) return known;
+  let hash = 2166136261;
+  for (const byte of preview) hash = Math.imul(hash ^ byte, 16777619);
+  const signature = `${preview.length}:${hash >>> 0}`;
+  signatures.set(preview, signature);
+  return signature;
+}
+
 function PreviewImage({ preview, size }: { preview: Uint8Array<ArrayBuffer>; size: number }) {
   const bytes = useRef(preview);
   const [url, setUrl] = useState<string | null>(null);
@@ -30,7 +42,11 @@ export function Thumbnail({ entry, size }: ThumbnailProps) {
   if (pkg.preview) {
     return (
       <div data-part="thumbnail" className={styles.frame} style={frame}>
-        <PreviewImage key={`${entry.id}:${entry.updatedAt}`} preview={pkg.preview} size={size} />
+        <PreviewImage
+          key={`${entry.id}:${previewSignature(pkg.preview)}`}
+          preview={pkg.preview}
+          size={size}
+        />
       </div>
     );
   }

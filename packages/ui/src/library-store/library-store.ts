@@ -21,6 +21,11 @@ export interface LibraryStore {
   get(id: WallpaperId): Promise<LibraryStoreResult<LibraryEntry | undefined>>;
   put(entry: LibraryEntry): Promise<LibraryStoreResult<void>>;
   remove(id: WallpaperId): Promise<LibraryStoreResult<void>>;
+  setPreview(
+    id: WallpaperId,
+    contentFingerprint: string,
+    preview: Uint8Array<ArrayBuffer>,
+  ): Promise<LibraryStoreResult<boolean>>;
 }
 
 export function newWallpaperId(): WallpaperId {

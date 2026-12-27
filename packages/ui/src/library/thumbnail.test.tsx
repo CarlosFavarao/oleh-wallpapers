@@ -85,3 +85,13 @@ test("a reload that returns an unchanged entry keeps the same object URL", () =>
   expect(urls.create).toHaveBeenCalledTimes(2);
   expect(urls.revoke).toHaveBeenCalledTimes(1);
 });
+
+test("a preview that changes while updatedAt stays the same replaces the image", () => {
+  const entryId = newWallpaperId();
+  const first = entryOf("rain", { preview: new Uint8Array([1, 2, 3]) }, 5, entryId);
+  const regenerated = entryOf("rain", { preview: new Uint8Array([4, 5, 6]) }, 5, entryId);
+  const { rerender } = render(<Thumbnail entry={first} size={44} />);
+  rerender(<Thumbnail entry={regenerated} size={44} />);
+  expect(urls.create).toHaveBeenCalledTimes(2);
+  expect(urls.revoke).toHaveBeenCalledTimes(1);
+});

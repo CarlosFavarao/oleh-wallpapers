@@ -1,4 +1,5 @@
 import { afterEach, assert, describe, expect, test } from "vitest";
+import { contentFingerprint } from "./content-fingerprint";
 import { entryAt } from "./entry-fixture";
 import {
   type LibraryEntry,
@@ -82,6 +83,45 @@ export function describeLibraryStoreContract(
       const store = await makeStore();
       const result = await store.remove(newWallpaperId());
       expect(result.ok).toBe(true);
+    });
+
+    const PREVIEW = new Uint8Array([82, 73, 70, 70]);
+
+    test("setPreview stores the preview without touching updatedAt or the order", async () => {
+      const store = await makeStore();
+      const [older, newer] = [entryAt(10), entryAt(20)];
+      for (const entry of [older, newer]) unwrap(await store.put(entry));
+
+      const applied = unwrap(
+        await store.setPreview(older.id, contentFingerprint(older.pkg), PREVIEW),
+      );
+
+      expect(applied).toBe(true);
+      const stored = unwrap(await store.get(older.id));
+      expect(Array.from(stored?.pkg.preview ?? [])).toEqual(Array.from(PREVIEW));
+      expect(stored?.updatedAt).toBe(10);
+      expect(stored?.pkg.code).toBe(older.pkg.code);
+      expect(unwrap(await store.list()).map((entry) => entry.id)).toEqual([newer.id, older.id]);
+    });
+
+    test("setPreview ignores a preview rendered for content that has since changed", async () => {
+      const store = await makeStore();
+      const entry = entryAt(1);
+      const renderedFor = contentFingerprint(entry.pkg);
+      unwrap(await store.put({ ...entry, pkg: { ...entry.pkg, code: "export default 2;" } }));
+
+      expect(unwrap(await store.setPreview(entry.id, renderedFor, PREVIEW))).toBe(false);
+      expect(unwrap(await store.get(entry.id))?.pkg.preview).toBeUndefined();
+    });
+
+    test("setPreview of an unknown id changes nothing", async () => {
+      const store = await makeStore();
+      const entry = entryAt(1);
+      const applied = unwrap(
+        await store.setPreview(newWallpaperId(), contentFingerprint(entry.pkg), PREVIEW),
+      );
+      expect(applied).toBe(false);
+      expect(unwrap(await store.list())).toEqual([]);
     });
 
     function mutateCode(entry: LibraryEntry | undefined): void {

@@ -1,3 +1,4 @@
+import { contentFingerprint } from "./content-fingerprint";
 import type { LibraryEntry, LibraryStore, WallpaperId } from "./library-store";
 
 function copy(entry: LibraryEntry): LibraryEntry {
@@ -25,6 +26,13 @@ export function createMemoryLibraryStore(initial: readonly LibraryEntry[] = []):
     async remove(id) {
       entries.delete(id);
       return { ok: true, value: undefined };
+    },
+    async setPreview(id, fingerprint, preview) {
+      const entry = entries.get(id);
+      if (!entry || contentFingerprint(entry.pkg) !== fingerprint)
+        return { ok: true, value: false };
+      entries.set(id, copy({ ...entry, pkg: { ...entry.pkg, preview } }));
+      return { ok: true, value: true };
     },
   };
 }

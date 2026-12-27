@@ -204,6 +204,7 @@ test("an unavailable store shows its message", async () => {
     get: async () => ({ ok: true, value: undefined }),
     put: async () => ({ ok: true, value: undefined }),
     remove: async () => ({ ok: true, value: undefined }),
+    setPreview: async () => ({ ok: true, value: false }),
   };
   render(<LibraryPanel {...panelProps(store)} />);
   await act(async () => {});
@@ -380,6 +381,7 @@ test("Dismiss clears the notice about a store that failed to load", async () => 
     get: async () => ({ ok: true, value: undefined }),
     put: async () => ({ ok: true, value: undefined }),
     remove: async () => ({ ok: true, value: undefined }),
+    setPreview: async () => ({ ok: true, value: false }),
   };
   render(<LibraryPanel {...panelProps(store)} />);
   await act(async () => {});
@@ -423,6 +425,7 @@ test("a storage problem on the rail can be read with the keyboard or a tap", asy
     get: async () => ({ ok: true, value: undefined }),
     put: async () => ({ ok: true, value: undefined }),
     remove: async () => ({ ok: true, value: undefined }),
+    setPreview: async () => ({ ok: true, value: false }),
   };
   render(
     <LibraryRail
