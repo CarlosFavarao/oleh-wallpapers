@@ -32,9 +32,10 @@ export function LibraryPanel({
   onOpen,
   onCreate,
   onChange,
+  thumbnailUrlFor,
   onClose,
 }: LibraryPanelProps) {
-  const library = useLibrary(store, revision, onChange);
+  const library = useLibrary(store, revision, onChange, thumbnailUrlFor);
   const panel = useFocusReturn();
   const fileInput = useRef<HTMLInputElement>(null);
   const replaceButton = useRef<HTMLButtonElement>(null);
@@ -140,7 +141,7 @@ export function LibraryPanel({
                 className={styles.card}
               >
                 <div className={styles.cardBody}>
-                  <Thumbnail entry={entry} size={72} />
+                  <Thumbnail entry={entry} size={72} urlFor={thumbnailUrlFor} />
                   <div className={styles.cardText}>
                     <h3 className={styles.name}>{name}</h3>
                     <p className={styles.meta}>
@@ -164,7 +165,10 @@ export function LibraryPanel({
                   >
                     Duplicate
                   </Button>
-                  <Button aria-label={`Export ${name}`} onClick={() => library.exportEntry(entry)}>
+                  <Button
+                    aria-label={`Export ${name}`}
+                    onClick={() => void library.exportEntry(entry)}
+                  >
                     Export
                   </Button>
                   {entry.origin === "user" ? (

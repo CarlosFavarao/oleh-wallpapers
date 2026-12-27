@@ -5,6 +5,7 @@ import {
   parseGraph,
   parseManifest,
   parseSprite,
+  readPackage,
   writePackage,
 } from "@oleh-wallpapers/engine";
 import nodesGraphJson from "@oleh-wallpapers/wallpapers/templates/nodes/graph.json";
@@ -17,6 +18,7 @@ import {
   type LibraryStore,
   newWallpaperId,
 } from "../library-store";
+import type { PreviewDecoder } from "./decode-preview";
 import { stubObjectUrls } from "./test-support";
 import { UNDO_WINDOW_MS, useLibrary } from "./use-library";
 
@@ -150,7 +152,7 @@ test("export downloads <id>-<version>.oleh and revokes the object URL", async ()
   const { result } = await setup([entryOf("rain", "Rain")]);
   const entry = result.current.entries[0];
   assert(entry);
-  act(() => result.current.exportEntry(entry));
+  await act(() => result.current.exportEntry(entry));
   expect(download).toEqual(["rain-1.2.0.oleh"]);
   expect(urls.create).toHaveBeenCalledTimes(1);
   await act(async () => {
@@ -167,7 +169,7 @@ test("export of a package over the limits reports the error", async () => {
   const { result } = await setup([oversized]);
   const entry = result.current.entries[0];
   assert(entry);
-  act(() => result.current.exportEntry(entry));
+  await act(() => result.current.exportEntry(entry));
   expect(result.current.notices[0]?.message).toContain("main.js");
 });
 
@@ -410,4 +412,57 @@ test("importing a graph that does not compile keeps the package as it came", asy
   );
   expect(result.current.entries[0]?.pkg.code).toBe("stale");
   expect(result.current.entries[0]?.pkg.graph).toEqual(graph);
+});
+
+async function exportedPackage(entry: LibraryEntry, decode: PreviewDecoder) {
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const store = createMemoryLibraryStore([entry]);
+  const { result } = renderHook(() =>
+    useLibrary(
+      store,
+      0,
+      () => {},
+      () => "/assets/preview.webp",
+      decode,
+    ),
+  );
+  await act(async () => {});
+  const listed = result.current.entries[0];
+  assert(listed);
+  await act(() => result.current.exportEntry(listed));
+  const [blob] = urls.create.mock.calls[0] as unknown as [Blob];
+  const bytes = await new Promise<Uint8Array>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.readAsArrayBuffer(blob);
+  });
+  const read = readPackage(bytes);
+  assert(read.ok, "expected the export to read back");
+  return read.value;
+}
+
+test("exporting an example without bytes carries the decoded preview of its url", async () => {
+  const decode = vi.fn(async () => new Uint8Array([9, 8, 7]));
+
+  const exported = await exportedPackage(entryOf("rain", "Rain", "example"), decode);
+
+  expect(decode).toHaveBeenCalledWith("/assets/preview.webp");
+  expect(Array.from(exported.preview ?? [])).toEqual([9, 8, 7]);
+});
+
+test("exporting an example whose image cannot be decoded leaves the preview out", async () => {
+  const exported = await exportedPackage(entryOf("rain", "Rain", "example"), async () => undefined);
+
+  expect(exported.preview).toBeUndefined();
+});
+
+test("preview bytes win over the url on export", async () => {
+  const decode = vi.fn(async () => new Uint8Array([9]));
+  const plain = entryOf("rain", "Rain", "example");
+  const withBytes = { ...plain, pkg: { ...plain.pkg, preview: new Uint8Array([1, 2]) } };
+
+  const exported = await exportedPackage(withBytes, decode);
+
+  expect(decode).not.toHaveBeenCalled();
+  expect(Array.from(exported.preview ?? [])).toEqual([1, 2]);
 });

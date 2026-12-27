@@ -3,12 +3,16 @@ import { parseGraph, parseManifest, parseSprite } from "@oleh-wallpapers/engine"
 import aquariumGraph from "@oleh-wallpapers/wallpapers/aquarium/graph.json";
 import aquariumCode from "@oleh-wallpapers/wallpapers/aquarium/main.js?raw";
 import aquariumManifest from "@oleh-wallpapers/wallpapers/aquarium/manifest.json";
+import aquariumPreviewUrl from "@oleh-wallpapers/wallpapers/aquarium/preview.webp?url";
 import lighthouseCode from "@oleh-wallpapers/wallpapers/lighthouse/main.js?raw";
 import lighthouseManifest from "@oleh-wallpapers/wallpapers/lighthouse/manifest.json";
+import lighthousePreviewUrl from "@oleh-wallpapers/wallpapers/lighthouse/preview.webp?url";
 import plasmaCode from "@oleh-wallpapers/wallpapers/plasma/main.js?raw";
 import plasmaManifest from "@oleh-wallpapers/wallpapers/plasma/manifest.json";
+import plasmaPreviewUrl from "@oleh-wallpapers/wallpapers/plasma/preview.webp?url";
 import rainCode from "@oleh-wallpapers/wallpapers/rain/main.js?raw";
 import rainManifest from "@oleh-wallpapers/wallpapers/rain/manifest.json";
+import rainPreviewUrl from "@oleh-wallpapers/wallpapers/rain/preview.webp?url";
 
 const aquariumSprites = import.meta.glob<unknown>(
   "../../../../packages/wallpapers/src/aquarium/sprites/*.json",
@@ -57,20 +61,31 @@ function once<T>(make: () => T): () => T {
 
 export type BundledExample = {
   readonly id: string;
+  readonly previewUrl: string;
   readonly load: () => WallpaperPackage;
 };
 
 export const EXAMPLES: readonly BundledExample[] = [
-  { id: plasmaManifest.id, load: once(() => bundledPackage(plasmaManifest, plasmaCode)) },
-  { id: rainManifest.id, load: once(() => bundledPackage(rainManifest, rainCode)) },
+  {
+    id: plasmaManifest.id,
+    previewUrl: plasmaPreviewUrl,
+    load: once(() => bundledPackage(plasmaManifest, plasmaCode)),
+  },
+  {
+    id: rainManifest.id,
+    previewUrl: rainPreviewUrl,
+    load: once(() => bundledPackage(rainManifest, rainCode)),
+  },
   {
     id: aquariumManifest.id,
+    previewUrl: aquariumPreviewUrl,
     load: once(() =>
       bundledPackage(aquariumManifest, aquariumCode, aquariumGraph, aquariumSprites),
     ),
   },
   {
     id: lighthouseManifest.id,
+    previewUrl: lighthousePreviewUrl,
     load: once(() => bundledPackage(lighthouseManifest, lighthouseCode)),
   },
 ];
