@@ -288,6 +288,14 @@ export function frame(ctx, state, grid) {
     const rows = ctx.rows;
     const cell = { x: 0, y: 0, u: 0, v: 0 };
     const lastRow = rows - 1;
+    const n30_value_columns = new Array(cols);
+    for (let column = 0; column < cols; column++) {
+      cell.x = column;
+      const n28_value = cell.x + n27_value;
+      const n29_value = Math.floor(n28_value);
+      const n30_value = n29_value * 12.9898;
+      n30_value_columns[column] = n30_value;
+    }
     for (let row = 0; row < rows; row++) {
       cell.y = row;
       cell.v = lastRow === 0 ? 0 : row / lastRow;
@@ -300,6 +308,7 @@ export function frame(ctx, state, grid) {
       for (let column = 0; column < cols; column++) {
         const index = row * cols + column;
         cell.x = column;
+        const n30_value = n30_value_columns[column];
         const n8_value = cell.x + n7_value;
         const n11_value = n8_value * 0.045;
         const n12_value = n8_value * 0.019;
@@ -314,9 +323,6 @@ export function frame(ctx, state, grid) {
         const n23_value = n22_value * 0.35;
         const n24_value = mixColor(n6_value, 0xc6f4ff, finite(n23_value));
         const n25_value = n25_chars[Math.round(Math.min(Math.max(finite(n22_value), 0), 1) * 5)];
-        const n28_value = cell.x + n27_value;
-        const n29_value = Math.floor(n28_value);
-        const n30_value = n29_value * 12.9898;
         const n32_value = n30_value + n31_value;
         const n33_value = Math.sin(n32_value);
         const n34_value = n33_value * 43758.5453;
@@ -357,19 +363,27 @@ export function frame(ctx, state, grid) {
     const rows = ctx.rows;
     const cell = { x: 0, y: 0, u: 0, v: 0 };
     const lastRow = rows - 1;
+    const n136_value_columns = new Array(cols);
+    const n138_value_columns = new Array(cols);
+    for (let column = 0; column < cols; column++) {
+      cell.x = column;
+      const n134_value = cell.x * 0.05;
+      const n135_value = Math.sin(n134_value);
+      const n136_value = remap(n135_value, (-1), 1, 0.9, 0.915);
+      const n138_value = cell.x * 12.9898;
+      n136_value_columns[column] = n136_value;
+      n138_value_columns[column] = n138_value;
+    }
     for (let row = 0; row < rows; row++) {
       cell.y = row;
       cell.v = lastRow === 0 ? 0 : row / lastRow;
       const n139_value = cell.y * 78.233;
       for (let column = 0; column < cols; column++) {
         const index = row * cols + column;
-        cell.x = column;
-        const n134_value = cell.x * 0.05;
-        const n135_value = Math.sin(n134_value);
-        const n136_value = remap(n135_value, (-1), 1, 0.9, 0.915);
+        const n136_value = n136_value_columns[column];
+        const n138_value = n138_value_columns[column];
         const n137_value = cell.v < n136_value ? 0 : 1;
         if (n137_value >= 0.5) {
-          const n138_value = cell.x * 12.9898;
           const n140_value = n138_value + n139_value;
           const n141_value = Math.sin(n140_value);
           const n142_value = n141_value * 43758.5453;

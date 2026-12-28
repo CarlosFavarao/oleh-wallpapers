@@ -76,7 +76,7 @@ describe("rates per output port", () => {
       ],
     );
     const code = compileScene(graph);
-    const loop = code.indexOf("for (let row");
+    const loop = code.indexOf("for (let ");
     expect(code.split("const n1_y =")).toHaveLength(2);
     expect(code.indexOf("const n1_y =")).toBeLessThan(loop);
     expect(code.split("const n1_x =")).toHaveLength(2);
@@ -100,7 +100,7 @@ describe("rates per output port", () => {
       ],
     );
     const code = compileScene(graph);
-    const loop = code.indexOf("for (let row");
+    const loop = code.indexOf("for (let ");
     expect(code.indexOf("const n1_progress =")).toBeLessThan(loop);
     expect(code.indexOf("const n1_value =")).toBeGreaterThan(loop);
     expect(code.indexOf("const n1_back =")).toBeLessThan(loop);
@@ -125,7 +125,7 @@ describe("compileGraph for scene graphs", () => {
     const code = compileScene(perFrameScene());
     const wave = code.split("\n").filter((line) => line.includes("Math.sin"));
     expect(wave).toHaveLength(1);
-    const firstLoop = code.indexOf("for (let row");
+    const firstLoop = code.indexOf("for (let ");
     expect(code.indexOf("Math.sin")).toBeLessThan(firstLoop);
     expect(code.indexOf("const n3_value = ctx.hsl")).toBeGreaterThan(-1);
     expect(code.indexOf("const n3_value = ctx.hsl")).toBeLessThan(firstLoop);
@@ -136,7 +136,7 @@ describe("compileGraph for scene graphs", () => {
     const inLoop = code.slice(code.indexOf("for (let column"));
     expect(inLoop).toContain("cell.u");
     expect(inLoop).toContain("codePointAt");
-    expect(code.slice(0, code.indexOf("for (let row"))).not.toContain("cell.u");
+    expect(code.slice(0, code.indexOf("for (let "))).not.toContain("cell.u");
   });
 
   it("computes the per-cell paint of a fill only where its per-cell mask is on", () => {
@@ -157,7 +157,7 @@ describe("compileGraph for scene graphs", () => {
         ["lower.value", "shade.b"],
         ["shade.value", "hue.h"],
         ["hue.value", "sea.fg"],
-        ["cell.u", "ramp.t"],
+        ["shade.value", "ramp.t"],
         ["ramp.value", "sea.char"],
         ["sea.layer", "out.layer1"],
       ],
@@ -178,6 +178,7 @@ describe("compileGraph for scene graphs", () => {
         cell: { type: "cell" },
         shade: { type: "multiply", values: { b: 360 } },
         hue: { type: "hsl", values: { s: 1, l: 0.5 } },
+        both: { type: "multiply" },
         ramp: { type: "ramp" },
         sea: { type: "fill" },
         out: { type: "scene" },
@@ -186,7 +187,9 @@ describe("compileGraph for scene graphs", () => {
         ["cell.v", "shade.a"],
         ["shade.value", "hue.h"],
         ["hue.value", "sea.bg"],
-        ["cell.u", "ramp.t"],
+        ["cell.u", "both.a"],
+        ["cell.v", "both.b"],
+        ["both.value", "ramp.t"],
         ["ramp.value", "sea.char"],
         ["sea.layer", "out.layer1"],
       ],
@@ -200,6 +203,37 @@ describe("compileGraph for scene graphs", () => {
       expect(code.indexOf(perRow), perRow).toBeLessThan(columnLoop);
     }
     expect(code.indexOf("const n3_value =")).toBeGreaterThan(columnLoop);
+  });
+
+  it("computes a per-cell value that only follows the column once per column", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        shade: { type: "multiply", values: { b: 360 } },
+        hue: { type: "hsl", values: { s: 1, l: 0.5 } },
+        both: { type: "multiply" },
+        ramp: { type: "ramp" },
+        sea: { type: "fill" },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.u", "shade.a"],
+        ["shade.value", "hue.h"],
+        ["hue.value", "sea.bg"],
+        ["cell.u", "both.a"],
+        ["cell.v", "both.b"],
+        ["both.value", "ramp.t"],
+        ["ramp.value", "sea.char"],
+        ["sea.layer", "out.layer1"],
+      ],
+    );
+    const code = compileScene(graph);
+    const rowLoop = code.indexOf("for (let row");
+    const cellLoop = code.indexOf("for (let column", rowLoop);
+    expect(code.split("ctx.hsl")).toHaveLength(2);
+    expect(code.indexOf("const n2_value = ctx.hsl")).toBeLessThan(rowLoop);
+    expect(code.indexOf("const n2_value = n2_value_columns[column];")).toBeGreaterThan(cellLoop);
+    expect(code.indexOf("const n3_value =")).toBeGreaterThan(cellLoop);
   });
 
   it("emits only the helpers the scene uses", () => {

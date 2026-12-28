@@ -17,6 +17,7 @@ function noiseChain(perCell: boolean) {
   const nodes: Record<string, NodeSpecEntry> = {
     clock: { type: "time" },
     cell: { type: "cell" },
+    spot: { type: "add" },
     zero: { type: "multiply", values: { b: 0 } },
     seed: { type: "add" },
     ramp: { type: "ramp" },
@@ -27,7 +28,9 @@ function noiseChain(perCell: boolean) {
     ["clock.time", "seed.a"],
     ...(perCell
       ? ([
-          ["cell.x", "zero.a"],
+          ["cell.x", "spot.a"],
+          ["cell.y", "spot.b"],
+          ["spot.value", "zero.a"],
           ["zero.value", "seed.b"],
         ] as [string, string][])
       : []),
