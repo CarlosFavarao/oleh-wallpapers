@@ -172,6 +172,36 @@ describe("compileGraph for scene graphs", () => {
     }
   });
 
+  it("computes a per-cell value that only follows the row once per row", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        shade: { type: "multiply", values: { b: 360 } },
+        hue: { type: "hsl", values: { s: 1, l: 0.5 } },
+        ramp: { type: "ramp" },
+        sea: { type: "fill" },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.v", "shade.a"],
+        ["shade.value", "hue.h"],
+        ["hue.value", "sea.bg"],
+        ["cell.u", "ramp.t"],
+        ["ramp.value", "sea.char"],
+        ["sea.layer", "out.layer1"],
+      ],
+    );
+    const code = compileScene(graph);
+    const rowLoop = code.indexOf("for (let row");
+    const columnLoop = code.indexOf("for (let column");
+    for (const perRow of ["const n1_value =", "const n2_value = ctx.hsl"]) {
+      expect(code.split(perRow), perRow).toHaveLength(2);
+      expect(code.indexOf(perRow), perRow).toBeGreaterThan(rowLoop);
+      expect(code.indexOf(perRow), perRow).toBeLessThan(columnLoop);
+    }
+    expect(code.indexOf("const n3_value =")).toBeGreaterThan(columnLoop);
+  });
+
   it("emits only the helpers the scene uses", () => {
     const graph = sceneGraph(
       { label: { type: "text", values: { text: "hi" } }, out: { type: "scene" } },

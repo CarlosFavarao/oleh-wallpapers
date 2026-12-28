@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hsl } from "../runtime/context";
+import { hsl, rgb } from "../runtime/context";
 import type { GridApi, WallpaperContext } from "../runtime/wallpaper-types";
 import {
   compileScene,
@@ -134,6 +134,55 @@ describe("fill layers", () => {
       shape: { cols: 3, rows: 1 },
     });
     expect(rowsOf(buffers)).toEqual(["Taa"]);
+  });
+});
+
+describe("fill layers painted from a sprite node and per-row and per-column values", () => {
+  const ART = ["A B", "CD"];
+  const graph = sceneGraph(
+    {
+      cell: { type: "cell" },
+      art: { type: "sprite", values: { art: ART.join("\n"), x: 2, y: 1 } },
+      red: { type: "multiply", values: { b: 10 } },
+      green: { type: "multiply", values: { b: 20 } },
+      blue: { type: "multiply", values: { b: 255 } },
+      ink: { type: "rgb" },
+      shade: { type: "multiply", values: { b: 360 } },
+      glow: { type: "hsl", values: { s: 1, l: 0.5 } },
+      paint: { type: "fill" },
+      out: { type: "scene" },
+    },
+    [
+      ["art.char", "paint.char"],
+      ["art.mask", "paint.mask"],
+      ["cell.x", "red.a"],
+      ["cell.y", "green.a"],
+      ["art.mask", "blue.a"],
+      ["red.value", "ink.r"],
+      ["green.value", "ink.g"],
+      ["blue.value", "ink.b"],
+      ["ink.value", "paint.fg"],
+      ["cell.v", "shade.a"],
+      ["shade.value", "glow.h"],
+      ["glow.value", "paint.bg"],
+      ["paint.layer", "out.layer1"],
+    ],
+  );
+
+  it("draws the sprite cells with colors from their own row and column", async () => {
+    await expectSame(
+      compileScene(graph),
+      (ctx: WallpaperContext, _state: unknown, grid: GridApi) => {
+        for (let y = 0; y < ctx.rows; y++) {
+          for (let x = 0; x < ctx.cols; x++) {
+            const glyph = ART[y - 1]?.[x - 2];
+            if (glyph === undefined || glyph === " ") continue;
+            const v = ctx.rows === 1 ? 0 : y / (ctx.rows - 1);
+            grid.set(x, y, glyph, rgb(x * 10, y * 20, 255), hsl(v * 360, 1, 0.5));
+          }
+        }
+      },
+    );
   });
 });
 
