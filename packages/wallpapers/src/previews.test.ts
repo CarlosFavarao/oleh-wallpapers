@@ -67,6 +67,7 @@ test("finds the bundled wallpapers", () => {
     "clock",
     "deep-rain",
     "flow-field",
+    "lava-lamp",
     "lighthouse",
     "plasma",
     "rain",

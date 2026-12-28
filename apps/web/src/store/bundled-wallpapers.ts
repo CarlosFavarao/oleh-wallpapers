@@ -16,6 +16,9 @@ import deepRainPreviewUrl from "@oleh-wallpapers/wallpapers/deep-rain/preview.we
 import flowFieldCode from "@oleh-wallpapers/wallpapers/flow-field/main.js?raw";
 import flowFieldManifest from "@oleh-wallpapers/wallpapers/flow-field/manifest.json";
 import flowFieldPreviewUrl from "@oleh-wallpapers/wallpapers/flow-field/preview.webp?url";
+import lavaLampCode from "@oleh-wallpapers/wallpapers/lava-lamp/main.js?raw";
+import lavaLampManifest from "@oleh-wallpapers/wallpapers/lava-lamp/manifest.json";
+import lavaLampPreviewUrl from "@oleh-wallpapers/wallpapers/lava-lamp/preview.webp?url";
 import lighthouseCode from "@oleh-wallpapers/wallpapers/lighthouse/main.js?raw";
 import lighthouseManifest from "@oleh-wallpapers/wallpapers/lighthouse/manifest.json";
 import lighthousePreviewUrl from "@oleh-wallpapers/wallpapers/lighthouse/preview.webp?url";
@@ -127,5 +130,10 @@ export const EXAMPLES: readonly BundledExample[] = [
     id: starfieldManifest.id,
     previewUrl: starfieldPreviewUrl,
     load: once(() => bundledPackage(starfieldManifest, starfieldCode)),
+  },
+  {
+    id: lavaLampManifest.id,
+    previewUrl: lavaLampPreviewUrl,
+    load: once(() => bundledPackage(lavaLampManifest, lavaLampCode)),
   },
 ];

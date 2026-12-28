@@ -11,7 +11,7 @@ async function listOf(store: ReturnType<typeof createMemoryLibraryStore>) {
   return result.value;
 }
 
-test("seedExamples stores plasma, rain, the aquarium, the lighthouse, the clock, the braille plasma, the flow field, the night rain and the starfield as examples at the end of the list", async () => {
+test("seedExamples stores plasma, rain, the aquarium, the lighthouse, the clock, the braille plasma, the flow field, the night rain, the starfield and the lava lamp as examples at the end of the list", async () => {
   const store = createMemoryLibraryStore();
   await seedExamples(store);
   const entries = await listOf(store);
@@ -25,16 +25,17 @@ test("seedExamples stores plasma, rain, the aquarium, the lighthouse, the clock,
     "example-flow-field",
     "example-deep-rain",
     "example-starfield",
+    "example-lava-lamp",
   ]);
   expect(entries.every((entry) => entry.origin === "example")).toBe(true);
-  expect(entries.map((entry) => entry.updatedAt)).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  expect(entries.map((entry) => entry.updatedAt)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
 });
 
-test("seedExamples twice leaves only nine examples", async () => {
+test("seedExamples twice leaves only ten examples", async () => {
   const store = createMemoryLibraryStore();
   await seedExamples(store);
   await seedExamples(store);
-  expect(await listOf(store)).toHaveLength(9);
+  expect(await listOf(store)).toHaveLength(10);
 });
 
 test("seedExamples overwrites an edited example and keeps user entries", async () => {
@@ -51,7 +52,7 @@ test("seedExamples overwrites an edited example and keeps user entries", async (
   await seedExamples(store);
 
   const entries = await listOf(store);
-  expect(entries).toHaveLength(10);
+  expect(entries).toHaveLength(11);
   expect(entries.find((entry) => entry.id === mine.id)).toEqual(mine);
   const restored = entries.find((entry) => entry.id === example.id);
   expect(restored?.pkg.code).not.toBe("x");
