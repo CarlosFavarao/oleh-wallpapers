@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-08, M5-10, M5-11 |
 | Modelo sugerido | Sonnet |
 | Skills | `/frontend-design` se mexer em tela |
-| Status | em andamento |
+| Status | merged (#60) |
 
 ## Objetivo
 

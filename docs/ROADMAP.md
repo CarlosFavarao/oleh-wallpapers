@@ -13,10 +13,10 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #59 · `feat(wallpapers): add the braille plasma and flow field` |
-| **Em andamento** | M5-05 (review) e M5-09 (dívidas do M4) |
+| **Último PR mergeado** | #60 · `fix(ui): open imported wallpapers and seed visible motion values` |
+| **Em andamento** | M5-05 (re-review) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Integrar M5-05 e M5-09; depois M5-08, M5-10 e M5-11 (briefs prontos) |
+| **Próximo passo** | Integrar M5-05; depois M5-08, M5-10 e M5-11 (briefs prontos) |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-27 |
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-28 | M5-09 integrado (#60): importar um `.oleh` abre o importado e tira o Undo pendente, nos quatro caminhos (novo, renomeado, Replace, Keep both); o editor cria Travel e Pingpong com `to: 20`. O review pediu teste para três caminhos de import sem cobertura; a segunda rodada (só testes e um objeto de opções no `useLibrary`) foi conferida pelo orquestrador sem novo review. `package-zip-limit` estoura 5 s sob carga porque o `import()` dinâmico conta no tempo do teste: mover para `beforeAll` no próximo brief de engine. M5-05: o review achou a chuva inclinada contra o movimento e a névoa contra o vento (só com vento forte, fora das capturas padrão), e o quadro 0 do Starfield meio vazio; corrigidos, em re-review. |
 | 2026-12-28 | M5-04 integrado (#59): Braille Plasma (limiar com dither Bayer, gradiente vira densidade de pontos) e Braille Flow Field (correntes em linhas de pontos com faíscas), p95 de 3,7 e 4,3 ms em 1080p com a máquina livre. Arte aprovada na primeira rodada. O review confirmou que calcular tabelas em `cell.index === 0` e guardar no `state` segue a spec, e derrubou os testes: 8 de 9 mutações sobreviviam; no re-review, todas as do tipo pedido caíram. Briefs da terceira onda escritos (M5-08 a M5-11). M5-09 parou com BLOCKED certo: o `graph.json` não grava os padrões, então mudar o `To` do Pingpong no catálogo mudaria grafos salvos. Decisão: catálogo e spec ficam, e o editor grava valores visíveis ao criar Pingpong e Travel. |
 | 2026-12-28 | M5-06 integrado (#58): relógio com dígitos de sete segmentos texturizados pela rampa `.:-=+*#%@`, fantasmas `·` nos segmentos apagados e brilho diagonal; p95 de 0,44–0,61 ms em 1080p. Duas rodadas de arte: a primeira parecia um LCD de blocos sólidos. O review pediu uma rodada de mudanças; o teste novo do modo 12h achou o AM/PM deslocado com hora de um dígito. A sessão parou no meio da segunda onda pelo limite de uso e retomou os agentes de onde estavam. Night Rain (M5-05) aprovado na primeira rodada; Starfield voltou para a segunda, por não ler como ASCII em 1080p. |
 | 2026-12-27 | M5-01 integrado (#57), depois de dois reviews. A miniatura é um quadro real: o pacote roda no Worker por 4 s e o quadro vira WebP. Os wallpapers do repositório trazem o `preview.webp` commitado, com teste de "em dia" e o comando para gerar de novo; os do usuário geram em tempo ocioso. O primeiro desenho embutia os previews em base64 no bundle de entrada (+83 kB gzip, LCP mobile +0,5 s); buscar por `fetch` esbarra no `connect-src 'none'`, que fica como está porque protege o Worker; a solução foi mostrar o arquivo do exemplo direto por `<img src>`, com imagem desde o primeiro render. O review achou também autosave apagando a miniatura nova, aba oculta virando falha permanente e um teste dependente de relógio. Segunda onda despachada: M5-04, M5-05 e M5-06. |
