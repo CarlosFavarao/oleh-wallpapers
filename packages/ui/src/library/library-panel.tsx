@@ -31,11 +31,12 @@ export function LibraryPanel({
   activeId,
   onOpen,
   onCreate,
+  onImported,
   onChange,
   thumbnailUrlFor,
   onClose,
 }: LibraryPanelProps) {
-  const library = useLibrary(store, revision, onChange, thumbnailUrlFor);
+  const library = useLibrary(store, revision, onChange, { thumbnailUrlFor, onImported });
   const panel = useFocusReturn();
   const fileInput = useRef<HTMLInputElement>(null);
   const replaceButton = useRef<HTMLButtonElement>(null);

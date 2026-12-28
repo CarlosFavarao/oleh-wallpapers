@@ -8,6 +8,7 @@ export type LibraryProps = {
   activeId: WallpaperId | null;
   onOpen: (entry: LibraryEntry) => void;
   onCreate: () => void;
+  onImported?: (entry: LibraryEntry) => void;
   onChange: () => void;
   thumbnailUrlFor?: ThumbnailUrlFor;
 };

@@ -48,9 +48,13 @@ function oleh(id: string, name: string, fileName = "pack.oleh"): File {
   return new File([written.value], fileName);
 }
 
-async function setup(entries: LibraryEntry[], onChange: () => void = () => {}) {
+async function setup(
+  entries: LibraryEntry[],
+  onChange: () => void = () => {},
+  onImported?: (entry: LibraryEntry) => void,
+) {
   const store = createMemoryLibraryStore(entries);
-  const hook = renderHook(({ revision }) => useLibrary(store, revision, onChange), {
+  const hook = renderHook(({ revision }) => useLibrary(store, revision, onChange, { onImported }), {
     initialProps: { revision: 0 },
   });
   await act(async () => {});
@@ -93,6 +97,113 @@ test("imports a valid package as a new user entry", async () => {
   expect(result.current.entries).toHaveLength(1);
   expect(result.current.entries[0]?.origin).toBe("user");
   expect(await storedIds(store)).toEqual(["rain"]);
+});
+
+test("an import reports the saved entry and drops the pending undo", async () => {
+  const onImported = vi.fn();
+  const rain = entryOf("rain", "Rain");
+  const { result } = await setup([rain], () => {}, onImported);
+  await act(() => result.current.remove(rain));
+  expect(result.current.removed?.id).toBe(rain.id);
+
+  await act(() => result.current.importFile(oleh("plasma", "Plasma")));
+  expect(result.current.removed).toBeNull();
+  expect(onImported).toHaveBeenCalledOnce();
+  expect(onImported.mock.calls[0]?.[0].pkg.manifest.id).toBe("plasma");
+});
+
+test("a failed import leaves the pending undo and reports nothing", async () => {
+  const onImported = vi.fn();
+  const rain = entryOf("rain", "Rain");
+  const { result } = await setup([rain], () => {}, onImported);
+  await act(() => result.current.remove(rain));
+
+  await act(() => result.current.importFile(new File([new Uint8Array([1, 2, 3])], "broken.oleh")));
+  expect(result.current.removed?.id).toBe(rain.id);
+  expect(onImported).not.toHaveBeenCalled();
+});
+
+test("duplicating does not report an import", async () => {
+  const onImported = vi.fn();
+  const rain = entryOf("rain", "Rain");
+  const { result } = await setup([rain], () => {}, onImported);
+  await act(() => result.current.duplicate(rain));
+  expect(onImported).not.toHaveBeenCalled();
+});
+
+async function importedAfterUndoRemoval(
+  entries: LibraryEntry[],
+  removeIndex: number,
+  file: File,
+  choice?: "replace" | "keep" | "cancel",
+) {
+  const onImported = vi.fn();
+  const { result, store } = await setup(entries, () => {}, onImported);
+  const doomed = result.current.entries[removeIndex];
+  assert(doomed);
+  await act(() => result.current.remove(doomed));
+  expect(result.current.removed?.id).toBe(doomed.id);
+  await act(() => result.current.importFile(file));
+  if (choice) await act(() => result.current.resolveCollision(choice));
+  return { onImported, result, store, doomed };
+}
+
+test("replace reports the replaced entry and drops the pending undo", async () => {
+  const existing = entryOf("rain", "Rain");
+  const other = entryOf("plasma", "Plasma");
+  const { onImported, result } = await importedAfterUndoRemoval(
+    [existing, other],
+    1,
+    oleh("rain", "Rain v2"),
+    "replace",
+  );
+  expect(result.current.removed).toBeNull();
+  expect(onImported).toHaveBeenCalledOnce();
+  const reported = onImported.mock.calls[0]?.[0];
+  expect(reported.id).toBe(existing.id);
+  expect(reported.pkg.manifest.name).toBe("Rain v2");
+});
+
+test("keep both reports the new entry and drops the pending undo", async () => {
+  const existing = entryOf("rain", "Rain");
+  const other = entryOf("plasma", "Plasma");
+  const { onImported, result } = await importedAfterUndoRemoval(
+    [existing, other],
+    1,
+    oleh("rain", "Rain"),
+    "keep",
+  );
+  expect(result.current.removed).toBeNull();
+  expect(onImported).toHaveBeenCalledOnce();
+  const reported = onImported.mock.calls[0]?.[0];
+  expect(reported.id).not.toBe(existing.id);
+  expect(reported.pkg.manifest.id).toBe("rain-2");
+});
+
+test("an import renamed over a bundled example reports it and drops the pending undo", async () => {
+  const example = entryOf("rain", "Rain", "example");
+  const mine = entryOf("plasma", "Plasma");
+  const { onImported, result } = await importedAfterUndoRemoval(
+    [example, mine],
+    1,
+    oleh("rain", "Rain"),
+  );
+  expect(result.current.removed).toBeNull();
+  expect(onImported).toHaveBeenCalledOnce();
+  expect(onImported.mock.calls[0]?.[0].pkg.manifest.id).toBe("rain-2");
+});
+
+test("cancelling a collision reports nothing and keeps the pending undo", async () => {
+  const existing = entryOf("rain", "Rain");
+  const other = entryOf("plasma", "Plasma");
+  const { onImported, result, doomed } = await importedAfterUndoRemoval(
+    [existing, other],
+    1,
+    oleh("rain", "Rain v2"),
+    "cancel",
+  );
+  expect(onImported).not.toHaveBeenCalled();
+  expect(result.current.removed?.id).toBe(doomed.id);
 });
 
 test("an invalid file reports each error with the file name", async () => {
@@ -287,8 +398,7 @@ test("undo gives the entry a free id when another one took its id meanwhile", as
   const rain = result.current.entries[0];
   assert(rain);
   await act(() => result.current.remove(rain));
-  await act(() => result.current.importFile(oleh("rain", "Rain")));
-  expect(result.current.collision).toBeNull();
+  await store.put(entryOf("rain", "Rain", "user", 2));
   await act(() => result.current.undoRemove());
   expect(await storedIds(store)).toEqual(["rain", "rain-2"]);
   expect(result.current.entries.map((entry) => entry.pkg.manifest.name).sort()).toEqual([
@@ -418,13 +528,7 @@ async function exportedPackage(entry: LibraryEntry, decode: PreviewDecoder) {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   const store = createMemoryLibraryStore([entry]);
   const { result } = renderHook(() =>
-    useLibrary(
-      store,
-      0,
-      () => {},
-      () => "/assets/preview.webp",
-      decode,
-    ),
+    useLibrary(store, 0, () => {}, { thumbnailUrlFor: () => "/assets/preview.webp", decode }),
   );
   await act(async () => {});
   const listed = result.current.entries[0];
