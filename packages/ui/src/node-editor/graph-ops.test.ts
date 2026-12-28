@@ -52,6 +52,29 @@ test("new ids are unique and follow the spec pattern", () => {
   expect(nextNodeId(example, "cell")).toBe("cell-2");
 });
 
+test("new travel and pingpong nodes carry a visible travel distance", () => {
+  for (const type of ["travel", "pingpong"] as const) {
+    const added = addNode(example, type, { x: 0, y: 0 }).nodes.at(-1);
+    expect(added?.values).toEqual({ to: 20 });
+  }
+});
+
+test("other new nodes start bare and explicit values win", () => {
+  expect(addNode(example, "wave", { x: 0, y: 0 }).nodes.at(-1)?.values).toBeUndefined();
+  const custom = addNode(example, "pingpong", { x: 0, y: 0 }, { values: { to: 5 } });
+  expect(custom.nodes.at(-1)?.values).toEqual({ to: 5 });
+});
+
+test("a loaded pingpong without values keeps the catalog default", () => {
+  const parsed = parseGraph({
+    graphVersion: 2,
+    nodes: [{ id: "swim", type: "pingpong", position: { x: 0, y: 0 } }],
+    edges: [],
+  });
+  expect(parsed.ok).toBe(true);
+  if (parsed.ok) expect(parsed.value.nodes[0]?.values).toBeUndefined();
+});
+
 test("connecting into a wired input replaces the old link", () => {
   const next = connect(
     example,
