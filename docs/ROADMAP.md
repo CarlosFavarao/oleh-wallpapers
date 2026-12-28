@@ -13,10 +13,10 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #58 · `feat(wallpapers): add the big ASCII clock` |
-| **Em andamento** | Segunda onda: M5-04 (em review) e M5-05 (rodada 2 de arte do Starfield) |
+| **Último PR mergeado** | #59 · `feat(wallpapers): add the braille plasma and flow field` |
+| **Em andamento** | M5-05 (review) e M5-09 (dívidas do M4) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Integrar a segunda onda; depois M5-08, M5-10, M5-11 e M5-09 |
+| **Próximo passo** | Integrar M5-05 e M5-09; depois M5-08, M5-10 e M5-11 (briefs prontos) |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-27 |
 
@@ -241,10 +241,10 @@ Como usar:
 
 ### Wallpapers
 
-- [ ] Plasma (modo célula)
+- [x] Plasma (modo célula): Braille Plasma (#59)
 - [ ] Rain (modo grade)
 - [ ] Starfield com profundidade (modo grade)
-- [ ] Ondas / campo de fluxo com braille (modo célula)
+- [x] Ondas / campo de fluxo com braille (modo célula): Braille Flow Field (#59)
 - [x] Relógio grande em ASCII (modo grade, usa `Date`) (#58)
 - [ ] Cena original no nível de detalhe das referências (ASCII Lab). Não é port: o objetivo é que a API permita fazer arte semelhante (operador, 2026-12-27). Um spike aponta o que falta antes
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-28 | M5-04 integrado (#59): Braille Plasma (limiar com dither Bayer, gradiente vira densidade de pontos) e Braille Flow Field (correntes em linhas de pontos com faíscas), p95 de 3,7 e 4,3 ms em 1080p com a máquina livre. Arte aprovada na primeira rodada. O review confirmou que calcular tabelas em `cell.index === 0` e guardar no `state` segue a spec, e derrubou os testes: 8 de 9 mutações sobreviviam; no re-review, todas as do tipo pedido caíram. Briefs da terceira onda escritos (M5-08 a M5-11). M5-09 parou com BLOCKED certo: o `graph.json` não grava os padrões, então mudar o `To` do Pingpong no catálogo mudaria grafos salvos. Decisão: catálogo e spec ficam, e o editor grava valores visíveis ao criar Pingpong e Travel. |
 | 2026-12-28 | M5-06 integrado (#58): relógio com dígitos de sete segmentos texturizados pela rampa `.:-=+*#%@`, fantasmas `·` nos segmentos apagados e brilho diagonal; p95 de 0,44–0,61 ms em 1080p. Duas rodadas de arte: a primeira parecia um LCD de blocos sólidos. O review pediu uma rodada de mudanças; o teste novo do modo 12h achou o AM/PM deslocado com hora de um dígito. A sessão parou no meio da segunda onda pelo limite de uso e retomou os agentes de onde estavam. Night Rain (M5-05) aprovado na primeira rodada; Starfield voltou para a segunda, por não ler como ASCII em 1080p. |
 | 2026-12-27 | M5-01 integrado (#57), depois de dois reviews. A miniatura é um quadro real: o pacote roda no Worker por 4 s e o quadro vira WebP. Os wallpapers do repositório trazem o `preview.webp` commitado, com teste de "em dia" e o comando para gerar de novo; os do usuário geram em tempo ocioso. O primeiro desenho embutia os previews em base64 no bundle de entrada (+83 kB gzip, LCP mobile +0,5 s); buscar por `fetch` esbarra no `connect-src 'none'`, que fica como está porque protege o Worker; a solução foi mostrar o arquivo do exemplo direto por `<img src>`, com imagem desde o primeiro render. O review achou também autosave apagando a miniatura nova, aba oculta virando falha permanente e um teste dependente de relógio. Segunda onda despachada: M5-04, M5-05 e M5-06. |
 | 2026-12-27 | M5-03 integrado (#56). O diagnóstico do M4 estava errado em parte: o TBT não vinha do tamanho do bundle, e sim da validação zod dos 4 exemplos no import do módulo (o Aquário levava uns 20 ms); agora cada exemplo é validado no primeiro uso. O CLS era o rodapé da galeria quebrando de linha quando a grade aparece; o espaço ficou reservado. O review derrubou um adiamento do chunk de templates que falhava em silêncio e ganhava 2,8 kB. No site publicado, mediana de 3: mobile 100, desktop 100, CLS 0,0025. O M5-01 refaz em cima disto, sem os previews em base64 no bundle de entrada. |
