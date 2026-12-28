@@ -273,6 +273,10 @@ export function Playground({ boot }: { boot: Boot }) {
               setLibraryOpen(false);
             }}
             onCreate={() => void createAndClose("cell")}
+            onImported={(entry) => {
+              playground.open(entry);
+              setLibraryOpen(false);
+            }}
             onChange={playground.bumpRevision}
             thumbnailUrlFor={exampleThumbnailUrl}
             onClose={() => setLibraryOpen(false)}

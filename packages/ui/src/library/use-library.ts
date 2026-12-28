@@ -53,12 +53,17 @@ function packageNotices(title: string, errors: readonly PackageError[]): Library
   }));
 }
 
+export type LibraryOptions = {
+  thumbnailUrlFor?: ThumbnailUrlFor | undefined;
+  decode?: PreviewDecoder | undefined;
+  onImported?: ((entry: LibraryEntry) => void) | undefined;
+};
+
 export function useLibrary(
   store: LibraryStore,
   revision: number,
   onChange: () => void,
-  thumbnailUrlFor?: ThumbnailUrlFor,
-  decode: PreviewDecoder = decodePreviewUrl,
+  { thumbnailUrlFor, decode = decodePreviewUrl, onImported }: LibraryOptions = {},
 ): Library {
   const [entries, setEntries] = useState<readonly LibraryEntry[]>([]);
   const [loadNotice, setLoadNotice] = useState<LibraryNotice | null>(null);
@@ -71,6 +76,8 @@ export function useLibrary(
   const queue = useRef<Promise<void>>(Promise.resolve());
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const onImportedRef = useRef(onImported);
+  onImportedRef.current = onImported;
 
   const setCollision = useCallback((next: PendingCollision | null) => {
     collisionRef.current = next;
@@ -120,31 +127,47 @@ export function useLibrary(
   }, []);
 
   const save = useCallback(
-    async (entry: LibraryEntry) => {
+    async (entry: LibraryEntry): Promise<LibraryEntry | null> => {
       const result = await store.put(entry);
-      if (!result.ok) return fail(result);
+      if (!result.ok) {
+        fail(result);
+        return null;
+      }
       onChangeRef.current();
       await reload();
+      return entry;
     },
     [store, reload, fail],
   );
 
   const saveAsNew = useCallback(
-    async (pkg: WallpaperPackage) => {
-      await save({ id: newWallpaperId(), origin: "user", updatedAt: Date.now(), pkg });
-    },
+    (pkg: WallpaperPackage) =>
+      save({ id: newWallpaperId(), origin: "user", updatedAt: Date.now(), pkg }),
     [save],
   );
 
   const saveWithFreeIdentity = useCallback(
     async (pkg: WallpaperPackage, nameSuffix: "numbered" | "copy") => {
       const listed = await store.list();
-      if (!listed.ok) return fail(listed);
+      if (!listed.ok) {
+        fail(listed);
+        return null;
+      }
       const takenIds = new Set(listed.value.map((entry) => entry.pkg.manifest.id));
       const manifest = withFreeIdentity(pkg.manifest, takenIds, nameSuffix);
-      await saveAsNew({ ...pkg, manifest });
+      return saveAsNew({ ...pkg, manifest });
     },
     [store, fail, saveAsNew],
+  );
+
+  const finishImport = useCallback(
+    (entry: LibraryEntry | null) => {
+      if (!entry) return;
+      clearTimeout(undoTimer.current);
+      setRemoved(null);
+      onImportedRef.current?.(entry);
+    },
+    [setRemoved],
   );
 
   const importFile = useCallback(
@@ -176,10 +199,10 @@ export function useLibrary(
         const sameId = listed.value.filter((entry) => entry.pkg.manifest.id === pkg.manifest.id);
         const userEntry = sameId.find((entry) => entry.origin === "user");
         if (userEntry) setCollision({ pkg, existing: userEntry });
-        else if (sameId.length > 0) await saveWithFreeIdentity(pkg, "numbered");
-        else await saveAsNew(pkg);
+        else if (sameId.length > 0) finishImport(await saveWithFreeIdentity(pkg, "numbered"));
+        else finishImport(await saveAsNew(pkg));
       }),
-    [enqueue, store, fail, setCollision, saveAsNew, saveWithFreeIdentity],
+    [enqueue, store, fail, setCollision, saveAsNew, saveWithFreeIdentity, finishImport],
   );
 
   const resolveCollision = useCallback(
@@ -189,17 +212,19 @@ export function useLibrary(
         if (!pending) return;
         setCollision(null);
         if (choice === "replace") {
-          await save({
-            id: pending.existing.id,
-            origin: "user",
-            updatedAt: Date.now(),
-            pkg: pending.pkg,
-          });
+          finishImport(
+            await save({
+              id: pending.existing.id,
+              origin: "user",
+              updatedAt: Date.now(),
+              pkg: pending.pkg,
+            }),
+          );
         } else if (choice === "keep") {
-          await saveWithFreeIdentity(pending.pkg, "numbered");
+          finishImport(await saveWithFreeIdentity(pending.pkg, "numbered"));
         }
       }),
-    [enqueue, setCollision, save, saveWithFreeIdentity],
+    [enqueue, setCollision, save, saveWithFreeIdentity, finishImport],
   );
 
   const thumbnailUrlForRef = useRef(thumbnailUrlFor);

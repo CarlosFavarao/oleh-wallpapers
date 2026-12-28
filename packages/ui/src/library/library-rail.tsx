@@ -17,7 +17,9 @@ export function LibraryRail({
   onShowAll,
   menuOpen,
 }: LibraryRailProps) {
-  const { entries, notices } = useLibrary(store, revision, onChange, thumbnailUrlFor);
+  const { entries, notices } = useLibrary(store, revision, onChange, {
+    thumbnailUrlFor,
+  });
   const problem = notices[0];
   const detailsId = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
