@@ -717,7 +717,7 @@ describe("GlyphRenderer glow", () => {
     expect(deleteFramebuffer).toHaveBeenCalled();
   });
 
-  it("brightens the pixels around a bright glyph and leaves far cells alone", () => {
+  it("brightens the pixels around a bright glyph less and less with distance", () => {
     const plain = glowSetup(0);
     const glowing = glowSetup(1);
     const { buffers, box } = lonelyBlock(plain.layout);
@@ -732,20 +732,67 @@ describe("GlyphRenderer glow", () => {
     }
     expect(before.at(box.left - 2, middle)).toEqual([0x10, 0x20, 0x30]);
 
-    const margin = 3 * plain.layout.cellHeight;
-    const changed: string[] = [];
-    for (let y = 0; y < after.height; y++) {
-      for (let x = 0; x < after.width; x++) {
-        const near =
-          x > box.left - margin &&
-          x < box.right + margin &&
-          y > box.top - margin &&
-          y < box.bottom + margin;
-        if (near) continue;
-        if (after.at(x, y).join() !== before.at(x, y).join()) changed.push(`${x},${y}`);
-      }
-    }
-    expect(changed.slice(0, 5)).toEqual([]);
+    const gain = (cells: number) => {
+      const x = Math.round(box.right + cells * plain.layout.cellWidth);
+      return brightness(after.at(x, middle)) - brightness(before.at(x, middle));
+    };
+    const gains = [1, 2, 4, 8].map(gain);
+    expect(gains).toEqual([...gains].sort((a, b) => b - a));
+    expect(gains[0]).toBeGreaterThan(2 * (gains[3] ?? 0));
+  });
+
+  it("lights pixels beyond the reach of the short halo around a bright light", () => {
+    const shortHaloReachInCells = 3 * 0.6;
+    const plain = glowSetup(0);
+    const glowing = glowSetup(1);
+    const lamp = lonelyBlock(plain.layout);
+    const middle = Math.floor((lamp.box.top + lamp.box.bottom) / 2);
+    const x = Math.round(lamp.box.right + 1.5 * shortHaloReachInCells * plain.layout.cellHeight);
+    const gainAt = (fg: number) => {
+      const buffers = filled(plain.layout, (index) => ({
+        char: lamp.buffers.chars[index] === 0x20 ? " " : "█",
+        fg,
+        bg: 0x102030,
+      }));
+      plain.renderer.draw(buffers);
+      glowing.renderer.draw(buffers);
+      const before = readFrame(plain.canvas).at(x, middle);
+      expect(before).toEqual([0x10, 0x20, 0x30]);
+      return brightness(readFrame(glowing.canvas).at(x, middle)) - brightness(before);
+    };
+    expect(gainAt(0xffffff)).toBeGreaterThan(6);
+    expect(gainAt(0x808080)).toBeLessThanOrEqual(1);
+  });
+
+  it("keeps the wide halo of a light near sparse bright text and dims it in dense text", () => {
+    const shortHaloReachInCells = 3 * 0.6;
+    const plain = glowSetup(0);
+    const glowing = glowSetup(1);
+    const { layout } = plain;
+    const lamp = lonelyBlock(layout);
+    const middle = Math.floor((lamp.box.top + lamp.box.bottom) / 2);
+    const x = Math.round(lamp.box.right + 1.5 * shortHaloReachInCells * layout.cellHeight);
+    const lampCol = Math.floor(layout.cols / 2);
+    const glowAt = (buffers: GridBuffers) => {
+      plain.renderer.draw(buffers);
+      glowing.renderer.draw(buffers);
+      expect(readFrame(plain.canvas).at(x, middle)).toEqual([0x10, 0x20, 0x30]);
+      return brightness(readFrame(glowing.canvas).at(x, middle));
+    };
+    const lampHaloAmong = (textEvery: number | null) => {
+      const scene = (lit: boolean) =>
+        filled(layout, (index) => {
+          if (lit && lamp.buffers.chars[index] !== 0x20) return { char: "█", bg: 0x102030 };
+          const far = Math.abs((index % layout.cols) - lampCol) >= 12;
+          const text = far && textEvery !== null && index % textEvery === 0;
+          return { char: text ? "#@%&WM".charAt(index % 6) : " ", bg: 0x102030 };
+        });
+      return glowAt(scene(true)) - glowAt(scene(false));
+    };
+    const alone = lampHaloAmong(null);
+    expect(alone).toBeGreaterThan(6);
+    expect(lampHaloAmong(8)).toBeGreaterThan(0.6 * alone);
+    expect(lampHaloAmong(1)).toBeLessThan(alone / 3);
   });
 
   it("covers the whole canvas after a resize with glow on", () => {
