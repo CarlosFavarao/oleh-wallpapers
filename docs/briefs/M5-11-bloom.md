@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-08, M5-09, M5-10 |
 | Modelo sugerido | Opus |
 | Skills | `/benchmark-checklist` |
-| Status | pronto |
+| Status | em andamento |
 
 ## Objetivo
 

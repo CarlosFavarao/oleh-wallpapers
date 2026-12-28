@@ -14,9 +14,9 @@ Como usar:
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
 | **Último PR mergeado** | #61 · `feat(wallpapers): add the night rain and starfield` |
-| **Em andamento** | Terceira onda: M5-08 (Lâmpada de lava) |
+| **Em andamento** | Terceira onda: M5-08 (Lâmpada de lava), M5-10 (Aquário) e M5-11 (bloom) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | M5-10 e M5-11 (perf, despachados com a máquina mais livre); depois o fechamento do M5 |
+| **Próximo passo** | Integrar a terceira onda; depois o fechamento do M5 |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-27 |
 

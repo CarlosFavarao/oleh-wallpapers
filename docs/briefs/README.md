@@ -84,5 +84,5 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M5-06-clock](M5-06-clock.md) | wallpapers | M5-01 | M5-04, M5-05 | merged |
 | [M5-08-lava-lamp](M5-08-lava-lamp.md) | wallpapers | M5-01, M5-07 | M5-09, M5-10, M5-11 | em andamento |
 | [M5-09-m4-debts](M5-09-m4-debts.md) | ui | nada | M5-08, M5-10, M5-11 | merged |
-| [M5-10-aquarium-budget](M5-10-aquarium-budget.md) | engine-core ou wallpapers | M5-01, M5-02 | M5-08, M5-09, M5-11 | pronto |
-| [M5-11-bloom](M5-11-bloom.md) | renderer | M5-02 | M5-08, M5-09, M5-10 | pronto |
+| [M5-10-aquarium-budget](M5-10-aquarium-budget.md) | engine-core ou wallpapers | M5-01, M5-02 | M5-08, M5-09, M5-11 | em andamento |
+| [M5-11-bloom](M5-11-bloom.md) | renderer | M5-02 | M5-08, M5-09, M5-10 | em andamento |
