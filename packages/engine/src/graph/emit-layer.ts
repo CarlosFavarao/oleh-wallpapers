@@ -32,9 +32,11 @@ export type LayerEnv = {
 export type CellStatements = {
   readonly row: readonly string[];
   readonly column: readonly string[];
+  readonly cell: readonly string[];
 };
 
-const NO_STATEMENTS: CellStatements = { row: [], column: [] };
+const NO_STATEMENTS: CellStatements = { row: [], column: [], cell: [] };
+const DECLARATION = /^const (\w+) = /;
 
 export type LayerDraw = { readonly node: GraphNode; readonly index: number; readonly slot: number };
 
@@ -89,15 +91,46 @@ function maskGate(env: LayerEnv, node: GraphNode): "always" | "never" | "frame" 
   return env.inputRate(node, "mask");
 }
 
+function columnSetters(lines: readonly string[]): string[] {
+  const text = lines.join("\n");
+  return [
+    ...(text.includes("cell.x") ? ["cell.x = column;"] : []),
+    ...(text.includes("cell.u") ? ["cell.u = lastColumn === 0 ? 0 : column / lastColumn;"] : []),
+  ];
+}
+
+function cachedPerColumn(
+  perColumn: readonly string[],
+  cellBody: readonly string[],
+): { readonly pass: string[]; readonly loads: string[] } {
+  const cellText = cellBody.join("\n");
+  const names = perColumn
+    .flatMap((statement) => DECLARATION.exec(statement)?.[1] ?? [])
+    .filter((name) => new RegExp(`\\b${name}\\b`).test(cellText));
+  if (names.length === 0) return { pass: [], loads: [] };
+  return {
+    pass: [
+      ...names.map((name) => `const ${name}_columns = new Array(cols);`),
+      ...block("for (let column = 0; column < cols; column++)", [
+        ...columnSetters(perColumn),
+        ...perColumn,
+        ...names.map((name) => `${name}_columns[column] = ${name};`),
+      ]),
+    ],
+    loads: names.map((name) => `const ${name} = ${name}_columns[column];`),
+  };
+}
+
 function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const gate = maskGate(env, node);
   if (gate === "never") return [];
   const maskPerCell = gate === "cell" ? env.cellStatements(node, ["mask"]) : NO_STATEMENTS;
-  const computed = new Set([...maskPerCell.row, ...maskPerCell.column]);
+  const computed = new Set([...maskPerCell.row, ...maskPerCell.column, ...maskPerCell.cell]);
   const paint = env.cellStatements(node, PAINT_INPUTS);
   const notComputed = (statement: string) => !computed.has(statement);
   const perRow = [...maskPerCell.row, ...paint.row.filter(notComputed)];
-  const perCell = paint.column.filter(notComputed);
+  const perColumn = [...maskPerCell.column, ...paint.column.filter(notComputed)];
+  const perCell = paint.cell.filter(notComputed);
   const hoisted: string[] = [];
   let char = String(codePointOf(rawCharInput(node, "char")));
   if (env.isWired(node, "char")) {
@@ -115,9 +148,11 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const mask = env.input(node, "mask") ?? "1";
   const cellBody =
     gate === "cell"
-      ? [...maskPerCell.column, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
+      ? [...maskPerCell.cell, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
       : [...perCell, ...write];
-  const text = [...perRow, ...cellBody].join("\n");
+  const cached = cachedPerColumn(perColumn, cellBody);
+  const cells = [...cached.loads, ...cellBody];
+  const text = [...perRow, ...cached.pass, ...cells].join("\n");
   const uses = (field: string) => text.includes(`cell.${field}`);
   const setup = [
     "const cols = ctx.cols;",
@@ -128,9 +163,8 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   ];
   const columns = block("for (let column = 0; column < cols; column++)", [
     "const index = row * cols + column;",
-    ...(uses("x") ? ["cell.x = column;"] : []),
-    ...(uses("u") ? ["cell.u = lastColumn === 0 ? 0 : column / lastColumn;"] : []),
-    ...cellBody,
+    ...columnSetters(cells),
+    ...cells,
   ]);
   const rows = block("for (let row = 0; row < rows; row++)", [
     ...(uses("y") ? ["cell.y = row;"] : []),
@@ -138,7 +172,7 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
     ...perRow,
     ...columns,
   ]);
-  const loop = [...setup, ...rows];
+  const loop = [...setup, ...cached.pass, ...rows];
   return block("", [
     ...hoisted,
     ...(gate === "frame" ? block(`if (${mask} >= ${ON})`, loop) : loop),
