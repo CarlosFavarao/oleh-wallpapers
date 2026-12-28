@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -14,6 +14,7 @@ import { assert, describe, expect, test } from "vitest";
 import { readJson, readSprites, SRC } from "./graph-test-helpers";
 
 const FOLDER = join(SRC, "aquarium");
+const REFERENCE = join(SRC, "aquarium-reference-frame.txt");
 const FPS = 30;
 const SPACE = 0x20;
 const BUBBLE_GLYPHS = new Set([..."o○O°"].map((char) => char.codePointAt(0)));
@@ -33,7 +34,13 @@ const sprites = readSprites(FOLDER);
 const spriteTable = Object.freeze(
   Object.fromEntries(sprites.map((sprite) => [sprite.name, sprite])),
 );
-const scene = await import(pathToFileURL(join(FOLDER, "main.js")).href);
+
+type SceneModule = { frame(ctx: object, state: undefined, grid: Grid): void };
+
+const scene: SceneModule = await import(pathToFileURL(join(FOLDER, "main.js")).href);
+const reference: SceneModule = await import(
+  `data:text/javascript,${encodeURIComponent(readFileSync(REFERENCE, "utf8"))}`
+);
 
 type Size = { cols: number; rows: number };
 type Grid = Size & {
@@ -88,6 +95,26 @@ function createGrid({ cols, rows }: Size): Grid {
   };
 }
 
+function drawFrame(
+  module: SceneModule,
+  size: Size,
+  params: Partial<ParamValues>,
+  frame: number,
+): Grid {
+  const grid = createGrid(size);
+  const ctx = {
+    ...size,
+    aspect: 0.5,
+    time: frame / FPS,
+    dt: frame === 0 ? 0 : 1 / FPS,
+    frame,
+    params,
+    sprites: spriteTable,
+  };
+  module.frame(ctx, undefined, grid);
+  return grid;
+}
+
 function run(
   size: Size,
   overrides: Partial<ParamValues>,
@@ -97,20 +124,23 @@ function run(
   const params = { ...resolveParams(manifest, {}), ...overrides };
   let grid = createGrid(size);
   for (let frame = 0; frame <= seconds * FPS; frame++) {
-    grid = createGrid(size);
-    const ctx = {
-      ...size,
-      aspect: 0.5,
-      time: frame / FPS,
-      dt: frame === 0 ? 0 : 1 / FPS,
-      frame,
-      params,
-      sprites: spriteTable,
-    };
-    scene.frame(ctx, undefined, grid);
+    grid = drawFrame(scene, size, params, frame);
     onFrame?.(grid);
   }
   return grid;
+}
+
+function differingCells(actual: Grid, expected: Grid): string[] {
+  const found: string[] = [];
+  for (let index = 0; index < actual.chars.length && found.length < 5; index++) {
+    for (const field of ["chars", "fg", "bg"] as const) {
+      if (actual[field][index] === expected[field][index]) continue;
+      const x = index % actual.cols;
+      const y = Math.floor(index / actual.cols);
+      found.push(`${field} at ${x},${y}: ${actual[field][index]} != ${expected[field][index]}`);
+    }
+  }
+  return found;
 }
 
 function group(id: string): GraphGroup {
@@ -215,6 +245,29 @@ describe("aquarium", () => {
     },
     20_000,
   );
+
+  test.each([
+    [20, 10],
+    [80, 24],
+    [409, 116],
+  ])("draws the same %ix%i cells as the reference compile of its graph", (cols, rows) => {
+    const variants: Partial<ParamValues>[] = [
+      {},
+      { bubbles: 3, speed: 3 },
+      { bubbles: 0, speed: 0.2, water: 0x7a0e4a },
+    ];
+    for (const overrides of variants) {
+      const params = { ...resolveParams(manifest, {}), ...overrides };
+      for (const frame of [0, 1, 120, 360, 2000]) {
+        const actual = drawFrame(scene, { cols, rows }, params, frame);
+        const expected = drawFrame(reference, { cols, rows }, params, frame);
+        expect(
+          differingCells(actual, expected),
+          `${JSON.stringify(overrides)} frame ${frame}`,
+        ).toEqual([]);
+      }
+    }
+  });
 
   test("every fish species swims into view within twenty seconds", { timeout: 30_000 }, () => {
     const wanted = new Map(

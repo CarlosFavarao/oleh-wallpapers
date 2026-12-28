@@ -8,6 +8,7 @@ import { spriteTables } from "./sprite-art";
 
 const SPACE = 32;
 const ON = 0.5;
+const PAINT_INPUTS = ["char", "fg", "bg"];
 const PARTICLE_KINDS = ["fall", "rise", "drift", "twinkle"] as const;
 const PARTICLE_HELPERS: Readonly<Record<(typeof PARTICLE_KINDS)[number], HelperName>> = {
   fall: "fallParticles",
@@ -25,7 +26,7 @@ export type LayerEnv = {
   input(node: GraphNode, name: string): string | undefined;
   isWired(node: GraphNode, name: string): boolean;
   inputRate(node: GraphNode, name: string): "frame" | "cell";
-  cellStatements(node: GraphNode): string[];
+  cellStatements(node: GraphNode, inputs: readonly string[]): string[];
 };
 
 export type LayerDraw = { readonly node: GraphNode; readonly index: number; readonly slot: number };
@@ -84,7 +85,11 @@ function maskGate(env: LayerEnv, node: GraphNode): "always" | "never" | "frame" 
 function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const gate = maskGate(env, node);
   if (gate === "never") return [];
-  const perCell = env.cellStatements(node);
+  const maskPerCell = gate === "cell" ? env.cellStatements(node, ["mask"]) : [];
+  const computed = new Set(maskPerCell);
+  const perCell = env
+    .cellStatements(node, PAINT_INPUTS)
+    .filter((statement) => !computed.has(statement));
   const hoisted: string[] = [];
   let char = String(codePointOf(rawCharInput(node, "char")));
   if (env.isWired(node, "char")) {
@@ -100,10 +105,10 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
     `grid.bg[index] = ${bg};`,
   ];
   const mask = env.input(node, "mask") ?? "1";
-  const cellBody = [
-    ...perCell,
-    ...(gate === "cell" ? block(`if (${mask} >= ${ON})`, write) : write),
-  ];
+  const cellBody =
+    gate === "cell"
+      ? [...maskPerCell, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
+      : [...perCell, ...write];
   const text = cellBody.join("\n");
   const uses = (field: string) => text.includes(`cell.${field}`);
   const setup = [
