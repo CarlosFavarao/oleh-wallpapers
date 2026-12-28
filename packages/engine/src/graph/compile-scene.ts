@@ -62,10 +62,10 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
     return emitParts(index, (part, owner) => rates(owner.id, part.rateOf) !== "cell");
   });
 
-  function cellStatements(layer: GraphNode): string[] {
+  function cellStatements(layer: GraphNode, inputs: readonly string[]): string[] {
     const needed = new Set<string>();
     const pending: { node: string; dependsOn: readonly string[] | undefined }[] = [
-      { node: layer.id, dependsOn: undefined },
+      { node: layer.id, dependsOn: inputs },
     ];
     for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
       for (const edge of graph.edges) {

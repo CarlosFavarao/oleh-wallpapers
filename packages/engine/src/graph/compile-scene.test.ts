@@ -139,6 +139,39 @@ describe("compileGraph for scene graphs", () => {
     expect(code.slice(0, code.indexOf("for (let row"))).not.toContain("cell.u");
   });
 
+  it("computes the per-cell paint of a fill only where its per-cell mask is on", () => {
+    const graph = sceneGraph(
+      {
+        cell: { type: "cell" },
+        lower: { type: "step", values: { edge: 0.5 } },
+        shade: { type: "multiply" },
+        hue: { type: "hsl", values: { s: 1, l: 0.5 } },
+        ramp: { type: "ramp" },
+        sea: { type: "fill" },
+        out: { type: "scene" },
+      },
+      [
+        ["cell.v", "lower.x"],
+        ["lower.value", "sea.mask"],
+        ["cell.u", "shade.a"],
+        ["lower.value", "shade.b"],
+        ["shade.value", "hue.h"],
+        ["hue.value", "sea.fg"],
+        ["cell.u", "ramp.t"],
+        ["ramp.value", "sea.char"],
+        ["sea.layer", "out.layer1"],
+      ],
+    );
+    const code = compileScene(graph);
+    const gate = code.indexOf("if (n1_value >= 0.5)");
+    expect(gate).toBeGreaterThan(code.indexOf("for (let column"));
+    expect(code.split("const n1_value =")).toHaveLength(2);
+    expect(code.indexOf("const n1_value =")).toBeLessThan(gate);
+    for (const paint of ["const n2_value =", "const n3_value = ctx.hsl", "const n4_value ="]) {
+      expect(code.indexOf(paint), paint).toBeGreaterThan(gate);
+    }
+  });
+
   it("emits only the helpers the scene uses", () => {
     const graph = sceneGraph(
       { label: { type: "text", values: { text: "hi" } }, out: { type: "scene" } },
