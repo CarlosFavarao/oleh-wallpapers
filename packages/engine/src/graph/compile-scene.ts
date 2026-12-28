@@ -10,7 +10,7 @@ import {
   stableTopologicalOrder,
   wireKey,
 } from "./compile-shared";
-import { block, type LayerDraw, type LayerEnv, layerCode } from "./emit-layer";
+import { block, type CellStatements, type LayerDraw, type LayerEnv, layerCode } from "./emit-layer";
 import {
   type EmitScope,
   emitNode,
@@ -24,6 +24,7 @@ import { colorLiteral } from "./literals";
 import { flatGraphRates } from "./rate";
 
 const MAX_LAYER_VISITS = 1024;
+const COLUMN_PORTS: ReadonlySet<string> = new Set(["x", "u"]);
 const LAYER_PORTS: Readonly<Record<string, readonly string[]>> = {
   scene: ["layer1", "layer2", "layer3", "layer4", "layer5", "layer6", "layer7", "layer8"],
   stack: ["a", "b", "c", "d"],
@@ -34,6 +35,7 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
   const nodeAt = (id: string): GraphNode | undefined => graph.nodes[indexById.get(id) ?? -1];
   const wires = graphWires(graph);
   const rates = flatGraphRates(graph);
+  const columnRates = flatGraphRates(graph, COLUMN_PORTS);
   const produced: Produced = new Map();
   const scope: EmitScope = { tables: [], helpers: new Set() };
   const order = stableTopologicalOrder(graph, reachableFrom(graph, scene));
@@ -62,7 +64,7 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
     return emitParts(index, (part, owner) => rates(owner.id, part.rateOf) !== "cell");
   });
 
-  function cellStatements(layer: GraphNode, inputs: readonly string[]): string[] {
+  function cellStatements(layer: GraphNode, inputs: readonly string[]): CellStatements {
     const needed = new Set<string>();
     const pending: { node: string; dependsOn: readonly string[] | undefined }[] = [
       { node: layer.id, dependsOn: inputs },
@@ -79,14 +81,17 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
         pending.push({ node: edge.from.node, dependsOn });
       }
     }
-    return order.flatMap((index) =>
-      emitParts(
-        index,
-        (part, owner) =>
-          rates(owner.id, part.rateOf) === "cell" &&
-          part.uses.some((port) => needed.has(portKey(owner.id, port))),
-      ),
-    );
+    const statements = (perColumn: boolean) =>
+      order.flatMap((index) =>
+        emitParts(
+          index,
+          (part, owner) =>
+            rates(owner.id, part.rateOf) === "cell" &&
+            (columnRates(owner.id, part.rateOf) === "cell") === perColumn &&
+            part.uses.some((port) => needed.has(portKey(owner.id, port))),
+        ),
+      );
+    return { row: statements(false), column: statements(true) };
   }
 
   const defaultFg = colorLiteral(hexColorToNumber(manifest.render.foreground));

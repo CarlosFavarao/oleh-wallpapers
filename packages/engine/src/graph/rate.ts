@@ -12,7 +12,10 @@ const CELL_RATE_PORTS: ReadonlySet<string> = new Set(["x", "y", "u", "v"]);
 
 type Source = { readonly node: string; readonly port: string; readonly input: string };
 
-export function flatGraphRates(graph: Graph): GraphRates {
+export function flatGraphRates(
+  graph: Graph,
+  varying: ReadonlySet<string> = CELL_RATE_PORTS,
+): GraphRates {
   const types = new Map(graph.nodes.map((node) => [node.id as string, node.type]));
   const incoming = new Map<string, Source[]>();
   for (const edge of graph.edges) {
@@ -46,7 +49,7 @@ export function flatGraphRates(graph: Graph): GraphRates {
     if (type === undefined) return "frame";
     const output = findOutput(type, port);
     if (output?.type === "layer") return "none";
-    if (type === "cell") return CELL_RATE_PORTS.has(port) ? "cell" : "frame";
+    if (type === "cell") return varying.has(port) ? "cell" : "frame";
     if (type === "sprite") return "cell";
     return outputRate(id, port, output?.dependsOn);
   }

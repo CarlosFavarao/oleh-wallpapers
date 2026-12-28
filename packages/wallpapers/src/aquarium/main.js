@@ -291,12 +291,15 @@ export function frame(ctx, state, grid) {
     for (let row = 0; row < rows; row++) {
       cell.y = row;
       cell.v = lastRow === 0 ? 0 : row / lastRow;
+      const n5_value = smoothstep((-0.15), 1.05, cell.v);
+      const n6_value = mixColor(n3_value, n4_value, finite(n5_value));
+      const n7_value = cell.y * 0.55;
+      const n20_value = 1 - n5_value;
+      const n21_value = n20_value * n20_value;
+      const n31_value = cell.y * 78.233;
       for (let column = 0; column < cols; column++) {
         const index = row * cols + column;
         cell.x = column;
-        const n5_value = smoothstep((-0.15), 1.05, cell.v);
-        const n6_value = mixColor(n3_value, n4_value, finite(n5_value));
-        const n7_value = cell.y * 0.55;
         const n8_value = cell.x + n7_value;
         const n11_value = n8_value * 0.045;
         const n12_value = n8_value * 0.019;
@@ -307,8 +310,6 @@ export function frame(ctx, state, grid) {
         const n17_value = Math.sin(n15_value);
         const n18_value = n16_value * n17_value;
         const n19_value = smoothstep(0.2, 0.9, n18_value);
-        const n20_value = 1 - n5_value;
-        const n21_value = n20_value * n20_value;
         const n22_value = n19_value * n21_value;
         const n23_value = n22_value * 0.35;
         const n24_value = mixColor(n6_value, 0xc6f4ff, finite(n23_value));
@@ -316,7 +317,6 @@ export function frame(ctx, state, grid) {
         const n28_value = cell.x + n27_value;
         const n29_value = Math.floor(n28_value);
         const n30_value = n29_value * 12.9898;
-        const n31_value = cell.y * 78.233;
         const n32_value = n30_value + n31_value;
         const n33_value = Math.sin(n32_value);
         const n34_value = n33_value * 43758.5453;
@@ -360,6 +360,7 @@ export function frame(ctx, state, grid) {
     for (let row = 0; row < rows; row++) {
       cell.y = row;
       cell.v = lastRow === 0 ? 0 : row / lastRow;
+      const n139_value = cell.y * 78.233;
       for (let column = 0; column < cols; column++) {
         const index = row * cols + column;
         cell.x = column;
@@ -369,7 +370,6 @@ export function frame(ctx, state, grid) {
         const n137_value = cell.v < n136_value ? 0 : 1;
         if (n137_value >= 0.5) {
           const n138_value = cell.x * 12.9898;
-          const n139_value = cell.y * 78.233;
           const n140_value = n138_value + n139_value;
           const n141_value = Math.sin(n140_value);
           const n142_value = n141_value * 43758.5453;

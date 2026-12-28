@@ -26,8 +26,15 @@ export type LayerEnv = {
   input(node: GraphNode, name: string): string | undefined;
   isWired(node: GraphNode, name: string): boolean;
   inputRate(node: GraphNode, name: string): "frame" | "cell";
-  cellStatements(node: GraphNode, inputs: readonly string[]): string[];
+  cellStatements(node: GraphNode, inputs: readonly string[]): CellStatements;
 };
+
+export type CellStatements = {
+  readonly row: readonly string[];
+  readonly column: readonly string[];
+};
+
+const NO_STATEMENTS: CellStatements = { row: [], column: [] };
 
 export type LayerDraw = { readonly node: GraphNode; readonly index: number; readonly slot: number };
 
@@ -85,11 +92,12 @@ function maskGate(env: LayerEnv, node: GraphNode): "always" | "never" | "frame" 
 function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const gate = maskGate(env, node);
   if (gate === "never") return [];
-  const maskPerCell = gate === "cell" ? env.cellStatements(node, ["mask"]) : [];
-  const computed = new Set(maskPerCell);
-  const perCell = env
-    .cellStatements(node, PAINT_INPUTS)
-    .filter((statement) => !computed.has(statement));
+  const maskPerCell = gate === "cell" ? env.cellStatements(node, ["mask"]) : NO_STATEMENTS;
+  const computed = new Set([...maskPerCell.row, ...maskPerCell.column]);
+  const paint = env.cellStatements(node, PAINT_INPUTS);
+  const notComputed = (statement: string) => !computed.has(statement);
+  const perRow = [...maskPerCell.row, ...paint.row.filter(notComputed)];
+  const perCell = paint.column.filter(notComputed);
   const hoisted: string[] = [];
   let char = String(codePointOf(rawCharInput(node, "char")));
   if (env.isWired(node, "char")) {
@@ -107,9 +115,9 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const mask = env.input(node, "mask") ?? "1";
   const cellBody =
     gate === "cell"
-      ? [...maskPerCell, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
+      ? [...maskPerCell.column, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
       : [...perCell, ...write];
-  const text = cellBody.join("\n");
+  const text = [...perRow, ...cellBody].join("\n");
   const uses = (field: string) => text.includes(`cell.${field}`);
   const setup = [
     "const cols = ctx.cols;",
@@ -127,6 +135,7 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const rows = block("for (let row = 0; row < rows; row++)", [
     ...(uses("y") ? ["cell.y = row;"] : []),
     ...(uses("v") ? ["cell.v = lastRow === 0 ? 0 : row / lastRow;"] : []),
+    ...perRow,
     ...columns,
   ]);
   const loop = [...setup, ...rows];
