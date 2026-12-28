@@ -9,7 +9,7 @@
 | Pode rodar junto com | M5-04, M5-06 |
 | Modelo sugerido | Opus (arte) |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged (#61) |
 
 ## Objetivo
 
