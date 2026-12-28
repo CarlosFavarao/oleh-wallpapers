@@ -81,4 +81,4 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M5-07-capability-spike](M5-07-capability-spike.md) | wallpapers | nada | M5-01, M5-02, M5-03 | concluído (relatório em `docs/plans/M5-07-spike.md`) |
 | [M5-04-braille](M5-04-braille.md) | wallpapers | M5-01 | M5-05, M5-06 | em andamento |
 | [M5-05-depth](M5-05-depth.md) | wallpapers | M5-01 | M5-04, M5-06 | em andamento |
-| [M5-06-clock](M5-06-clock.md) | wallpapers | M5-01 | M5-04, M5-05 | em andamento |
+| [M5-06-clock](M5-06-clock.md) | wallpapers | M5-01 | M5-04, M5-05 | merged |
