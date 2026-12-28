@@ -44,17 +44,23 @@ export function nextNodeId(graph: Graph, base: string): NodeId {
   return uniqueId(base, new Set(graph.nodes.map((node) => node.id)));
 }
 
+const SEEDED_VALUES: Partial<Record<GraphNode["type"], NonNullable<GraphNode["values"]>>> = {
+  travel: { to: 20 },
+  pingpong: { to: 20 },
+};
+
 export function addNode(
   graph: Graph,
   type: GraphNode["type"],
   position: Position,
   options: { readonly idBase?: string; readonly values?: GraphNode["values"] } = {},
 ): Graph {
+  const values = options.values ?? SEEDED_VALUES[type];
   const node: GraphNode = {
     id: nextNodeId(graph, options.idBase ?? type),
     type,
     position,
-    ...(options.values ? { values: options.values } : {}),
+    ...(values ? { values } : {}),
   };
   return { ...graph, nodes: [...graph.nodes, node] };
 }
