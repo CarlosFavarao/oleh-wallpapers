@@ -50,7 +50,7 @@ Pacote TypeScript puro, sem framework. Exporta funções e classes pequenas, tes
 - `NODE_CATALOG` descreve cada tipo de nó como dado: entradas, valores, saídas, tipos e padrões. O editor e o compilador leem dele, e a spec é a fonte das fórmulas.
 - `validateGraph(graph, manifest, spriteNames)` confere o que o schema não vê: tipos das ligações, ciclos, parâmetros, um `output`. Cada erro diz o nó e a porta.
 - `compileGraph(graph, manifest, spriteNames): Result<string, GraphError[]>` gera o `main.js` (modo célula para `output`, modo grade para `scene`). É puro e determinístico. Strings entram só por `JSON.stringify` e ids de nó não viram identificadores (ADR 0010).
-- Grafo de cena (`graphVersion: 2`, ADR 0011): uma função pura marca cada valor como por frame ou por célula; `validateGraph` recebe os nomes de sprite do pacote; o compilador gera modo grade, calcula os valores por frame uma vez por frame e expande os grupos antes de gerar.
+- Grafo de cena (`graphVersion: 2`, ADR 0011): uma função pura marca cada valor como por frame ou por célula; `validateGraph` recebe os nomes de sprite do pacote; o compilador gera modo grade, calcula os valores por frame uma vez por frame e expande os grupos antes de gerar. Nos preenchimentos, o que só depende da linha ou da coluna sai do laço de células, e a pintura só é calculada onde a máscara está ligada.
 
 ### sprite/
 
@@ -105,12 +105,12 @@ Componentes React compartilhados pelo playground e pelo app desktop.
 - `ParamsPanel`: gerado do `params` do manifest. Um controle por tipo.
 - `SpritesPanel`: importa PNG (decodificado com `createImageBitmap` e convertido por `imageToSprite`), mostra a prévia, nomeia, renomeia e apaga com desfazer, e recusa o que passa dos limites do pacote.
 - `primitives/`: botões, campos, abas e demais peças compartilhadas, sobre os tokens do tema.
-- `Library`: grade de cards com preview, importar, exportar, duplicar, remover.
+- `Library`: grade de cards com preview, importar, exportar, duplicar, remover. A miniatura é o `preview.webp` do pacote; sem ele, `render-thumbnail.ts` roda o pacote num `WallpaperHost` (o mesmo Worker do preview) numa grade 16:9 pequena, captura o quadro de 4 s com o `GlyphRenderer` numa canvas fora da tela e codifica em WebP. A miniatura de texto fica só enquanto a imagem não existe ou sem WebGL.
 - Persistência fica fora: os componentes recebem um adaptador (`LibraryStore`) que o web implementa com IndexedDB e o desktop com comandos Tauri.
 
 ## apps/web
 
-Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI (`.github/workflows/pages.yml`, base `/oleh-wallpapers/`). O Pages não manda cabeçalhos, então a CSP vai num `<meta>` inserido no build (`apps/web/csp.ts`): `connect-src 'none'`, herdada pelo Worker de blob do runtime (ADR 0007). O Monaco carrega só na primeira intenção de editar; até lá o editor mostra uma superfície estática igual. Um wallpaper de nós guarda o `graph.json` no rascunho e no `LibraryStore`, e os sprites do pacote vão junto, validados de novo com `parseSprite` ao ler do IndexedDB. O "+" oferece os modelos Nodes, Scene, Cell mode e Grid mode; cada edição no `NodeEditor` passa por `validateGraph` e `compileGraph` na thread principal (só gera texto, não executa), e o `main.js` gerado vai para o runtime como qualquer outro. O React Flow vem num chunk próprio, carregado só quando a aba Nodes abre.
+Vite + React. Monta `packages/ui` com o `LibraryStore` de IndexedDB e os wallpapers de `packages/wallpapers` pré-carregados. Build estático publicado no GitHub Pages pelo CI (`.github/workflows/pages.yml`, base `/oleh-wallpapers/`). O Pages não manda cabeçalhos, então a CSP vai num `<meta>` inserido no build (`apps/web/csp.ts`): `connect-src 'none'`, herdada pelo Worker de blob do runtime (ADR 0007). O Monaco carrega só na primeira intenção de editar; até lá o editor mostra uma superfície estática igual. Um wallpaper de nós guarda o `graph.json` no rascunho e no `LibraryStore`, e os sprites do pacote vão junto, validados de novo com `parseSprite` ao ler do IndexedDB. O "+" oferece os modelos Nodes, Scene, Cell mode e Grid mode; cada edição no `NodeEditor` passa por `validateGraph` e `compileGraph` na thread principal (só gera texto, não executa), e o `main.js` gerado vai para o runtime como qualquer outro. O React Flow vem num chunk próprio, carregado só quando a aba Nodes abre. `thumbnail-scheduler.ts` gera as miniaturas em tempo ocioso, uma por vez e com um contexto WebGL reaproveitado, de novo quando o código, o grafo ou os parâmetros salvos mudam; o export leva a miniatura gerada.
 
 ## apps/desktop
 
@@ -161,5 +161,8 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 | `desktop` | `cargo test` para `library` (zip) e `settings`; verificação manual no Windows guiada pelo checklist do marco |
 
 ## Ferramentas
+
+- `pnpm bench`: mede p50 e p95 do tempo de frame de cada wallpaper da vitrine em grade 1080p e 4K, no Edge sem janela (Playwright). Orçamento: p95 abaixo de 8 ms em 1080p.
+- `pnpm --filter @oleh-wallpapers/wallpapers thumbnails`: gera o `preview.webp` dos wallpapers do repositório que mudaram (`--all` gera todos); `previews.json` guarda a impressão digital do conteúdo, e um teste falha se uma miniatura ficou para trás.
 
 pnpm workspaces · TypeScript strict · Vite · Vitest · Biome (lint + format) · Rust stable MSVC · clippy com `-D warnings` · lefthook + commitlint · GitHub Actions (`ubuntu-latest` para TS, `windows-latest` para build do Tauri).
