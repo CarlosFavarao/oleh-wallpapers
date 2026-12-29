@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #62 · `feat(wallpapers): add the lava lamp scene` |
-| **Em andamento** | M5-10 (Aquário, em review) e M5-11 (bloom, rebase antes do PR) |
+| **Último PR mergeado** | #63 · `feat(renderer): add a wide multi-scale bloom to the glow pass` |
+| **Em andamento** | M5-10 (Aquário, em review) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Integrar a terceira onda; depois o fechamento do M5 |
 | **Bloqueios** | nenhum |
@@ -252,7 +252,7 @@ Como usar:
 
 - [x] Benchmark reproduzível: script que mede tempo de frame p50/p95 de cada wallpaper em grade 1080p e 4K (`pnpm bench`, #55)
 - [ ] Orçamento: p95 abaixo de 8 ms em 1080p para todos os wallpapers da vitrine, medido no PC do operador. Primeira medida (M5-02, máquina carregada): o Aquário fica em 11 a 12 ms; M5-10 resolve
-- [ ] Brilho com halo largo: bloom em várias escalas no renderer (M5-11)
+- [x] Brilho com halo largo: bloom em várias escalas no renderer (#63)
 - [ ] Resultado registrado em `docs/benchmarks.md` com máquina, método e números
 - [x] Página inicial volta a Lighthouse mobile ≥ 97 e desktop ≥ 98 (dívida do M4: TBT do bundle e CLS do rodapé da galeria). No site publicado depois do #56, mediana de 3: mobile 100 (97 a 100), desktop 100, CLS 0,0025. Depois do M5-01 (#57): mobile 100 (99 a 100), desktop 100, CLS 0,0025
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-28 | M5-11 integrado (#63): halo largo em várias escalas no renderer, sem mudar a API. A primeira rodada passava em todos os testes, mas era invisível nas cenas (diferença média de 0,7 por canal no Lighthouse): um teto absoluto baixo cortava justamente as luzes isoladas. Na segunda, a atenuação passou a depender da densidade local de luz, lida do nível mais grosso da cadeia; a lanterna do Lighthouse e o poste do Night Rain ganharam halo de 3 a 6 células, e texto claro denso foi de 46% para 50% de pixels brancos. +0,14 ms de GPU em 1080p; 4K ficou sem medida limpa por disputa de GPU. O teste do halo largo dá os mesmos valores na RX 580 e no SwiftShader. A lava da Lâmpada, de claridade média, fica abaixo do limiar; o brilho dela vem da poça no `bg`. |
 | 2026-12-28 | M5-08 integrado (#62): Lâmpada de lava, cena original em modo grade (cera por isosuperfície de metaball com sombreamento pela normal do campo, empuxo simples com passo fixo e aquecimento no `setup`, vidro composto à mão, sala com janela, lua, cidade e luar na mesa), p95 de 3,1 ms em 1080p. Duas rodadas de arte: a sala passou na primeira; a lâmpada parecia disco octogonal listrado com uma linha branca atravessando o vidro. O review apertou dois testes de imagem frouxos. Achado: o gerador de miniaturas captura por tempo de relógio, então o `preview.webp` muda um pouco a cada execução (o teste de "em dia" usa a impressão digital e não quebra). M5-11 aprovado no review, com o halo largo refeito numa segunda rodada por estar invisível nas cenas. M5-10 cortou o Aquário pela metade no compilador (máscara antes da pintura, valores por linha e por coluna fora do laço de células), em review. |
 | 2026-12-28 | M5-05 integrado (#61): Night Rain (poste com cone de luz, cidade em duas camadas, rua molhada que reflete, 4 camadas de chuva que caem cada uma até o próprio chão) e Starfield (rampa `.` `+` `*` `@`, rastros radiais célula a célula com `˙ · .`, três faixas de profundidade, fonte 12 porque em 8 a estrela some). Starfield precisou de duas rodadas de arte: a primeira não lia como ASCII e os rastros viravam faixas de scanline. Fim da segunda onda; M5-08 despachado. |
 | 2026-12-28 | M5-09 integrado (#60): importar um `.oleh` abre o importado e tira o Undo pendente, nos quatro caminhos (novo, renomeado, Replace, Keep both); o editor cria Travel e Pingpong com `to: 20`. O review pediu teste para três caminhos de import sem cobertura; a segunda rodada (só testes e um objeto de opções no `useLibrary`) foi conferida pelo orquestrador sem novo review. `package-zip-limit` estoura 5 s sob carga porque o `import()` dinâmico conta no tempo do teste: mover para `beforeAll` no próximo brief de engine. M5-05: o review achou a chuva inclinada contra o movimento e a névoa contra o vento (só com vento forte, fora das capturas padrão), e o quadro 0 do Starfield meio vazio; corrigidos, em re-review. |

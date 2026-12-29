@@ -89,7 +89,7 @@ Dois lados que conversam por `postMessage`. O protocolo é uma união discrimina
 - **Texturas de dados:** a cada frame, os `chars` viram índices de slot (Uint16) e sobem junto com `fg` e `bg` como texturas do tamanho da grade (`R16UI`, `RGBA8`, `RGBA8`).
 - **Shader:** um triângulo que cobre a tela. O fragment shader descobre a célula do pixel, lê o slot e as cores e amostra o atlas. Fundo e frente se misturam pela cobertura do glyph.
 - Calcula `cols`, `rows` e `aspect` a partir do tamanho do canvas, do `devicePixelRatio` e da `fontSize` (ou `cols` fixo). A grade cobre o canvas inteiro: o tamanho da célula é fracionário, e cada célula começa em um pixel inteiro.
-- **Brilho** (`render.glow > 0`, ADR 0011): a grade é desenhada numa textura, os pixels de caractere claros são extraídos, desfocados em meia resolução em duas passadas e somados à imagem. Com `glow: 0` o pipeline é o de antes.
+- **Brilho** (`render.glow > 0`, ADR 0011): a grade é desenhada numa textura e os pixels de caractere claros são extraídos. Duas contribuições são somadas à imagem: o halo curto, desfocado em meia resolução em duas passadas com amostras lineares, e o halo largo, uma cadeia de reduções (limiar com joelho suave em 1/4, soma dos níveis de 1/16 para baixo com pesos que caem com a escala). O nível mais grosso da cadeia mede a densidade de luz em volta e atenua o halo largo em texto claro denso, para ele não virar véu. Com `glow: 0` o pipeline é o de antes.
 - Recria os recursos quando o contexto WebGL é perdido e restaurado, porque um wallpaper fica aberto por dias.
 - `dispose` libera o contexto na hora, sem esperar o GC. Um renderer novo no mesmo canvas pede a restauração e desenha quando o contexto volta.
 
