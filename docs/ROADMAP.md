@@ -13,8 +13,8 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M5 · Vitrine (planejamento) |
-| **Último PR mergeado** | #61 · `feat(wallpapers): add the night rain and starfield` |
-| **Em andamento** | Terceira onda: M5-08 (Lâmpada de lava), M5-10 (Aquário) e M5-11 (bloom) |
+| **Último PR mergeado** | #62 · `feat(wallpapers): add the lava lamp scene` |
+| **Em andamento** | M5-10 (Aquário, em review) e M5-11 (bloom, rebase antes do PR) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
 | **Próximo passo** | Integrar a terceira onda; depois o fechamento do M5 |
 | **Bloqueios** | nenhum |
@@ -246,7 +246,7 @@ Como usar:
 - [x] Starfield com profundidade (modo grade) (#61)
 - [x] Ondas / campo de fluxo com braille (modo célula): Braille Flow Field (#59)
 - [x] Relógio grande em ASCII (modo grade, usa `Date`) (#58)
-- [ ] Cena original no nível de detalhe das referências (ASCII Lab). Não é port: o objetivo é que a API permita fazer arte semelhante (operador, 2026-12-27). Um spike aponta o que falta antes
+- [x] Cena original no nível de detalhe das referências (ASCII Lab): Lâmpada de lava (#62); a comparação lado a lado fica para o roteiro do fechamento. Não é port: o objetivo é que a API permita fazer arte semelhante (operador, 2026-12-27). Um spike aponta o que falta antes
 
 ### Performance
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-28 | M5-08 integrado (#62): Lâmpada de lava, cena original em modo grade (cera por isosuperfície de metaball com sombreamento pela normal do campo, empuxo simples com passo fixo e aquecimento no `setup`, vidro composto à mão, sala com janela, lua, cidade e luar na mesa), p95 de 3,1 ms em 1080p. Duas rodadas de arte: a sala passou na primeira; a lâmpada parecia disco octogonal listrado com uma linha branca atravessando o vidro. O review apertou dois testes de imagem frouxos. Achado: o gerador de miniaturas captura por tempo de relógio, então o `preview.webp` muda um pouco a cada execução (o teste de "em dia" usa a impressão digital e não quebra). M5-11 aprovado no review, com o halo largo refeito numa segunda rodada por estar invisível nas cenas. M5-10 cortou o Aquário pela metade no compilador (máscara antes da pintura, valores por linha e por coluna fora do laço de células), em review. |
 | 2026-12-28 | M5-05 integrado (#61): Night Rain (poste com cone de luz, cidade em duas camadas, rua molhada que reflete, 4 camadas de chuva que caem cada uma até o próprio chão) e Starfield (rampa `.` `+` `*` `@`, rastros radiais célula a célula com `˙ · .`, três faixas de profundidade, fonte 12 porque em 8 a estrela some). Starfield precisou de duas rodadas de arte: a primeira não lia como ASCII e os rastros viravam faixas de scanline. Fim da segunda onda; M5-08 despachado. |
 | 2026-12-28 | M5-09 integrado (#60): importar um `.oleh` abre o importado e tira o Undo pendente, nos quatro caminhos (novo, renomeado, Replace, Keep both); o editor cria Travel e Pingpong com `to: 20`. O review pediu teste para três caminhos de import sem cobertura; a segunda rodada (só testes e um objeto de opções no `useLibrary`) foi conferida pelo orquestrador sem novo review. `package-zip-limit` estoura 5 s sob carga porque o `import()` dinâmico conta no tempo do teste: mover para `beforeAll` no próximo brief de engine. M5-05: o review achou a chuva inclinada contra o movimento e a névoa contra o vento (só com vento forte, fora das capturas padrão), e o quadro 0 do Starfield meio vazio; corrigidos, em re-review. |
 | 2026-12-28 | M5-04 integrado (#59): Braille Plasma (limiar com dither Bayer, gradiente vira densidade de pontos) e Braille Flow Field (correntes em linhas de pontos com faíscas), p95 de 3,7 e 4,3 ms em 1080p com a máquina livre. Arte aprovada na primeira rodada. O review confirmou que calcular tabelas em `cell.index === 0` e guardar no `state` segue a spec, e derrubou os testes: 8 de 9 mutações sobreviviam; no re-review, todas as do tipo pedido caíram. Briefs da terceira onda escritos (M5-08 a M5-11). M5-09 parou com BLOCKED certo: o `graph.json` não grava os padrões, então mudar o `To` do Pingpong no catálogo mudaria grafos salvos. Decisão: catálogo e spec ficam, e o editor grava valores visíveis ao criar Pingpong e Travel. |
