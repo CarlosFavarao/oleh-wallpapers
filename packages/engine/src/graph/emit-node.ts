@@ -7,14 +7,20 @@ import type { GradientStop, GraphNode } from "./graph";
 import { arrayLiteral, colorLiteral, numberLiteral, stringLiteral } from "./literals";
 import { spriteTables } from "./sprite-art";
 
+export type Declaration = { readonly name: string; readonly expression: string };
+
+export function renderDeclaration({ name, expression }: Declaration): string {
+  return `const ${name} = ${expression};`;
+}
+
 export type StatementPart = {
   readonly rateOf: string;
   readonly uses: readonly string[];
-  readonly statements: readonly string[];
+  readonly statements: readonly Declaration[];
 };
 
 export type NodeCode = {
-  readonly statements: readonly string[];
+  readonly statements: readonly Declaration[];
   readonly outputs: Readonly<Record<string, string>>;
   readonly parts?: readonly StatementPart[];
 };
@@ -169,7 +175,7 @@ export function numberValue(node: GraphNode, name: string): number {
 }
 
 function declare(name: string, expression: string): NodeCode {
-  return { statements: [`const ${name} = ${expression};`], outputs: { value: name } };
+  return { statements: [{ name, expression }], outputs: { value: name } };
 }
 
 function paramCode(
@@ -214,8 +220,11 @@ function spriteCode(
   const char = `${prefix}_char`;
   return {
     statements: [
-      `const ${char} = glyphAt(${source}, cell.x - Math.floor(${input("x")}), cell.y - Math.floor(${input("y")}));`,
-      `const ${prefix}_mask = ${char} === " " ? 0 : 1;`,
+      {
+        name: char,
+        expression: `glyphAt(${source}, cell.x - Math.floor(${input("x")}), cell.y - Math.floor(${input("y")}))`,
+      },
+      { name: `${prefix}_mask`, expression: `${char} === " " ? 0 : 1` },
     ],
     outputs: { char, mask: `${prefix}_mask` },
   };
@@ -256,14 +265,19 @@ function travelCode(prefix: string, input: Input, bounce: boolean): NodeCode {
   const progress = `${prefix}_progress`;
   const shape = bounce ? `1 - Math.abs(2 * ${progress} - 1)` : progress;
   const cycle = [
-    `const ${prefix}_cycle = ctx.time / ${period} + ${phase};`,
-    `const ${progress} = ${prefix}_cycle - Math.floor(${prefix}_cycle);`,
+    { name: `${prefix}_cycle`, expression: `ctx.time / ${period} + ${phase}` },
+    { name: progress, expression: `${prefix}_cycle - Math.floor(${prefix}_cycle)` },
   ];
   const value = [
-    `const ${prefix}_value = ${period} === 0 ? ${from} : ${from} + (${to} - ${from}) * (${shape});`,
+    {
+      name: `${prefix}_value`,
+      expression: `${period} === 0 ? ${from} : ${from} + (${to} - ${from}) * (${shape})`,
+    },
   ];
   if (!bounce) return { statements: [...cycle, ...value], outputs: { value: `${prefix}_value` } };
-  const back = [`const ${prefix}_back = ${period} !== 0 && ${progress} >= 0.5 ? 1 : 0;`];
+  const back = [
+    { name: `${prefix}_back`, expression: `${period} !== 0 && ${progress} >= 0.5 ? 1 : 0` },
+  ];
   const parts: StatementPart[] = [
     { rateOf: "back", uses: ["back", "value"], statements: cycle },
     { rateOf: "value", uses: ["value"], statements: value },
@@ -284,12 +298,16 @@ function wanderCode(node: GraphNode, prefix: string, input: Input, scope: EmitSc
     {
       rateOf: "x",
       uses: ["x"],
-      statements: [`const ${prefix}_x = ${input("x")} + ${offset(0)} * ${input("radius")};`],
+      statements: [
+        { name: `${prefix}_x`, expression: `${input("x")} + ${offset(0)} * ${input("radius")}` },
+      ],
     },
     {
       rateOf: "y",
       uses: ["y"],
-      statements: [`const ${prefix}_y = ${input("y")} + ${offset(7)} * ${input("radius")};`],
+      statements: [
+        { name: `${prefix}_y`, expression: `${input("y")} + ${offset(7)} * ${input("radius")}` },
+      ],
     },
   ];
   return {

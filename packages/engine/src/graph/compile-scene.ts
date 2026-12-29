@@ -15,6 +15,7 @@ import {
   type EmitScope,
   emitNode,
   isLayerNodeType,
+  renderDeclaration,
   type StatementPart,
   statementParts,
 } from "./emit-node";
@@ -136,7 +137,7 @@ export function compileScene(graph: Graph, manifest: Manifest, scene: GraphNode)
   expand(scene);
 
   const layerLines = draws.flatMap((draw) => layerCode(env, draw));
-  const lines = [...frameValues, ...layerLines];
+  const lines = [...frameValues.map(renderDeclaration), ...layerLines];
   const sections = [
     renderHelpers(scope.helpers).join("\n\n"),
     [...new Set(scope.tables)].join("\n"),

@@ -11,7 +11,7 @@ import {
   stableTopologicalOrder,
   wireKey,
 } from "./compile-shared";
-import { type EmitScope, emitNode } from "./emit-node";
+import { type EmitScope, emitNode, renderDeclaration } from "./emit-node";
 import { renderHelpers } from "./generated-helpers";
 import type { Graph, GraphError } from "./graph";
 
@@ -48,7 +48,7 @@ function compileCells(graph: Graph, manifest: Manifest): string {
       isWired: (name) => wires.has(wireKey(node.id, name)),
     });
     produced.set(node.id, code.outputs);
-    body.push(...code.statements);
+    body.push(...code.statements.map(renderDeclaration));
   }
 
   const sections = [
