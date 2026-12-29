@@ -1,6 +1,12 @@
 import { NODE_CATALOG, SPRITE_NAME_PATTERN } from "./catalog";
 import { CompileFailure } from "./compile-shared";
-import { type EmitScope, numberValue, textValue } from "./emit-node";
+import {
+  type Declaration,
+  type EmitScope,
+  numberValue,
+  renderDeclaration,
+  textValue,
+} from "./emit-node";
 import type { HelperName } from "./generated-helpers";
 import type { GraphNode } from "./graph";
 import { arrayLiteral, numberLiteral, stringLiteral } from "./literals";
@@ -30,13 +36,12 @@ export type LayerEnv = {
 };
 
 export type CellStatements = {
-  readonly row: readonly string[];
-  readonly column: readonly string[];
-  readonly cell: readonly string[];
+  readonly row: readonly Declaration[];
+  readonly column: readonly Declaration[];
+  readonly cell: readonly Declaration[];
 };
 
 const NO_STATEMENTS: CellStatements = { row: [], column: [], cell: [] };
-const DECLARATION = /^const (\w+) = /;
 
 export type LayerDraw = { readonly node: GraphNode; readonly index: number; readonly slot: number };
 
@@ -100,20 +105,21 @@ function columnSetters(lines: readonly string[]): string[] {
 }
 
 function cachedPerColumn(
-  perColumn: readonly string[],
+  perColumn: readonly Declaration[],
   cellBody: readonly string[],
 ): { readonly pass: string[]; readonly loads: string[] } {
   const cellText = cellBody.join("\n");
   const names = perColumn
-    .flatMap((statement) => DECLARATION.exec(statement)?.[1] ?? [])
+    .map((declaration) => declaration.name)
     .filter((name) => new RegExp(`\\b${name}\\b`).test(cellText));
   if (names.length === 0) return { pass: [], loads: [] };
+  const statements = perColumn.map(renderDeclaration);
   return {
     pass: [
       ...names.map((name) => `const ${name}_columns = new Array(cols);`),
       ...block("for (let column = 0; column < cols; column++)", [
-        ...columnSetters(perColumn),
-        ...perColumn,
+        ...columnSetters(statements),
+        ...statements,
         ...names.map((name) => `${name}_columns[column] = ${name};`),
       ]),
     ],
@@ -125,17 +131,22 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const gate = maskGate(env, node);
   if (gate === "never") return [];
   const maskPerCell = gate === "cell" ? env.cellStatements(node, ["mask"]) : NO_STATEMENTS;
-  const computed = new Set([...maskPerCell.row, ...maskPerCell.column, ...maskPerCell.cell]);
+  const computed = new Set(
+    [...maskPerCell.row, ...maskPerCell.column, ...maskPerCell.cell].map(({ name }) => name),
+  );
   const paint = env.cellStatements(node, PAINT_INPUTS);
-  const notComputed = (statement: string) => !computed.has(statement);
+  const notComputed = ({ name }: Declaration) => !computed.has(name);
   const perRow = [...maskPerCell.row, ...paint.row.filter(notComputed)];
   const perColumn = [...maskPerCell.column, ...paint.column.filter(notComputed)];
   const perCell = paint.cell.filter(notComputed);
-  const hoisted: string[] = [];
+  const hoisted: Declaration[] = [];
   let char = String(codePointOf(rawCharInput(node, "char")));
   if (env.isWired(node, "char")) {
     char = `d${slot}_char`;
-    const declaration = `const ${char} = ${env.input(node, "char")}.codePointAt(0) ?? ${SPACE};`;
+    const declaration = {
+      name: char,
+      expression: `${env.input(node, "char")}.codePointAt(0) ?? ${SPACE}`,
+    };
     (env.inputRate(node, "char") === "frame" ? hoisted : perCell).push(declaration);
   }
   const fg = env.input(node, "fg") ?? env.defaultFg;
@@ -148,11 +159,15 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const mask = env.input(node, "mask") ?? "1";
   const cellBody =
     gate === "cell"
-      ? [...maskPerCell.cell, ...block(`if (${mask} >= ${ON})`, [...perCell, ...write])]
-      : [...perCell, ...write];
+      ? [
+          ...maskPerCell.cell.map(renderDeclaration),
+          ...block(`if (${mask} >= ${ON})`, [...perCell.map(renderDeclaration), ...write]),
+        ]
+      : [...perCell.map(renderDeclaration), ...write];
   const cached = cachedPerColumn(perColumn, cellBody);
   const cells = [...cached.loads, ...cellBody];
-  const text = [...perRow, ...cached.pass, ...cells].join("\n");
+  const rowStatements = perRow.map(renderDeclaration);
+  const text = [...rowStatements, ...cached.pass, ...cells].join("\n");
   const uses = (field: string) => text.includes(`cell.${field}`);
   const setup = [
     "const cols = ctx.cols;",
@@ -169,12 +184,12 @@ function fillCode(env: LayerEnv, { node, slot }: LayerDraw): string[] {
   const rows = block("for (let row = 0; row < rows; row++)", [
     ...(uses("y") ? ["cell.y = row;"] : []),
     ...(uses("v") ? ["cell.v = lastRow === 0 ? 0 : row / lastRow;"] : []),
-    ...perRow,
+    ...rowStatements,
     ...columns,
   ]);
   const loop = [...setup, ...cached.pass, ...rows];
   return block("", [
-    ...hoisted,
+    ...hoisted.map(renderDeclaration),
     ...(gate === "frame" ? block(`if (${mask} >= ${ON})`, loop) : loop),
   ]);
 }
