@@ -12,13 +12,13 @@ Como usar:
 
 | | |
 | --- | --- |
-| **Marco** | M5 · Vitrine (planejamento) |
+| **Marco** | M6 · Desktop MVP (o fechamento do M5 espera o roteiro e o benchmark do operador) |
 | **Último PR mergeado** | #64 · `refactor(engine): carry declared names in emitted node statements` |
-| **Em andamento** | Fechamento do M5: roteiro do Windows e benchmark no PC do operador |
+| **Em andamento** | Primeira onda do M6: M6-01 (spike do underlay), M6-02 (Studio), M6-03 (library), M6-06 (escala) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Operador responde o roteiro do M5 (`docs/plans/M5.md`) e manda o benchmark; depois `docs/benchmarks.md` e o plano do M6 |
+| **Próximo passo** | Integrar a primeira onda e escrever o M6-04 com o resultado do spike. Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-28 |
+| **Atualizado em** | 2026-12-31 |
 
 ## Visão dos marcos
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-31 | M6 começou enquanto o roteiro do M5 espera o operador, que mandou seguir e testar o que fosse preciso. Plano em `docs/plans/M6.md`: seis PRs. Decisões: o spike do underlay roda nesta máquina, que é o Windows do operador, com prova por `WindowFromPoint`, hierarquia de janelas e captura de tela; reiniciar o Explorer fica para o roteiro. O spike também prova que um Worker na janela de wallpaper não alcança a rede nem o IPC do Tauri, porque a CSP precisa liberar o IPC para a página e o Worker herda a CSP. A tela do playground vira o `Studio` em `packages/ui`, num PR que só move código, para o desktop montar a mesma interface. No disco, cada wallpaper é o próprio `.oleh` mais um `entry.json`, e o Rust confere id e zip antes de gravar e de entregar. |
 | 2026-12-28 | M5-10 integrado (#64): o compilador de cena calcula a pintura de um preenchimento só onde a máscara está ligada e tira do laço de células o que só depende da linha ou da coluna. O Aquário foi de cerca de 12 ms para 7,2 a 8,0 ms de p95 em 1080p, com a máquina carregada; o grafo e a imagem são os mesmos. O review comparou 6300 grafos aleatórios entre o compilador antigo e o novo, sem nenhuma diferença. Um quadro de referência do Aquário (`aquarium-reference-frame.txt`) trava a equivalência: quando o `graph.json` mudar de propósito, o fixture e o teste dele são apagados, não regenerados. A terceira onda está completa. A simulação do roteiro no site publicado corrigiu três passos (2, 3 e 13). |
 | 2026-12-28 | M5-11 integrado (#63): halo largo em várias escalas no renderer, sem mudar a API. A primeira rodada passava em todos os testes, mas era invisível nas cenas (diferença média de 0,7 por canal no Lighthouse): um teto absoluto baixo cortava justamente as luzes isoladas. Na segunda, a atenuação passou a depender da densidade local de luz, lida do nível mais grosso da cadeia; a lanterna do Lighthouse e o poste do Night Rain ganharam halo de 3 a 6 células, e texto claro denso foi de 46% para 50% de pixels brancos. +0,14 ms de GPU em 1080p; 4K ficou sem medida limpa por disputa de GPU. O teste do halo largo dá os mesmos valores na RX 580 e no SwiftShader. A lava da Lâmpada, de claridade média, fica abaixo do limiar; o brilho dela vem da poça no `bg`. |
 | 2026-12-28 | M5-08 integrado (#62): Lâmpada de lava, cena original em modo grade (cera por isosuperfície de metaball com sombreamento pela normal do campo, empuxo simples com passo fixo e aquecimento no `setup`, vidro composto à mão, sala com janela, lua, cidade e luar na mesa), p95 de 3,1 ms em 1080p. Duas rodadas de arte: a sala passou na primeira; a lâmpada parecia disco octogonal listrado com uma linha branca atravessando o vidro. O review apertou dois testes de imagem frouxos. Achado: o gerador de miniaturas captura por tempo de relógio, então o `preview.webp` muda um pouco a cada execução (o teste de "em dia" usa a impressão digital e não quebra). M5-11 aprovado no review, com o halo largo refeito numa segunda rodada por estar invisível nas cenas. M5-10 cortou o Aquário pela metade no compilador (máscara antes da pintura, valores por linha e por coluna fora do laço de células), em review. |
