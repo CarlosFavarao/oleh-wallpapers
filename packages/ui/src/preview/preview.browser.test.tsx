@@ -1,4 +1,11 @@
-import { type Manifest, parseManifest, parseSprite, type Sprite } from "@oleh-wallpapers/engine";
+import {
+  GlyphRenderer,
+  type Manifest,
+  parseManifest,
+  parseSprite,
+  type Sprite,
+  WallpaperHost,
+} from "@oleh-wallpapers/engine";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Preview, type PreviewProps } from "./preview";
@@ -303,4 +310,121 @@ test("hands the sprites to the wallpaper and restarts when they change", async (
   await vi.waitFor(() => expect(seen.some(([r = 0, , b = 0]) => b > 200 && r < 50)).toBe(true), {
     timeout: 5000,
   });
+});
+
+function stubDevicePixelRatio(initial: number) {
+  let ratio = initial;
+  const listeners = new Map<() => void, () => void>();
+  vi.spyOn(window, "devicePixelRatio", "get").mockImplementation(() => ratio);
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    () =>
+      ({
+        addEventListener: (_type: string, listener: () => void) => {
+          listeners.set(listener, () => {
+            listeners.delete(listener);
+            listener();
+          });
+        },
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+      }) as unknown as MediaQueryList,
+  );
+  return (next: number) => {
+    ratio = next;
+    for (const fire of [...listeners.values()]) fire();
+  };
+}
+
+function withoutDevicePixelBoxes(): () => void {
+  const descriptor = Object.getOwnPropertyDescriptor(
+    ResizeObserverEntry.prototype,
+    "devicePixelContentBoxSize",
+  );
+  if (!descriptor) throw new Error("expected device pixel boxes in this browser");
+  Reflect.deleteProperty(ResizeObserverEntry.prototype, "devicePixelContentBoxSize");
+  return () =>
+    Object.defineProperty(ResizeObserverEntry.prototype, "devicePixelContentBoxSize", descriptor);
+}
+
+test("observes the canvas in device pixels when the browser can", () => {
+  const observe = vi.spyOn(ResizeObserver.prototype, "observe");
+  renderPreview();
+  expect(observe).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), {
+    box: "device-pixel-content-box",
+  });
+});
+
+async function settledPreview() {
+  const rendererResize = vi.spyOn(GlyphRenderer.prototype, "resize");
+  const hostResize = vi.spyOn(WallpaperHost.prototype, "resize");
+  const onStatus = vi.fn();
+  const view = renderPreview({ onStatus });
+  const canvas = canvasOf(view.container);
+  await vi.waitFor(
+    () => expect(onStatus.mock.calls.some(([status]) => status.state === "running")).toBe(true),
+    { timeout: 5000 },
+  );
+  const layoutBefore = rendererResize.mock.results.at(-1)?.value;
+  rendererResize.mockClear();
+  hostResize.mockClear();
+  return { canvas, rendererResize, hostResize, layoutBefore };
+}
+
+const nextFrames = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+test("without device pixel boxes each scale change resizes the renderer and the host once", async () => {
+  const restore = withoutDevicePixelBoxes();
+  try {
+    const changeScale = stubDevicePixelRatio(1);
+    const { canvas, rendererResize, hostResize, layoutBefore } = await settledPreview();
+    expect(canvas.width).toBe(FRAME.width);
+
+    changeScale(2);
+    await vi.waitFor(() => expect(canvas.width).toBe(FRAME.width * 2));
+    expect(canvas.height).toBe(FRAME.height * 2);
+    expect(rendererResize).toHaveBeenCalledTimes(1);
+    expect(hostResize).toHaveBeenCalledTimes(1);
+    expect(rendererResize.mock.calls[0]?.[0].devicePixelRatio).toBe(2);
+    const layoutAfter = rendererResize.mock.results[0]?.value;
+    expect(layoutAfter.cellWidth).toBe(layoutBefore.cellWidth * 2);
+    expect(layoutAfter.cellHeight).toBe(layoutBefore.cellHeight * 2);
+    expect(layoutAfter.cols).toBe(layoutBefore.cols);
+
+    changeScale(1.5);
+    await vi.waitFor(() => expect(canvas.width).toBe(FRAME.width * 1.5));
+    expect(rendererResize).toHaveBeenCalledTimes(2);
+    expect(hostResize).toHaveBeenCalledTimes(2);
+    expect(rendererResize.mock.calls[1]?.[0].devicePixelRatio).toBe(1.5);
+  } finally {
+    restore();
+  }
+});
+
+test("a scale notification that changes nothing does not resize again", async () => {
+  const restore = withoutDevicePixelBoxes();
+  try {
+    const changeScale = stubDevicePixelRatio(1);
+    const { hostResize } = await settledPreview();
+    changeScale(1);
+    expect(hostResize).not.toHaveBeenCalled();
+  } finally {
+    restore();
+  }
+});
+
+test("with device pixel boxes a scale change that keeps the pixel size resizes once", async () => {
+  const changeScale = stubDevicePixelRatio(1);
+  const { rendererResize, hostResize, layoutBefore } = await settledPreview();
+
+  changeScale(2);
+  await vi.waitFor(() => expect(hostResize).toHaveBeenCalledTimes(1));
+  await nextFrames();
+  expect(rendererResize).toHaveBeenCalledTimes(1);
+  expect(hostResize).toHaveBeenCalledTimes(1);
+  expect(rendererResize.mock.calls[0]?.[0].devicePixelRatio).toBe(2);
+  const layoutAfter = rendererResize.mock.results[0]?.value;
+  expect(layoutAfter.cellWidth / layoutBefore.cellWidth).toBeCloseTo(2, 1);
+  expect(layoutAfter.cellHeight / layoutBefore.cellHeight).toBeCloseTo(2, 1);
 });

@@ -1,6 +1,7 @@
 import { GlyphRenderer, type Manifest, type Sprite, WallpaperHost } from "@oleh-wallpapers/engine";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Callout } from "../primitives";
+import { measurePixelSize, type PixelSize, watchPixelSize } from "./pixel-size";
 import styles from "./preview.module.css";
 import { describeProblem, INITIAL_OUTPUT, previewReducer } from "./preview-state";
 
@@ -67,20 +68,14 @@ export function Preview({
 
     let renderer: GlyphRenderer | null = null;
     let nextHost: WallpaperHost | null = null;
-    let observer: ResizeObserver | null = null;
+    let stopWatching: (() => void) | null = null;
     try {
       const created = new GlyphRenderer(canvas);
       renderer = created;
-      const resize = (width: number, height: number) =>
-        created.resize({
-          width,
-          height,
-          devicePixelRatio: window.devicePixelRatio,
-          render: manifest.render,
-        });
+      const resize = (size: PixelSize) => created.resize({ ...size, render: manifest.render });
 
-      const ratio = window.devicePixelRatio;
-      const layout = resize(canvas.clientWidth * ratio, canvas.clientHeight * ratio);
+      const initial = measurePixelSize(canvas);
+      const layout = resize(initial);
       gridRef.current = { cols: layout.cols, rows: layout.rows };
 
       const createdHost = new WallpaperHost({
@@ -100,16 +95,13 @@ export function Preview({
       });
       nextHost = createdHost;
 
-      observer = new ResizeObserver(([resized]) => {
-        if (!resized) return;
-        const scale = window.devicePixelRatio;
-        const next = resize(resized.contentRect.width * scale, resized.contentRect.height * scale);
+      stopWatching = watchPixelSize(canvas, initial, (size) => {
+        const next = resize(size);
         createdHost.resize(next);
         gridRef.current = { cols: next.cols, rows: next.rows };
       });
-      observer.observe(canvas);
     } catch (error) {
-      observer?.disconnect();
+      stopWatching?.();
       nextHost?.dispose();
       renderer?.dispose();
       const message = error instanceof Error ? error.message : String(error);
@@ -119,7 +111,7 @@ export function Preview({
     setHost(nextHost);
 
     return () => {
-      observer?.disconnect();
+      stopWatching?.();
       nextHost?.dispose();
       renderer?.dispose();
       setHost(null);
