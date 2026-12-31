@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "wallpaper",
+  "description": "Capability for the wallpaper windows: no app commands and no plugins",
+  "windows": ["wallpaper-*"],
+  "permissions": []
+}
