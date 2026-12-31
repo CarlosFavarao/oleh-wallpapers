@@ -9,7 +9,7 @@
 | Pode rodar junto com | M6-02, M6-03, M6-06 |
 | Modelo sugerido | Opus |
 | Skills | padrão |
-| Status | em andamento |
+| Status | concluído (relatório em `docs/plans/M6-01-spike.md`) |
 
 ## Objetivo
 

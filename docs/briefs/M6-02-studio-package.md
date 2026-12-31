@@ -9,7 +9,7 @@
 | Pode rodar junto com | M6-01, M6-03, M6-06 |
 | Modelo sugerido | Sonnet |
 | Skills | padrão (não muda tela) |
-| Status | em andamento |
+| Status | merged (#65) |
 
 ## Objetivo
 

@@ -13,10 +13,10 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M6 · Desktop MVP (o fechamento do M5 espera o roteiro e o benchmark do operador) |
-| **Último PR mergeado** | #64 · `refactor(engine): carry declared names in emitted node statements` |
-| **Em andamento** | Primeira onda do M6: M6-01 (spike do underlay), M6-02 (Studio), M6-03 (library), M6-06 (escala) |
+| **Último PR mergeado** | #67 · `feat(tauri): store wallpapers in the app data folder` |
+| **Em andamento** | M6-04 (módulo `underlay` próprio) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | Integrar a primeira onda e escrever o M6-04 com o resultado do spike. Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
+| **Próximo passo** | M6-04, depois M6-05 (janela de wallpaper) e M6-07 (gerenciamento), em fila. Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2026-12-31 |
 
@@ -270,21 +270,21 @@ Como usar:
 
 ### Spike
 
-- [ ] Spike do underlay com `tauri-plugin-desktop-underlay` no Windows do operador: janela atrás dos ícones, ícones clicáveis, sobrevive a Win+D
-- [ ] Decisão registrada: plugin ou implementação própria (atualizar ADR 0005)
+- [x] Spike do underlay com `tauri-plugin-desktop-underlay` no Windows do operador: janela atrás dos ícones, ícones clicáveis, sobrevive a Win+D (`docs/plans/M6-01-spike.md`; reiniciar o Explorer fica para o roteiro)
+- [x] Decisão registrada: implementação própria (ADR 0005)
 
 ### App
 
-- [ ] Rotas `/` (gerenciamento) e `/wallpaper` no mesmo frontend
+- [ ] Duas entradas no mesmo frontend: `index.html` (gerenciamento) e `wallpaper.html` (wallpaper, com a CSP estrita em `<meta>`)
 - [ ] Módulo `underlay` (plugin ou próprio, conforme o spike)
-- [ ] Módulo `library`: pasta em `%APPDATA%`, importar, exportar, listar, remover, checagens do zip
+- [ ] Módulo `library`: pasta em `%APPDATA%`, importar, exportar, listar, remover, checagens do zip. Comandos e checagens no #67; importar e exportar pela tela no M6-07
 - [ ] Módulo `settings` com `tauri-plugin-store`
 - [ ] Comandos `set_active_wallpaper`, `get_active_wallpaper` e evento `wallpaper:changed`
 - [ ] CSP e capabilities da janela de wallpaper conforme `docs/ARCHITECTURE.md`
 - [ ] Janela de gerenciamento reaproveitando `packages/ui` com `LibraryStore` via Tauri
 - [ ] Wallpapers da vitrine instalados na primeira execução
 - [x] `GlyphRenderer` criado sobre um contexto já perdido volta quando o contexto volta. Hoje fica parado até trocar de wallpaper, e a janela de wallpaper fica aberta por dias
-- [ ] Levar a janela para um monitor com outra escala recalcula a grade (`ResizeObserver` com `device-pixel-content-box`). Não provado no M1
+- [x] Levar a janela para um monitor com outra escala recalcula a grade (`ResizeObserver` com `device-pixel-content-box`, mais `matchMedia` para a tela cheia) (#66). A troca de escala do Windows fica no roteiro
 
 ### Verificação
 
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2026-12-31 | Primeira onda do M6 integrada: #65 (a tela do playground virou o `Studio` em `packages/ui`, exposto por um subpath para não pesar no bundle de quem importa o pacote), #66 (escala) e #67 (`library` em Rust). O spike passou com o plugin em todos os critérios, mas a decisão foi o módulo próprio: o plugin rebaixa o Tauri e não reanexa (ADR 0005). Incidente: uma prova do spike minimizou as janelas durante um jogo em tela cheia do operador; virou regra no ORCHESTRATION. O review do #66 provou no Edge real que, em tela cheia, o `ResizeObserver` não dispara na troca de escala, só o `matchMedia`. O do #67 achou zips que o Rust aceitava e o engine lia diferente (cabeçalho local contra diretório central); fechado com `validate_header_consistency`. O antigo M6-04 virou dois PRs, underlay (M6-04) e janela de wallpaper (M6-05); o gerenciamento passou a M6-07. |
 | 2026-12-31 | M6 começou enquanto o roteiro do M5 espera o operador, que mandou seguir e testar o que fosse preciso. Plano em `docs/plans/M6.md`: seis PRs. Decisões: o spike do underlay roda nesta máquina, que é o Windows do operador, com prova por `WindowFromPoint`, hierarquia de janelas e captura de tela; reiniciar o Explorer fica para o roteiro. O spike também prova que um Worker na janela de wallpaper não alcança a rede nem o IPC do Tauri, porque a CSP precisa liberar o IPC para a página e o Worker herda a CSP. A tela do playground vira o `Studio` em `packages/ui`, num PR que só move código, para o desktop montar a mesma interface. No disco, cada wallpaper é o próprio `.oleh` mais um `entry.json`, e o Rust confere id e zip antes de gravar e de entregar. |
 | 2026-12-28 | M5-10 integrado (#64): o compilador de cena calcula a pintura de um preenchimento só onde a máscara está ligada e tira do laço de células o que só depende da linha ou da coluna. O Aquário foi de cerca de 12 ms para 7,2 a 8,0 ms de p95 em 1080p, com a máquina carregada; o grafo e a imagem são os mesmos. O review comparou 6300 grafos aleatórios entre o compilador antigo e o novo, sem nenhuma diferença. Um quadro de referência do Aquário (`aquarium-reference-frame.txt`) trava a equivalência: quando o `graph.json` mudar de propósito, o fixture e o teste dele são apagados, não regenerados. A terceira onda está completa. A simulação do roteiro no site publicado corrigiu três passos (2, 3 e 13). |
 | 2026-12-28 | M5-11 integrado (#63): halo largo em várias escalas no renderer, sem mudar a API. A primeira rodada passava em todos os testes, mas era invisível nas cenas (diferença média de 0,7 por canal no Lighthouse): um teto absoluto baixo cortava justamente as luzes isoladas. Na segunda, a atenuação passou a depender da densidade local de luz, lida do nível mais grosso da cadeia; a lanterna do Lighthouse e o poste do Night Rain ganharam halo de 3 a 6 células, e texto claro denso foi de 46% para 50% de pixels brancos. +0,14 ms de GPU em 1080p; 4K ficou sem medida limpa por disputa de GPU. O teste do halo largo dá os mesmos valores na RX 580 e no SwiftShader. A lava da Lâmpada, de claridade média, fica abaixo do limiar; o brilho dela vem da poça no `bg`. |

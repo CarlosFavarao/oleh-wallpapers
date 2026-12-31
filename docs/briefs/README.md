@@ -86,7 +86,9 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M5-09-m4-debts](M5-09-m4-debts.md) | ui | nada | M5-08, M5-10, M5-11 | merged |
 | [M5-10-aquarium-budget](M5-10-aquarium-budget.md) | engine-core ou wallpapers | M5-01, M5-02 | M5-08, M5-09, M5-11 | merged |
 | [M5-11-bloom](M5-11-bloom.md) | renderer | M5-02 | M5-08, M5-09, M5-10 | merged |
-| [M6-01-underlay-spike](M6-01-underlay-spike.md) | tauri | nada | M6-02, M6-03, M6-06 | em andamento |
-| [M6-02-studio-package](M6-02-studio-package.md) | ui | nada | M6-01, M6-03, M6-06 | em andamento |
-| [M6-03-library-module](M6-03-library-module.md) | tauri | nada | M6-01, M6-02, M6-06 | em andamento |
-| [M6-06-dpi-resize](M6-06-dpi-resize.md) | ui | nada | M6-01, M6-02, M6-03 | em andamento |
+| [M6-01-underlay-spike](M6-01-underlay-spike.md) | tauri | nada | M6-02, M6-03, M6-06 | concluído |
+| [M6-02-studio-package](M6-02-studio-package.md) | ui | nada | M6-01, M6-03, M6-06 | merged |
+| [M6-03-library-module](M6-03-library-module.md) | tauri | nada | M6-01, M6-02, M6-06 | merged |
+| [M6-04-underlay-module](M6-04-underlay-module.md) | tauri | M6-01, M6-03 | nenhum de `apps/desktop` | em andamento |
+| [M6-05-wallpaper-window](M6-05-wallpaper-window.md) | tauri + desktop-front | M6-02, M6-03, M6-04 | nenhum de `apps/desktop` | pendente |
+| [M6-06-dpi-resize](M6-06-dpi-resize.md) | ui | nada | M6-01, M6-02, M6-03 | merged |
