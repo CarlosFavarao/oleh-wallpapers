@@ -7,7 +7,7 @@ use super::error::LibraryError;
 
 const KB: u64 = 1024;
 const MB: u64 = 1024 * KB;
-const MAX_PACKAGE_BYTES: u64 = 5 * MB;
+pub const MAX_PACKAGE_BYTES: u64 = 5 * MB;
 const MAX_UNPACKED_BYTES: u64 = 5 * MB;
 const MAX_SPRITES: usize = 32;
 const MAX_SPRITE_FILE_BYTES: u64 = 3 * MB / 2;
