@@ -1,8 +1,8 @@
 import { Callout } from "@oleh-wallpapers/ui";
+import { type Boot, bootStudio, Studio } from "@oleh-wallpapers/ui/studio";
 import { useEffect, useState } from "react";
 import styles from "./app.module.css";
-import { type Boot, bootPlayground } from "./playground/boot";
-import { Playground } from "./playground/playground";
+import { createIndexedDbLibraryStore } from "./store/indexeddb-library-store";
 
 type BootState = { status: "loading" } | { status: "ready"; boot: Boot } | { status: "failed" };
 
@@ -11,7 +11,7 @@ export function App() {
 
   useEffect(() => {
     let live = true;
-    bootPlayground().then(
+    bootStudio(createIndexedDbLibraryStore).then(
       (boot) => {
         if (live) setState({ status: "ready", boot });
       },
@@ -24,7 +24,7 @@ export function App() {
     };
   }, []);
 
-  if (state.status === "ready") return <Playground boot={state.boot} />;
+  if (state.status === "ready") return <Studio boot={state.boot} />;
   if (state.status === "loading") return null;
   return (
     <main className={styles.failed}>

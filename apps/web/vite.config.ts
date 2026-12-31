@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin, type Rollup } from "vite";
+import { EDITOR_ASSETS_META } from "../../packages/ui/src/studio/prefetch-editor.ts";
 import { cspPlugin } from "./csp.ts";
-import { EDITOR_ASSETS_META } from "./src/playground/prefetch-editor.ts";
 
 function editorAssets(bundle: Rollup.OutputBundle): string[] {
   const runtime = Object.values(bundle).find(
