@@ -4,7 +4,8 @@ const EXAMPLE_PREFIX: &str = "example-";
 const EXAMPLE_SUFFIX_LENGTHS: std::ops::RangeInclusive<usize> = 2..=48;
 const UUID_GROUPS: [usize; 5] = [8, 4, 4, 4, 12];
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
+#[serde(transparent)]
 pub struct WallpaperId(String);
 
 impl WallpaperId {

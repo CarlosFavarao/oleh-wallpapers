@@ -7,6 +7,7 @@ pub enum ErrorKind {
     Quota,
     Corrupt,
     Invalid,
+    Missing,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -25,6 +26,10 @@ impl LibraryError {
 
     pub fn invalid(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Invalid, message)
+    }
+
+    pub fn missing(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Missing, message)
     }
 
     pub fn corrupt(message: impl Into<String>) -> Self {
