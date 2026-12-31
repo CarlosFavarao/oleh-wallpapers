@@ -10,7 +10,8 @@
     "./primitives": "./src/primitives/index.ts",
     "./node-editor": "./src/node-editor/index.ts",
     "./library-store": "./src/library-store/index.ts",
-    "./library-store/contract": "./src/library-store/contract.ts"
+    "./library-store/contract": "./src/library-store/contract.ts",
+    "./studio": "./src/studio/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -21,7 +22,6 @@
     "vitest": "^5.0.0"
   },
   "devDependencies": {
-    "@oleh-wallpapers/wallpapers": "workspace:*",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
@@ -41,6 +41,7 @@
     "@fontsource/hanken-grotesk": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@oleh-wallpapers/engine": "workspace:*",
+    "@oleh-wallpapers/wallpapers": "workspace:*",
     "@xyflow/react": "^13.1.0",
     "monaco-editor": "^0.58.0"
   },
