@@ -1,5 +1,5 @@
 use tauri::ipc::{InvokeBody, Request, Response};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 use super::error::{ErrorKind, LibraryError};
 use super::id::WallpaperId;
@@ -10,7 +10,7 @@ const ID_HEADER: &str = "x-wallpaper-id";
 const ORIGIN_HEADER: &str = "x-origin";
 const UPDATED_AT_HEADER: &str = "x-updated-at";
 
-fn open_library(app: &AppHandle) -> Result<Library, LibraryError> {
+fn open_library<R: Runtime>(app: &AppHandle<R>) -> Result<Library, LibraryError> {
     let root = app.path().app_data_dir().map_err(|_| {
         LibraryError::new(
             ErrorKind::Unavailable,
@@ -51,13 +51,16 @@ fn parse_write_request(request: &Request<'_>) -> Result<(WallpaperId, EntryRecor
 }
 
 #[tauri::command]
-pub async fn library_list(app: AppHandle) -> Result<Vec<ListedEntry>, LibraryError> {
+pub async fn library_list<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ListedEntry>, LibraryError> {
     let library = open_library(&app)?;
     on_blocking_thread(move || library.list()).await
 }
 
 #[tauri::command]
-pub async fn library_read(app: AppHandle, id: String) -> Result<Response, LibraryError> {
+pub async fn library_read<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> Result<Response, LibraryError> {
     let id = parse_id(&id)?;
     let library = open_library(&app)?;
     on_blocking_thread(move || library.read(&id))
@@ -66,7 +69,10 @@ pub async fn library_read(app: AppHandle, id: String) -> Result<Response, Librar
 }
 
 #[tauri::command]
-pub async fn library_write(app: AppHandle, request: Request<'_>) -> Result<(), LibraryError> {
+pub async fn library_write<R: Runtime>(
+    app: AppHandle<R>,
+    request: Request<'_>,
+) -> Result<(), LibraryError> {
     let (id, record) = parse_write_request(&request)?;
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err(LibraryError::invalid("the request body must be raw bytes"));
@@ -77,7 +83,7 @@ pub async fn library_write(app: AppHandle, request: Request<'_>) -> Result<(), L
 }
 
 #[tauri::command]
-pub async fn library_remove(app: AppHandle, id: String) -> Result<(), LibraryError> {
+pub async fn library_remove<R: Runtime>(app: AppHandle<R>, id: String) -> Result<(), LibraryError> {
     let id = parse_id(&id)?;
     let library = open_library(&app)?;
     on_blocking_thread(move || library.remove(&id)).await
