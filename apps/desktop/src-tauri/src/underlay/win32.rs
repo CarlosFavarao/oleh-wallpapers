@@ -1,11 +1,15 @@
 use std::ffi::c_void;
+use std::sync::OnceLock;
 
-use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, FindWindowW, GW_CHILD, GW_HWNDNEXT, GWL_STYLE, GetClassNameW,
-    GetWindow, GetWindowLongPtrW, GetWindowRect, SMTO_ABORTIFHUNG, SMTO_NORMAL, SW_SHOWNOACTIVATE,
+    CreateWindowExW, DefWindowProcW, EnumWindows, FindWindowExW, FindWindowW, GW_CHILD,
+    GW_HWNDNEXT, GWL_STYLE, GetClassNameW, GetWindow, GetWindowLongPtrW, GetWindowRect, IsWindow,
+    RegisterClassW, RegisterWindowMessageW, SMTO_ABORTIFHUNG, SMTO_NORMAL, SW_SHOWNOACTIVATE,
     SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SendMessageTimeoutW, SetParent,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, WINDOW_STYLE, WS_CAPTION, WS_CHILD, WS_POPUP,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, WINDOW_STYLE, WNDCLASSW, WS_CAPTION, WS_CHILD,
+    WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use windows::core::{BOOL, PCWSTR, w};
 
@@ -16,7 +20,7 @@ const SPAWN_WORKER_W: u32 = 0x052C;
 const SPAWN_TIMEOUT_MS: u32 = 1000;
 const CLASS_NAME_CAPACITY: usize = 256;
 
-pub fn to_hwnd(handle: Handle) -> HWND {
+fn to_hwnd(handle: Handle) -> HWND {
     HWND(handle.0 as *mut c_void)
 }
 
@@ -190,4 +194,93 @@ fn place(window: HWND, bounds: Rect) -> Result<(), UnderlayError> {
 fn show_without_activating(window: HWND) {
     // SW_SHOWNOACTIVATE shows the window without taking the foreground; its return value is the previous visibility, not an error: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow
     let _ = unsafe { ShowWindow(window, SW_SHOWNOACTIVATE) };
+}
+
+pub fn is_window(window: HWND) -> bool {
+    // IsWindow tells whether the handle still names a window; Explorer can destroy it with the WorkerW: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow
+    unsafe { IsWindow(Some(window)) }.as_bool()
+}
+
+struct ShellListener {
+    taskbar_created: u32,
+    on_taskbar_created: Box<dyn Fn() + Send + Sync>,
+}
+
+static SHELL_LISTENER: OnceLock<ShellListener> = OnceLock::new();
+
+pub fn listen_for_taskbar_created(
+    on_taskbar_created: impl Fn() + Send + Sync + 'static,
+) -> Result<(), UnderlayError> {
+    let listener = ShellListener {
+        taskbar_created: register_taskbar_created()?,
+        on_taskbar_created: Box::new(on_taskbar_created),
+    };
+    SHELL_LISTENER
+        .set(listener)
+        .map_err(|_| UnderlayError::ShellListenerExists)?;
+    create_listener_window()
+}
+
+fn register_taskbar_created() -> Result<u32, UnderlayError> {
+    // Explorer broadcasts the registered message TaskbarCreated to top-level windows when it starts again: https://learn.microsoft.com/en-us/windows/win32/shell/taskbar#taskbar-creation-notification
+    match unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) } {
+        0 => Err(win32_error(
+            "RegisterWindowMessageW",
+            windows::core::Error::from_thread(),
+        )),
+        message => Ok(message),
+    }
+}
+
+unsafe extern "system" fn shell_listener_proc(
+    window: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    if let Some(listener) = SHELL_LISTENER.get()
+        && message == listener.taskbar_created
+    {
+        (listener.on_taskbar_created)();
+        return LRESULT(0);
+    }
+    // A window procedure must hand every message it does not handle to DefWindowProcW: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-defwindowprocw
+    unsafe { DefWindowProcW(window, message, wparam, lparam) }
+}
+
+fn create_listener_window() -> Result<(), UnderlayError> {
+    let class_name = w!("OlehWallpapersShellListener");
+    // Broadcasts reach hidden top-level windows but not message-only ones, so the listener is a hidden popup on the thread that pumps messages: https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features#message-only-windows
+    unsafe {
+        let instance = GetModuleHandleW(PCWSTR::null())
+            .map_err(|error| win32_error("GetModuleHandleW", error))?;
+        let class = WNDCLASSW {
+            lpfnWndProc: Some(shell_listener_proc),
+            hInstance: instance.into(),
+            lpszClassName: class_name,
+            ..Default::default()
+        };
+        if RegisterClassW(&class) == 0 {
+            return Err(win32_error(
+                "RegisterClassW",
+                windows::core::Error::from_thread(),
+            ));
+        }
+        CreateWindowExW(
+            WS_EX_TOOLWINDOW,
+            class_name,
+            w!("Oleh Wallpapers shell listener"),
+            WS_POPUP,
+            0,
+            0,
+            0,
+            0,
+            None,
+            None,
+            Some(instance.into()),
+            None,
+        )
+        .map(|_| ())
+        .map_err(|error| win32_error("CreateWindowExW", error))
+    }
 }

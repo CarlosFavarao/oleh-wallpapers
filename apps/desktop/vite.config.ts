@@ -9,4 +9,12 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ["**/src-tauri/**"] },
   },
+  build: {
+    rolldownOptions: {
+      input: {
+        main: "index.html",
+        wallpaper: "wallpaper.html",
+      },
+    },
+  },
 });
