@@ -1,4 +1,5 @@
 mod library;
+pub mod underlay;
 
 pub fn run() {
     tauri::Builder::default()
