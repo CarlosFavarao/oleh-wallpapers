@@ -21,3 +21,7 @@ Começar com `tauri-plugin-desktop-underlay`. O marco M6 abre com um spike que r
 - O spike decide o caminho com evidência, no hardware real.
 - Reiniciar o Explorer derruba o underlay; o app precisa detectar e reanexar.
 - A janela atrás dos ícones não recebe mouse: interação (API 1.2) vem de polling do cursor no Rust.
+
+## Resultado do spike (2026-12-31)
+
+O plugin passou em todos os critérios no Windows do operador (build 26300, hierarquia do 24H2), mas a decisão final é a **implementação própria** com o crate `windows`. O plugin rebaixa o `tauri` de 2.13 para 2.11 e exige fixar cinco crates à mão para o lock compilar, não reanexa quando o Explorer reinicia, e o que ele faz são cerca de 50 linhas de Win32 que o app precisa dominar de qualquer jeito para reanexar. Detalhes e números em `docs/plans/M6-01-spike.md`.

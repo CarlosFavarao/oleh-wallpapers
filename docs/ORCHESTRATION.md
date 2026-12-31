@@ -177,8 +177,10 @@ Relatório: PASS, ISSUES ou BLOCKED, com evidência (saída dos comandos), lista
 Coisas que nenhum teste prova: o wallpaper está atrás dos ícones, os ícones continuam clicáveis, a pausa em tela cheia funciona, o visual está bonito.
 
 1. A thread (ou o orquestrador) escreve um roteiro curto: passos exatos e o resultado esperado de cada um.
-2. O orquestrador não segura o merge esperando o operador: integra com a verificação automática passando e junta os roteiros. No fechamento do marco, entrega todos de uma vez, numerados. Exceção: o spike do underlay no M6, que depende do operador para seguir.
+2. O orquestrador não segura o merge esperando o operador: integra com a verificação automática passando e junta os roteiros. No fechamento do marco, entrega todos de uma vez, numerados. No M6, o spike do underlay rodou no próprio PC do operador, com prova por janela e por ponto, e o que exigia matar o Explorer foi para o roteiro.
 3. O operador responde com `ok` ou o número do passo que falhou, e um print se ajudar.
 4. Só com o `ok` o item de Verificação é marcado no ROADMAP. Se um passo falhar, vira um brief de correção.
 
 O orquestrador pode rodar `pnpm dev:web`, `pnpm dev:desktop`, testes e builds sozinho no PC do operador. O que ele não faz é afirmar algo visual que não viu.
+
+O PC do operador está em uso enquanto as threads trabalham. Uma prova que mexe na área de trabalho (minimizar janelas, Win+D, foco, mouse ou teclado simulados) só roda depois de conferir que nenhum app está em tela cheia (`SHQueryUserNotificationState`) e que nenhuma janela cobre o monitor principal, e restaura tudo ao fim. Matar o Explorer ou qualquer processo que não seja da própria thread fica para o roteiro do operador. No M6-01, uma prova rodou durante um jogo em tela cheia.
