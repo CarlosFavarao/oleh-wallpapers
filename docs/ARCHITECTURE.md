@@ -115,12 +115,12 @@ Vite + React. Monta o `Studio` de `packages/ui` com o `LibraryStore` de IndexedD
 
 ## apps/desktop
 
-Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
+Tauri 2. Dois tipos de janela, um build do Vite com duas entradas.
 
-| Janela | Rota | Papel |
-| --- | --- | --- |
-| Gerenciamento | `/` | Biblioteca, editor, configurações. Janela normal. |
-| Wallpaper | `/wallpaper?monitor=<id>` | Só o `Preview` em tela cheia, sem UI. Uma por monitor, presa atrás dos ícones. |
+| Janela | Label | Entrada | Papel |
+| --- | --- | --- | --- |
+| Gerenciamento | `main` | `index.html` | Biblioteca, editor, configurações. Janela normal. |
+| Wallpaper | `wallpaper-primary` (depois `wallpaper-<monitor>`) | `wallpaper.html` | Só o `Preview` em tela cheia, sem UI e sem a sobreposição de erro, importado por `@oleh-wallpapers/ui/preview` para não carregar Studio, Monaco nem React Flow. Presa atrás dos ícones. Nenhum setter de janela do Tauri nela depois de presa: o tao esconde a janela e tira o `WS_CHILD`. |
 
 ### src-tauri (Rust)
 
@@ -130,21 +130,23 @@ Tauri 2. Dois tipos de janela, mesmo bundle de frontend, rotas diferentes.
 | `monitors` | Lista monitores, cria e posiciona uma janela de wallpaper por monitor, reage a mudanças de tela. |
 | `library` | Pasta de dados do app (`%APPDATA%\io.github.carlosfavarao.oleh-wallpapers`), `wallpapers\<id>\package.oleh` (o mesmo zip do export) e `entry.json` (`origin`, `updatedAt`). Comandos `library_list`, `library_read` (bytes crus), `library_write` (corpo cru, metadados em cabeçalhos, gravação atômica) e `library_remove`, só para a janela `main` (app manifest no `build.rs`). Confere o id e as regras do zip de `unpack.ts`, inclusive cabeçalhos locais contra o diretório central, antes de gravar e antes de entregar; o frontend roda `readPackage` em tudo que recebe. |
 | `power` | Detecta app em tela cheia (`SHQueryUserNotificationState`) e bateria (`GetSystemPowerStatus`); emite eventos de pausa e retomada. |
-| `settings` | Wallpaper ativo por monitor, overrides de parâmetros, fps e fonte. `tauri-plugin-store`. |
+| `settings` | `settings.json` na pasta de dados, por `tauri-plugin-store`: `{ active: { primary: { id, params } \| null } }`. O Rust valida o que lê do disco (id, params planos de primitivos até 64 KB); lixo vira "nenhum ativo". Comandos `set_active_wallpaper` e `clear_active_wallpaper` (só `main`, síncronos na thread principal e sob uma trava comum com os ganchos da `library`, para a última chamada vencer), `get_active_wallpaper` e `read_active_package` (só `wallpaper-*`; só o pacote ativo) e `report_wallpaper_stopped` (só `wallpaper-*`; id validado, mensagem cortada em 1024 caracteres, evento fixo `wallpaper:stopped` para a `main`). Gravar ou remover o id ativo emite `wallpaper:changed` (`{ revision }`); remover limpa o ativo antes. Fps e fonte entram no M7. |
 | `tray` | Ícone na bandeja: pausar, trocar wallpaper, abrir, sair. |
 
 ### Segurança da janela de wallpaper
 
 - CSP: `default-src 'self'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; img-src 'self' data: blob:`. Workers criados de blob herdam a CSP, então o código do usuário fica sem rede. A limpeza do escopo não alcança o `import()` de uma URL externa, então só a CSP segura esse caminho.
-- Capabilities do Tauri: a janela de wallpaper só tem permissão para os comandos `get_active_wallpaper` e para ouvir eventos de controle. Nada de filesystem, shell ou dialog.
+- A CSP fica no `<meta>` do `wallpaper.html`. No dev, um plugin do Vite acrescenta um nonce por execução para o React Refresh; o HTML versionado e o build mantêm a política acima, conferida por teste. Com `connect-src 'none'`, o IPC da página cai no `postMessage` e os bytes crus chegam como array JSON; a página aceita `ArrayBuffer` e `number[]`.
+- Capabilities do Tauri (app manifest no `build.rs`): a janela de wallpaper só tem `get_active_wallpaper`, `read_active_package`, `report_wallpaper_stopped`, `listen` e `unlisten`. Nada de `emit`, store, filesystem, shell ou dialog. Testes de ACL com `tauri::test` nos dois sentidos.
 - O código do usuário nunca roda na janela de gerenciamento fora do `Preview`, que também usa Worker.
 
 ### Fluxo: aplicar um wallpaper
 
-1. Na janela de gerenciamento, o usuário escolhe um wallpaper e um monitor.
-2. O frontend chama o comando `set_active_wallpaper(monitor, id, params)`.
-3. O Rust grava em `settings` e emite `wallpaper:changed` para a janela daquele monitor.
-4. A janela de wallpaper chama `get_active_wallpaper`, recebe manifest e código como texto e faz `host.load(...)`.
+1. Na janela de gerenciamento, o usuário escolhe um wallpaper (um monitor por enquanto; vários no M7).
+2. O frontend chama `set_active_wallpaper({ id, params })`.
+3. O Rust confere que o id existe na `library`, grava em `settings`, recria a janela de wallpaper se ela sumiu e emite `wallpaper:changed` para `wallpaper-primary`.
+4. A janela de wallpaper chama `get_active_wallpaper`. Se o id ou o `updatedAt` mudou, chama `read_active_package` e passa os bytes por `readPackage`; se só os parâmetros mudaram, aplica sem recarregar.
+5. Se o `Preview` para (30 quadros seguidos com erro), a janela chama `report_wallpaper_stopped`, e a `main` recebe `wallpaper:stopped`.
 
 ### Fluxo: pausar em tela cheia
 

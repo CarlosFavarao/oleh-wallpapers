@@ -90,5 +90,6 @@ O planejador mantém a lista abaixo em ordem de execução.
 | [M6-02-studio-package](M6-02-studio-package.md) | ui | nada | M6-01, M6-03, M6-06 | merged |
 | [M6-03-library-module](M6-03-library-module.md) | tauri | nada | M6-01, M6-02, M6-06 | merged |
 | [M6-04-underlay-module](M6-04-underlay-module.md) | tauri | M6-01, M6-03 | nenhum de `apps/desktop` | merged |
-| [M6-05-wallpaper-window](M6-05-wallpaper-window.md) | tauri + desktop-front | M6-02, M6-03, M6-04 | nenhum de `apps/desktop` | em andamento |
+| [M6-05-wallpaper-window](M6-05-wallpaper-window.md) | tauri + desktop-front | M6-02, M6-03, M6-04 | nenhum de `apps/desktop` | merged |
 | [M6-06-dpi-resize](M6-06-dpi-resize.md) | ui | nada | M6-01, M6-02, M6-03 | merged |
+| [M6-07-management-window](M6-07-management-window.md) | desktop-front + ui | M6-05 | nenhum de `apps/desktop` | em andamento |

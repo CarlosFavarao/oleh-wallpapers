@@ -13,10 +13,10 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M6 · Desktop MVP (o fechamento do M5 espera o roteiro e o benchmark do operador) |
-| **Último PR mergeado** | #68 · `feat(tauri): open the wallpaper window at startup and reattach it` |
-| **Em andamento** | M6-05 (janela de wallpaper) |
+| **Último PR mergeado** | #69 · `feat(desktop): run the active wallpaper in the wallpaper window` |
+| **Em andamento** | M6-07 (janela de gerenciamento) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | M6-05, depois M6-07 (gerenciamento). Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
+| **Próximo passo** | M6-07, depois o fechamento do M6 (CPU em `docs/benchmarks.md`, roteiro do operador). Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
 | **Bloqueios** | nenhum |
 | **Atualizado em** | 2027-01-01 |
 
@@ -278,9 +278,9 @@ Como usar:
 - [x] Duas entradas no mesmo frontend: `index.html` (gerenciamento) e `wallpaper.html` (wallpaper, com a CSP estrita em `<meta>`) (#68)
 - [x] Módulo `underlay` próprio (#68)
 - [ ] Módulo `library`: pasta em `%APPDATA%`, importar, exportar, listar, remover, checagens do zip. Comandos e checagens no #67; importar e exportar pela tela no M6-07
-- [ ] Módulo `settings` com `tauri-plugin-store`
-- [ ] Comandos `set_active_wallpaper`, `get_active_wallpaper` e evento `wallpaper:changed`
-- [ ] CSP e capabilities da janela de wallpaper conforme `docs/ARCHITECTURE.md`
+- [x] Módulo `settings` com `tauri-plugin-store` (#69)
+- [x] Comandos `set_active_wallpaper`, `get_active_wallpaper` e evento `wallpaper:changed` (#69)
+- [x] CSP e capabilities da janela de wallpaper conforme `docs/ARCHITECTURE.md` (#69)
 - [ ] Janela de gerenciamento reaproveitando `packages/ui` com `LibraryStore` via Tauri
 - [ ] Wallpapers da vitrine instalados na primeira execução
 - [x] `GlyphRenderer` criado sobre um contexto já perdido volta quando o contexto volta. Hoje fica parado até trocar de wallpaper, e a janela de wallpaper fica aberta por dias
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2027-01-01 | M6-05 integrado (#69): a janela atrás dos ícones roda o wallpaper ativo, troca de pacote quando o ativo muda e aplica parâmetros sem recarregar. O review provou no exe de release que o Worker não alcança rede nem IPC, e achou duas coisas: 40 `set_active_wallpaper` seguidos terminavam fora de ordem (os comandos viraram síncronos, na ordem do IPC, sob uma trava) e o `allow-emit-to` deixava a janela de wallpaper emitir qualquer evento (trocado pelo comando `report_wallpaper_stopped`). Decisão: manter `connect-src 'none'` mesmo com o IPC caindo no `postMessage`, que entrega bytes como array JSON; custa uma conversão por troca de pacote. O `Preview` ganhou o subpath `@oleh-wallpapers/ui/preview`. Brief do M6-07 escrito. |
 | 2027-01-01 | M6-04 integrado (#68): módulo `underlay` próprio, janela `wallpaper-primary` vazia presa atrás dos ícones e reanexada no `TaskbarCreated`. A decisão de onde prender fica numa função pura testada sem Win32. O CI do desktop agora roda `cargo test` (antes só clippy). Armadilha achada: setters do tao na janela presa escondem a janela e tiram o `WS_CHILD`; o brief do M6-05 manda passar pelo `underlay`. A prova local roda só sem app em tela cheia e restaura o que toca; reiniciar o Explorer ficou para o roteiro do operador. |
 | 2026-12-31 | Primeira onda do M6 integrada: #65 (a tela do playground virou o `Studio` em `packages/ui`, exposto por um subpath para não pesar no bundle de quem importa o pacote), #66 (escala) e #67 (`library` em Rust). O spike passou com o plugin em todos os critérios, mas a decisão foi o módulo próprio: o plugin rebaixa o Tauri e não reanexa (ADR 0005). Incidente: uma prova do spike minimizou as janelas durante um jogo em tela cheia do operador; virou regra no ORCHESTRATION. O review do #66 provou no Edge real que, em tela cheia, o `ResizeObserver` não dispara na troca de escala, só o `matchMedia`. O do #67 achou zips que o Rust aceitava e o engine lia diferente (cabeçalho local contra diretório central); fechado com `validate_header_consistency`. O antigo M6-04 virou dois PRs, underlay (M6-04) e janela de wallpaper (M6-05); o gerenciamento passou a M6-07. |
 | 2026-12-31 | M6 começou enquanto o roteiro do M5 espera o operador, que mandou seguir e testar o que fosse preciso. Plano em `docs/plans/M6.md`: seis PRs. Decisões: o spike do underlay roda nesta máquina, que é o Windows do operador, com prova por `WindowFromPoint`, hierarquia de janelas e captura de tela; reiniciar o Explorer fica para o roteiro. O spike também prova que um Worker na janela de wallpaper não alcança a rede nem o IPC do Tauri, porque a CSP precisa liberar o IPC para a página e o Worker herda a CSP. A tela do playground vira o `Studio` em `packages/ui`, num PR que só move código, para o desktop montar a mesma interface. No disco, cada wallpaper é o próprio `.oleh` mais um `entry.json`, e o Rust confere id e zip antes de gravar e de entregar. |
