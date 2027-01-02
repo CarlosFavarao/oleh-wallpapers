@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum brief de `apps/desktop` |
 | Modelo sugerido | Opus |
 | Skills | padrão (a janela não tem interface) |
-| Status | pendente |
+| Status | em andamento |
 
 ## Objetivo
 
@@ -52,6 +52,10 @@ A janela de wallpaper presa atrás dos ícones (M6-04) passa a rodar o wallpaper
    - O bundle desta entrada não pode carregar o `Studio`, o Monaco nem o React Flow: importe só por subpaths que não os puxem e anote o tamanho do bundle no relatório.
 4. **Capabilities.** `main`: `library_*`, `set_active_wallpaper`, `clear_active_wallpaper`, ouvir `wallpaper:stopped`. `wallpaper-*`: `get_active_wallpaper`, `read_active_package`, ouvir `wallpaper:changed`, emitir `wallpaper:stopped`. Nada além disso. Teste de ACL com `tauri::test` nos dois sentidos.
 5. **Isolamento, de novo, no produto.** Um teste (manual com roteiro, ou automatizado se der) com um wallpaper cujo `main.js` tenta `fetch` para a rede e para `http://ipc.localhost`: nada passa, e o console da janela mostra a violação de CSP. Use o DevTools da janela de wallpaper no dev para conferir.
+
+## Armadilha do M6-04
+
+Depois do `SetParent`, o tao ainda acha que `wallpaper-primary` é uma janela de nível superior e oculta. Qualquer setter do Tauri nela (`show`, `set_size`, `set_focusable`, `set_ignore_cursor_events` e afins) roda o `apply_diff` do tao, que chama `ShowWindow(SW_HIDE)` e regrava o `GWL_STYLE` sem `WS_CHILD` (tao 0.38, `window_state.rs`). Não use a API de janela do Tauri nela. Se precisar recriar ou redimensionar, passe pelo módulo `underlay`, que prende de novo.
 
 ## Fora do escopo
 

@@ -9,7 +9,7 @@
 | Pode rodar junto com | nenhum brief de `apps/desktop` |
 | Modelo sugerido | Opus |
 | Skills | padrão |
-| Status | em andamento |
+| Status | merged (#68) |
 
 ## Objetivo
 

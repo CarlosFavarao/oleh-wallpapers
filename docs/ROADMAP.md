@@ -13,12 +13,12 @@ Como usar:
 | | |
 | --- | --- |
 | **Marco** | M6 · Desktop MVP (o fechamento do M5 espera o roteiro e o benchmark do operador) |
-| **Último PR mergeado** | #67 · `feat(tauri): store wallpapers in the app data folder` |
-| **Em andamento** | M6-04 (módulo `underlay` próprio) |
+| **Último PR mergeado** | #68 · `feat(tauri): open the wallpaper window at startup and reattach it` |
+| **Em andamento** | M6-05 (janela de wallpaper) |
 | **Modo de orquestração** | Automático: orquestrador no Claude Code despacha subagentes e só pergunta o que é crítico (ver `docs/ORCHESTRATION.md`) |
-| **Próximo passo** | M6-04, depois M6-05 (janela de wallpaper) e M6-07 (gerenciamento), em fila. Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
+| **Próximo passo** | M6-05, depois M6-07 (gerenciamento). Quando o operador responder o roteiro do M5, escrever `docs/benchmarks.md` e fechar o M5 |
 | **Bloqueios** | nenhum |
-| **Atualizado em** | 2026-12-31 |
+| **Atualizado em** | 2027-01-01 |
 
 ## Visão dos marcos
 
@@ -275,8 +275,8 @@ Como usar:
 
 ### App
 
-- [ ] Duas entradas no mesmo frontend: `index.html` (gerenciamento) e `wallpaper.html` (wallpaper, com a CSP estrita em `<meta>`)
-- [ ] Módulo `underlay` (plugin ou próprio, conforme o spike)
+- [x] Duas entradas no mesmo frontend: `index.html` (gerenciamento) e `wallpaper.html` (wallpaper, com a CSP estrita em `<meta>`) (#68)
+- [x] Módulo `underlay` próprio (#68)
 - [ ] Módulo `library`: pasta em `%APPDATA%`, importar, exportar, listar, remover, checagens do zip. Comandos e checagens no #67; importar e exportar pela tela no M6-07
 - [ ] Módulo `settings` com `tauri-plugin-store`
 - [ ] Comandos `set_active_wallpaper`, `get_active_wallpaper` e evento `wallpaper:changed`
@@ -387,6 +387,7 @@ Uma linha por sessão do orquestrador, a mais recente no topo. Data, o que fecho
 
 | Data | Sessão |
 | --- | --- |
+| 2027-01-01 | M6-04 integrado (#68): módulo `underlay` próprio, janela `wallpaper-primary` vazia presa atrás dos ícones e reanexada no `TaskbarCreated`. A decisão de onde prender fica numa função pura testada sem Win32. O CI do desktop agora roda `cargo test` (antes só clippy). Armadilha achada: setters do tao na janela presa escondem a janela e tiram o `WS_CHILD`; o brief do M6-05 manda passar pelo `underlay`. A prova local roda só sem app em tela cheia e restaura o que toca; reiniciar o Explorer ficou para o roteiro do operador. |
 | 2026-12-31 | Primeira onda do M6 integrada: #65 (a tela do playground virou o `Studio` em `packages/ui`, exposto por um subpath para não pesar no bundle de quem importa o pacote), #66 (escala) e #67 (`library` em Rust). O spike passou com o plugin em todos os critérios, mas a decisão foi o módulo próprio: o plugin rebaixa o Tauri e não reanexa (ADR 0005). Incidente: uma prova do spike minimizou as janelas durante um jogo em tela cheia do operador; virou regra no ORCHESTRATION. O review do #66 provou no Edge real que, em tela cheia, o `ResizeObserver` não dispara na troca de escala, só o `matchMedia`. O do #67 achou zips que o Rust aceitava e o engine lia diferente (cabeçalho local contra diretório central); fechado com `validate_header_consistency`. O antigo M6-04 virou dois PRs, underlay (M6-04) e janela de wallpaper (M6-05); o gerenciamento passou a M6-07. |
 | 2026-12-31 | M6 começou enquanto o roteiro do M5 espera o operador, que mandou seguir e testar o que fosse preciso. Plano em `docs/plans/M6.md`: seis PRs. Decisões: o spike do underlay roda nesta máquina, que é o Windows do operador, com prova por `WindowFromPoint`, hierarquia de janelas e captura de tela; reiniciar o Explorer fica para o roteiro. O spike também prova que um Worker na janela de wallpaper não alcança a rede nem o IPC do Tauri, porque a CSP precisa liberar o IPC para a página e o Worker herda a CSP. A tela do playground vira o `Studio` em `packages/ui`, num PR que só move código, para o desktop montar a mesma interface. No disco, cada wallpaper é o próprio `.oleh` mais um `entry.json`, e o Rust confere id e zip antes de gravar e de entregar. |
 | 2026-12-28 | M5-10 integrado (#64): o compilador de cena calcula a pintura de um preenchimento só onde a máscara está ligada e tira do laço de células o que só depende da linha ou da coluna. O Aquário foi de cerca de 12 ms para 7,2 a 8,0 ms de p95 em 1080p, com a máquina carregada; o grafo e a imagem são os mesmos. O review comparou 6300 grafos aleatórios entre o compilador antigo e o novo, sem nenhuma diferença. Um quadro de referência do Aquário (`aquarium-reference-frame.txt`) trava a equivalência: quando o `graph.json` mudar de propósito, o fixture e o teste dele são apagados, não regenerados. A terceira onda está completa. A simulação do roteiro no site publicado corrigiu três passos (2, 3 e 13). |
