@@ -20,6 +20,7 @@ export type PreviewProps = {
   sprites?: readonly Sprite[];
   params: Record<string, unknown>;
   playback: "playing" | "paused";
+  errorOverlay?: "shown" | "hidden";
   onStatus?: (status: PreviewStatus) => void;
   onGoToLine?: (line: number) => void;
   onProblem?: (problem: PreviewProblemReport | null) => void;
@@ -33,6 +34,7 @@ export function Preview({
   sprites,
   params,
   playback,
+  errorOverlay = "shown",
   onStatus,
   onGoToLine,
   onProblem,
@@ -165,7 +167,7 @@ export function Preview({
   return (
     <div data-part="preview-frame" data-state={state} className={styles.frame}>
       <canvas ref={canvasRef} role="img" aria-label={manifest.name} className={styles.canvas} />
-      {problem ? (
+      {problem && errorOverlay === "shown" ? (
         <div data-part="preview-overlay" className={styles.overlay}>
           <Callout
             tone="danger"
