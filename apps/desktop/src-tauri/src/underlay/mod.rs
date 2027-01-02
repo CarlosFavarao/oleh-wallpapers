@@ -1,5 +1,6 @@
 mod error;
 mod plan;
+mod single_flight;
 mod win32;
 
 use std::sync::mpsc;
@@ -11,12 +12,15 @@ use tauri::{App, AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBui
 
 pub use error::UnderlayError;
 use plan::{Rect, Target, WallpaperWindow, plan_attachment};
+use single_flight::SingleFlight;
 
-pub const WALLPAPER_LABEL: &str = "wallpaper-primary";
+use crate::WALLPAPER_LABEL;
+
 const WALLPAPER_PAGE: &str = "wallpaper.html";
 const WALLPAPER_TITLE: &str = "Oleh Wallpapers Wallpaper";
 const BLACK: Color = Color(0, 0, 0, 255);
 const ATTACH_DELAYS_MS: [u64; 8] = [0, 250, 500, 1000, 2000, 2000, 4000, 8000];
+static REOPEN: SingleFlight = SingleFlight::new();
 
 pub fn start(app: &App) -> Result<(), UnderlayError> {
     let handle = app.handle().clone();
@@ -25,6 +29,14 @@ pub fn start(app: &App) -> Result<(), UnderlayError> {
     win32::listen_for_taskbar_created(move || schedule_attach(listener_handle.clone()))?;
     schedule_attach(handle);
     Ok(())
+}
+
+pub fn reopen_if_missing(app: &AppHandle) {
+    if matches!(wallpaper_window(app), WallpaperWindow::Alive(_)) {
+        return;
+    }
+    let app = app.clone();
+    REOPEN.spawn(move || attach_with_retries(&app));
 }
 
 fn open_wallpaper_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
@@ -42,16 +54,18 @@ fn open_wallpaper_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
 }
 
 fn schedule_attach(app: AppHandle) {
-    thread::spawn(move || {
-        for delay in ATTACH_DELAYS_MS {
-            thread::sleep(Duration::from_millis(delay));
-            match attach_on_main_thread(&app) {
-                Ok(()) | Err(UnderlayError::AppExiting) => return,
-                Err(error) => eprintln!("[underlay] attach failed: {error}"),
-            }
+    thread::spawn(move || attach_with_retries(&app));
+}
+
+fn attach_with_retries(app: &AppHandle) {
+    for delay in ATTACH_DELAYS_MS {
+        thread::sleep(Duration::from_millis(delay));
+        match attach_on_main_thread(app) {
+            Ok(()) | Err(UnderlayError::AppExiting) => return,
+            Err(error) => eprintln!("[underlay] attach failed: {error}"),
         }
-        eprintln!("[underlay] gave up attaching the wallpaper window");
-    });
+    }
+    eprintln!("[underlay] gave up attaching the wallpaper window");
 }
 
 fn attach_on_main_thread(app: &AppHandle) -> Result<(), UnderlayError> {

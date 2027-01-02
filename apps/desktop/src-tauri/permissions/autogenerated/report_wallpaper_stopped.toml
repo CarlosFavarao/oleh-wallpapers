@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-report-wallpaper-stopped"
+description = "Enables the report_wallpaper_stopped command without any pre-configured scope."
+commands.allow = ["report_wallpaper_stopped"]
+
+[[permission]]
+identifier = "deny-report-wallpaper-stopped"
+description = "Denies the report_wallpaper_stopped command without any pre-configured scope."
+commands.deny = ["report_wallpaper_stopped"]
