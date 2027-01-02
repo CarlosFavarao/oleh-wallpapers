@@ -81,12 +81,12 @@ impl Library {
         Ok(entries)
     }
 
+    pub fn record(&self, id: &WallpaperId) -> Result<EntryRecord, LibraryError> {
+        read_record(&self.existing_folder(id)?).map_err(LibraryError::corrupt)
+    }
+
     pub fn read(&self, id: &WallpaperId) -> Result<Vec<u8>, LibraryError> {
-        let folder = self.folder(id);
-        if !folder.join(ENTRY_FILE).is_file() {
-            return Err(LibraryError::missing("no wallpaper with this id"));
-        }
-        let path = folder.join(PACKAGE_FILE);
+        let path = self.existing_folder(id)?.join(PACKAGE_FILE);
         let size = fs::metadata(&path)?.len();
         if size > MAX_PACKAGE_BYTES {
             return Err(LibraryError::corrupt("the stored package is too large"));
@@ -122,6 +122,15 @@ impl Library {
 
     fn folder(&self, id: &WallpaperId) -> PathBuf {
         self.root.join(id.as_str())
+    }
+
+    fn existing_folder(&self, id: &WallpaperId) -> Result<PathBuf, LibraryError> {
+        let folder = self.folder(id);
+        if folder.join(ENTRY_FILE).is_file() {
+            Ok(folder)
+        } else {
+            Err(LibraryError::missing("no wallpaper with this id"))
+        }
     }
 }
 
@@ -336,6 +345,24 @@ mod tests {
         let listed = library.list().unwrap();
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].id, id(UUID));
+    }
+
+    #[test]
+    fn reads_the_record_of_one_wallpaper() {
+        let (_directory, library) = library();
+        library
+            .write(&id(UUID), user_record(42), PLASMA.to_vec())
+            .unwrap();
+        assert_eq!(library.record(&id(UUID)).unwrap(), user_record(42));
+        assert_eq!(
+            library.record(&id("example-never-there")).unwrap_err().kind,
+            ErrorKind::Missing
+        );
+        fs::write(library.root.join(UUID).join(ENTRY_FILE), b"{").unwrap();
+        assert_eq!(
+            library.record(&id(UUID)).unwrap_err().kind,
+            ErrorKind::Corrupt
+        );
     }
 
     #[test]

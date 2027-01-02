@@ -8,6 +8,8 @@
     "allow-library-list",
     "allow-library-read",
     "allow-library-write",
-    "allow-library-remove"
+    "allow-library-remove",
+    "allow-set-active-wallpaper",
+    "allow-clear-active-wallpaper"
   ]
 }

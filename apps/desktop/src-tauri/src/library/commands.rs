@@ -4,13 +4,14 @@ use tauri::{AppHandle, Manager, Runtime};
 use super::error::{ErrorKind, LibraryError};
 use super::id::WallpaperId;
 use super::store::{EntryRecord, Library, ListedEntry, Origin};
+use crate::settings;
 
 const LIBRARY_FOLDER: &str = "wallpapers";
 const ID_HEADER: &str = "x-wallpaper-id";
 const ORIGIN_HEADER: &str = "x-origin";
 const UPDATED_AT_HEADER: &str = "x-updated-at";
 
-fn open_library<R: Runtime>(app: &AppHandle<R>) -> Result<Library, LibraryError> {
+pub(crate) fn open_library<R: Runtime>(app: &AppHandle<R>) -> Result<Library, LibraryError> {
     let root = app.path().app_data_dir().map_err(|_| {
         LibraryError::new(
             ErrorKind::Unavailable,
@@ -20,7 +21,7 @@ fn open_library<R: Runtime>(app: &AppHandle<R>) -> Result<Library, LibraryError>
     Ok(Library::new(root.join(LIBRARY_FOLDER)))
 }
 
-async fn on_blocking_thread<T: Send + 'static>(
+pub(crate) async fn on_blocking_thread<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, LibraryError> + Send + 'static,
 ) -> Result<T, LibraryError> {
     tauri::async_runtime::spawn_blocking(work)
@@ -79,12 +80,16 @@ pub async fn library_write<R: Runtime>(
     };
     let bytes = bytes.clone();
     let library = open_library(&app)?;
-    on_blocking_thread(move || library.write(&id, record, bytes)).await
+    let written = id.clone();
+    on_blocking_thread(move || library.write(&written, record, bytes)).await?;
+    settings::on_library_written(&app, &id);
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn library_remove<R: Runtime>(app: AppHandle<R>, id: String) -> Result<(), LibraryError> {
     let id = parse_id(&id)?;
     let library = open_library(&app)?;
+    settings::before_library_remove(&app, &id)?;
     on_blocking_thread(move || library.remove(&id)).await
 }
