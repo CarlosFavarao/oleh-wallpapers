@@ -1,8 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { wallpaperDevNonce } from "./dev-csp";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), wallpaperDevNonce()],
   clearScreen: false,
   server: {
     port: 1420,
